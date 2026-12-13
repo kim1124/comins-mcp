@@ -24,7 +24,7 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
   const call = async (name: string, input: Record<string, unknown>) => {
     const result = await client.callTool({ name, arguments: input });
     const text = (result.content as { type: string; text: string }[]).map((item) => item.text).join("\n");
-    return { text, isError: result.isError === true };
+    return { text, data: result.structuredContent as Record<string, any> | undefined, isError: result.isError === true };
   };
 
   // 앱 폴더처럼 저장소와 무관한 위치에서 실행돼도 묶음을 찾아야 한다.
@@ -53,6 +53,17 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
     expect(read.text).toContain('pinned: "left"');
   });
 
+  // 도구를 코드로 호출하는 호스트는 응답을 객체로 받아 다음 호출에 넘긴다.
+  test("응답 값을 객체로도 받아 이어서 호출할 수 있다", async () => {
+    const resolved = await call("comins_resolve", { version: "0.2.3" });
+    expect(resolved.data).toMatchObject({ status: "OK", contextId: "comins-table@0.2.3/react" });
+    const contextId = resolved.data!.contextId;
+    const found = await call("comins_search", { contextId, query: "컬럼을 왼쪽에 고정" });
+    expect(found.data).toMatchObject({ status: "OK", items: expect.arrayContaining([expect.objectContaining({ id: "22-column-pinning#column-pinning" })]) });
+    const read = await call("comins_read", { contextId, id: found.data!.items[0].id });
+    expect(read.data).toMatchObject({ status: "OK", body: expect.stringContaining("pinned"), source: expect.stringContaining("docs/ko/") });
+  });
+
   test("잘못된 contextId는 오류다", async () => {
     expect((await call("comins_search", { contextId: "comins-table@0.2.2", query: "필터" })).isError).toBe(true);
     expect((await call("comins_read", { contextId: "없음", id: "CominsTable" })).isError).toBe(true);
@@ -64,7 +75,15 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
 
 describe("도구 상태", () => {
   const bundle = loadBundle(BUNDLE_DIR);
-  const tools = createTools([bundle]);
+  const textOf = (source: Bundle) => {
+    const { resolve, search, read } = createTools([source]);
+    return {
+      resolve: (input: Parameters<typeof resolve>[0]) => resolve(input).text,
+      search: (input: Parameters<typeof search>[0]) => search(input).text,
+      read: (input: Parameters<typeof read>[0]) => read(input).text,
+    };
+  };
+  const tools = textOf(bundle);
   const contextId = "comins-table@0.2.3/react";
 
   test.each([
@@ -128,7 +147,8 @@ describe("도구 상태", () => {
     }
     expect(OUTPUT_LIMIT).toBe(20_000);
     const long: Bundle = { ...bundle, sections: [{ ...bundle.sections[0]!, id: "긴-절", body: "가".repeat(50_000) }] };
-    const text = createTools([long]).read({ contextId, id: "긴-절" });
+    const text = textOf(long).read({ contextId, id: "긴-절" });
+    expect(JSON.stringify(createTools([long]).read({ contextId, id: "긴-절" }).data).length).toBeLessThanOrEqual(OUTPUT_LIMIT);
     expect(text.length).toBeLessThanOrEqual(OUTPUT_LIMIT);
     expect(text).toContain("잘렸습니다");
   });

@@ -1,5 +1,5 @@
 import type { ApiEntry, Bundle } from "./bundle.ts";
-import { search as searchBundle } from "./search.ts";
+import { search as searchBundle, type SearchItem } from "./search.ts";
 
 /** 도구 하나의 응답 길이 한도(문자 수). */
 export const OUTPUT_LIMIT = 20_000;
@@ -20,10 +20,38 @@ export type ReadInput = { contextId: string; id: string };
 
 const contextIdOf = (bundle: Bundle) => `${bundle.package}@${bundle.version}/${bundle.framework}`;
 
-function respond(lines: Record<string, string>, body = ""): string {
-  const head = Object.entries(lines).map(([key, value]) => `${key}: ${value}`).join("\n");
-  const text = `${head}\n${body === "" ? "" : `\n${body}`}`;
-  return text.length <= OUTPUT_LIMIT ? text : text.slice(0, OUTPUT_LIMIT - CUT_NOTICE.length) + CUT_NOTICE;
+type Status = "OK" | "NEEDS_VERSION" | "VERSION_NOT_INDEXED" | "UNSUPPORTED" | "NO_EVIDENCE";
+export type ReplyData = {
+  status: Status;
+  contextId?: string;
+  available?: string;
+  version?: string;
+  source?: string;
+  features?: string;
+  message?: string;
+  items?: SearchItem[];
+  body?: string;
+};
+/** 같은 내용을 모델이 읽을 텍스트와 코드가 쓸 객체로 함께 준다. */
+export type Reply = { text: string; data: ReplyData };
+
+function render({ message, items, body, ...head }: ReplyData): string {
+  const lines = Object.entries(head).map(([key, value]) => `${key}: ${value}`).join("\n");
+  const list = items?.map((item) => `id: ${item.id}\ntitle: ${item.title}\nexcerpt: ${item.excerpt}`).join("\n\n");
+  return `${lines}\n${[message, list, body].filter(Boolean).map((part) => `\n${part}\n`).join("")}`;
+}
+
+function respond(data: ReplyData): Reply {
+  let reply = { text: render(data), data };
+  // 객체는 줄바꿈이 이스케이프돼 더 길 수 있으므로 둘 다 한도를 지킬 때까지 본문을 줄인다.
+  for (let body = data.body; body !== undefined; ) {
+    const excess = Math.max(reply.text.length, JSON.stringify(reply.data).length) - OUTPUT_LIMIT;
+    if (excess <= 0) break;
+    body = body.slice(0, Math.max(0, body.length - excess - CUT_NOTICE.length));
+    const cut = { ...data, body: body + CUT_NOTICE };
+    reply = { text: render(cut), data: cut };
+  }
+  return reply;
 }
 
 function describeApi(bundle: Bundle, entry: ApiEntry): string {
@@ -66,56 +94,61 @@ export function createTools(bundles: Bundle[]) {
     return bundle;
   };
 
-  const listItems = (bundle: Bundle, query: string) =>
-    searchBundle(bundle, query).map((item) => `id: ${item.id}\ntitle: ${item.title}\nexcerpt: ${item.excerpt}`).join("\n\n");
-
-  const unsupported = (bundle: Bundle, ids: string[], related = "") =>
-    respond(
-      { status: "UNSUPPORTED", version: `${bundle.package}@${bundle.version}`, features: ids.join(", ") },
-      `${ids.map((id) => UNSUPPORTED[id]?.name ?? id).join(", ")}: 이 버전에 내장 기능과 공개 API가 없습니다. ` +
+  const unsupported = (bundle: Bundle, ids: string[], items: SearchItem[] = []) =>
+    respond({
+      status: "UNSUPPORTED",
+      version: `${bundle.package}@${bundle.version}`,
+      features: ids.join(", "),
+      message:
+        `${ids.map((id) => UNSUPPORTED[id]?.name ?? id).join(", ")}: 이 버전에 내장 기능과 공개 API가 없습니다. ` +
         "관련 prop이나 import를 만들어 쓰지 말고, 미지원이라는 사실을 사용자에게 알리세요." +
-        (related === "" ? "" : `\n\n질문의 나머지 부분과 관련된 지원 문서:\n\n${related}`),
-    );
+        (items.length === 0 ? "" : " 아래는 질문의 나머지 부분과 관련된 지원 문서입니다."),
+      ...(items.length > 0 && { items }),
+    });
 
   return {
-    resolve(input: ResolveInput): string {
+    resolve(input: ResolveInput): Reply {
       const name = input.package ?? bundles[0]!.package;
       const framework = (input.framework ?? "react").toLowerCase();
       const candidates = bundles.filter((bundle) => bundle.package === name && bundle.framework === framework);
       if (candidates.length === 0) {
-        return respond({ status: "NO_EVIDENCE", available }, `${name}(${framework})은 수록하지 않았습니다.`);
+        return respond({ status: "NO_EVIDENCE", available, message: `${name}(${framework})은 수록하지 않았습니다.` });
       }
       if (!input.version || !/^\d+\.\d+\.\d+(-[\w.-]+)?(\+[\w.-]+)?$/.test(input.version)) {
-        return respond(
-          { status: "NEEDS_VERSION", available },
-          `앱의 node_modules/${name}/package.json에서 "version" 값을 읽어 정확한 버전으로 다시 호출하세요. 범위(^, ~)나 태그는 쓸 수 없습니다.`,
-        );
+        return respond({
+          status: "NEEDS_VERSION",
+          available,
+          message: `앱의 node_modules/${name}/package.json에서 "version" 값을 읽어 정확한 버전으로 다시 호출하세요. 범위(^, ~)나 태그는 쓸 수 없습니다.`,
+        });
       }
       const bundle = candidates.find((item) => item.version === input.version);
       if (!bundle) {
-        return respond(
-          { status: "VERSION_NOT_INDEXED", available },
-          `${name}@${input.version} 문서는 없습니다. 다른 버전의 문서를 이 버전의 근거로 쓰지 마세요.`,
-        );
+        return respond({
+          status: "VERSION_NOT_INDEXED",
+          available,
+          message: `${name}@${input.version} 문서는 없습니다. 다른 버전의 문서를 이 버전의 근거로 쓰지 마세요.`,
+        });
       }
-      return respond({ status: "OK", contextId: contextIdOf(bundle), available }, "이 contextId로 comins_search를 호출하세요.");
+      return respond({ status: "OK", contextId: contextIdOf(bundle), available, message: "이 contextId로 comins_search를 호출하세요." });
     },
 
-    search({ contextId, query }: SearchInput): string {
+    search({ contextId, query }: SearchInput): Reply {
       const bundle = open(contextId);
       const patternOf = (id: string) => UNSUPPORTED[id]?.pattern ?? new RegExp(`\\b${id}\\b`, "i");
       const missing = bundle.unsupported.filter((id) => patternOf(id).test(query));
       if (missing.length > 0) {
         const rest = missing.reduce((text, id) => text.replace(new RegExp(patternOf(id), "gi"), " "), query);
-        return unsupported(bundle, missing, listItems(bundle, rest));
+        return unsupported(bundle, missing, searchBundle(bundle, rest));
       }
-      const items = listItems(bundle, query);
+      const items = searchBundle(bundle, query);
       const version = `${bundle.package}@${bundle.version}`;
-      if (items === "") return respond({ status: "NO_EVIDENCE", version }, "근거를 찾지 못했습니다. 다른 표현이나 API 이름으로 다시 찾으세요.");
-      return respond({ status: "OK", version }, items);
+      if (items.length === 0) {
+        return respond({ status: "NO_EVIDENCE", version, message: "근거를 찾지 못했습니다. 다른 표현이나 API 이름으로 다시 찾으세요." });
+      }
+      return respond({ status: "OK", version, items });
     },
 
-    read({ contextId, id }: ReadInput): string {
+    read({ contextId, id }: ReadInput): Reply {
       const bundle = open(contextId);
       const version = `${bundle.package}@${bundle.version}`;
       if (bundle.unsupported.includes(id)) return unsupported(bundle, [id]);
@@ -123,15 +156,15 @@ export function createTools(bundles: Bundle[]) {
       const section = bundle.sections.find((item) => item.id === id);
       if (section) {
         const source = `${section.source.path}:${section.source.line} (커밋 ${section.source.commit.slice(0, 7)})`;
-        return respond({ status: "OK", version, source }, `# ${section.title} > ${section.heading}\n\n${section.body}`);
+        return respond({ status: "OK", version, source, body: `# ${section.title} > ${section.heading}\n\n${section.body}` });
       }
       const entries = bundle.api.filter((item) => item.symbol === id);
       if (entries.length > 0) {
-        return respond({ status: "OK", version }, entries.map((entry) => describeApi(bundle, entry)).join("\n\n"));
+        return respond({ status: "OK", version, body: entries.map((entry) => describeApi(bundle, entry)).join("\n\n") });
       }
       const members = findMembers(bundle, id);
-      if (members.length > 0) return respond({ status: "OK", version }, members.join("\n\n"));
-      return respond({ status: "NO_EVIDENCE", version }, "이 ID나 API 이름은 없습니다. comins_search 결과의 id를 그대로 쓰세요.");
+      if (members.length > 0) return respond({ status: "OK", version, body: members.join("\n\n") });
+      return respond({ status: "NO_EVIDENCE", version, message: "이 ID나 API 이름은 없습니다. comins_search 결과의 id를 그대로 쓰세요." });
     },
   };
 }

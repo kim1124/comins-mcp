@@ -7,7 +7,7 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 
 import { loadBundle } from "./bundle.ts";
-import { createTools } from "./tools.ts";
+import { createTools, type Reply } from "./tools.ts";
 
 // 일부 호스트는 안내문의 앞 512자만 모델에 전달한다.
 const INSTRUCTIONS = `Comins 라이브러리로 앱을 만들 때 설치한 버전의 문서와 API를 찾는 도구다.
@@ -23,7 +23,18 @@ const folders = (dir: string) =>
 
 const tools = createTools(folders(BUNDLES_DIR).flatMap(folders).map(loadBundle));
 const annotations = { readOnlyHint: true, idempotentHint: true, openWorldHint: false };
-const reply = (text: string) => ({ content: [{ type: "text" as const, text }] });
+const outputSchema = z.object({
+  status: z.enum(["OK", "NEEDS_VERSION", "VERSION_NOT_INDEXED", "UNSUPPORTED", "NO_EVIDENCE"]),
+  contextId: z.string().optional(),
+  available: z.string().optional(),
+  version: z.string().optional(),
+  source: z.string().optional(),
+  features: z.string().optional(),
+  message: z.string().optional(),
+  items: z.array(z.object({ id: z.string(), title: z.string(), excerpt: z.string() })).optional(),
+  body: z.string().optional(),
+});
+const reply = ({ text, data }: Reply) => ({ content: [{ type: "text" as const, text }], structuredContent: data });
 
 serveStdio(() => {
   const server = new McpServer({ name: "comins", version: "0.0.0" }, { instructions: INSTRUCTIONS });
@@ -38,6 +49,7 @@ serveStdio(() => {
         version: z.string().optional().describe("설치된 정확한 버전. 예: 0.2.3"),
         framework: z.string().optional().describe("생략하면 react"),
       }),
+      outputSchema,
       annotations,
     },
     (input) => reply(tools.resolve(input)),
@@ -51,6 +63,7 @@ serveStdio(() => {
         contextId: z.string().describe("comins_resolve가 준 값"),
         query: z.string().min(1).max(500).describe("한국어 질문 또는 API 이름"),
       }),
+      outputSchema,
       annotations,
     },
     (input) => reply(tools.search(input)),
@@ -64,6 +77,7 @@ serveStdio(() => {
         contextId: z.string().describe("comins_resolve가 준 값"),
         id: z.string().min(1).max(300).describe("검색 결과의 id 또는 API 이름"),
       }),
+      outputSchema,
       annotations,
     },
     (input) => reply(tools.read(input)),
