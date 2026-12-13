@@ -7,6 +7,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "bundle": "tsx scripts/build-bundle.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval:selfcheck": "tsx eval/selfcheck.ts",

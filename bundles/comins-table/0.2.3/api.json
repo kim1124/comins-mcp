@@ -1,0 +1,3359 @@
+[
+ {
+  "symbol": "BrowserViewportDataEvent",
+  "entry": "internal",
+  "declaration": "export type BrowserViewportDataEvent<T> = WithSignal<CominsViewportDataEvent<T>>;",
+  "source": {
+   "path": "dist/browser/viewport-requests.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsAfterDragRowPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsAfterDragRowPayload<TData> = Omit<CominsBeforeRowDragPayload<TData>, \"event\"> & {\n    event: PointerEvent | null;\n    reason: CominsRowDragReason;\n    result: CominsRowDragResult;\n    target?: CominsRowDragTarget;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 72
+  }
+ },
+ {
+  "symbol": "CominsAfterTreeRowDragPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsAfterTreeRowDragPayload<T> = {\n    event: PointerEvent | KeyboardEvent | null;\n    row: CominsEventRow<T>;\n    target?: CominsRowDragTarget;\n    reason: CominsRowDragReason;\n    result: CominsRowDragResult;\n};",
+  "source": {
+   "path": "dist/tree-drag.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "CominsBeforeRowDragPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsBeforeRowDragPayload<TData> = {\n    event: React.PointerEvent<HTMLElement>;\n    row: CominsEventRow<TData>;\n    sourceGroupId?: CominsRowId;\n    sourceTableId?: string;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 60
+  }
+ },
+ {
+  "symbol": "CominsBeforeTreeRowDragPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsBeforeTreeRowDragPayload<T> = {\n    event: React.PointerEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>;\n    row: CominsEventRow<T>;\n};",
+  "source": {
+   "path": "dist/tree-drag.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CominsButtonComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsButtonComponentConfig<TPayload> = {\n    onClick?: (payload: TPayload & {\n        event: React.MouseEvent<HTMLButtonElement>;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.ButtonHTMLAttributes<HTMLButtonElement>>;\n    type: \"button\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 80
+  }
+ },
+ {
+  "symbol": "CominsCellAddress",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellAddress = {\n    columnId: string;\n    rowId: CominsRowId;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 133
+  }
+ },
+ {
+  "symbol": "CominsCellComponent",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellComponent<TData, TValue = unknown> = CominsComponentPlacement & CominsCellComponentConfig<TData, TValue>;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 192
+  }
+ },
+ {
+  "symbol": "CominsCellComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellComponentConfig<TData, TValue = unknown> = CominsButtonComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsInputComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsCheckboxComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsRadioComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsSelectComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsToggleComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsProgressComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsVirtualListComponentConfig<CominsCellComponentPayload<TData, TValue>>;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 190
+  }
+ },
+ {
+  "symbol": "CominsCellComponentPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellComponentPayload<TData, TValue = unknown> = {\n    column: CominsComponentColumnPayload<TData, TValue>;\n    row: CominsComponentRowPayload<TData>;\n    selection: {\n        selectedRowCount: number;\n    };\n    value: TValue;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 47
+  }
+ },
+ {
+  "symbol": "CominsCellComponentPayload",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsCellComponentPayload<TData, TValue = unknown> = {\n    column: CominsComponentColumnPayload<TData, TValue>;\n    row: CominsComponentRowPayload<TData>;\n    selection: {\n        selectedRowCount: number;\n    };\n    value: TValue;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "CominsCellEventPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellEventPayload<TData, TValue = unknown, TEvent = React.MouseEvent<HTMLTableCellElement>> = {\n    column: CominsEventColumn<TData, TValue>;\n    event: TEvent;\n    index: number;\n    row: CominsEventRow<TData>;\n    value: TValue;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 83
+  }
+ },
+ {
+  "symbol": "CominsCellFormatParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellFormatParams<TData, TValue = unknown> = {\n    column: CominsTableRuntimeColumn<TData, TValue>;\n    row: TData;\n    rowId: CominsRowId;\n    value: TValue;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsCellFormatParams",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsCellFormatParams<TData, TValue = unknown> = {\n    column: CominsTableRuntimeColumn<TData, TValue>;\n    row: TData;\n    rowId: CominsRowId;\n    value: TValue;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "CominsCellKeyboardEventPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellKeyboardEventPayload<TData, TValue = unknown> = CominsCellEventPayload<TData, TValue, React.KeyboardEvent<HTMLTableCellElement>>;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 91
+  }
+ },
+ {
+  "symbol": "CominsCellRange",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellRange = {\n    anchor: CominsCellAddress;\n    focus: CominsCellAddress;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 137
+  }
+ },
+ {
+  "symbol": "CominsCellSelectionOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsCellSelectionOptions = {\n    multi?: boolean;\n    toggle?: boolean;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 156
+  }
+ },
+ {
+  "symbol": "CominsCheckboxComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsCheckboxComponentConfig<TPayload> = {\n    onCheckedChange?: (payload: TPayload & {\n        checked: boolean;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.InputHTMLAttributes<HTMLInputElement>>;\n    type: \"checkbox\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 99
+  }
+ },
+ {
+  "symbol": "CominsClassValue",
+  "entry": "internal",
+  "declaration": "type CominsClassValue = string | Record<string, boolean> | undefined;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 41
+  }
+ },
+ {
+  "symbol": "CominsClipboardGuard",
+  "entry": "comins-table",
+  "declaration": "export type CominsClipboardGuard<TData, TValue = unknown> = boolean | ((params: CominsCellComponentPayload<TData, TValue>) => boolean);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 68
+  }
+ },
+ {
+  "symbol": "CominsClipboardGuard",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsClipboardGuard<TData, TValue = unknown> = boolean | ((params: CominsCellComponentPayload<TData, TValue>) => boolean);",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "CominsColumnConditionFilterOperator",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnConditionFilterOperator = \"between\" | \"contains\" | \"endsWith\" | \"equals\" | \"greaterThan\" | \"greaterThanOrEqual\" | \"isEmpty\" | \"isNotEmpty\" | \"lessThan\" | \"lessThanOrEqual\" | \"notContains\" | \"notEquals\" | \"startsWith\";",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "CominsColumnConditionFilterRule",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnConditionFilterRule = {\n    columnId: string;\n    operator: CominsColumnConditionFilterOperator;\n    value?: CominsColumnFilterValue;\n    valueTo?: null | number | string;\n    values?: never;\n};",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterConfig<TData, TValue = unknown> = Omit<CoreFilterConfig<TData, TValue>, \"getValue\"> & {\n    mode?: \"condition\" | \"values\";\n    trigger?: CominsValueFilterPart<CominsValueFilterTriggerRenderParams<TData>>;\n    option?: CominsValueFilterPart<CominsValueFilterOptionRenderParams<TData>>;\n    panel?: CominsValueFilterPart<CominsValueFilterPanelRenderParams<TData>>;\n    getValue?: (params: CominsCellFormatParams<TData, TValue>) => unknown;\n};",
+  "source": {
+   "path": "dist/filtering.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterConfig",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsColumnFilterConfig<TData, TValue = unknown> = {\n    caseSensitive?: boolean;\n    getOptionLabel?: (value: CominsColumnFilterValue) => string;\n    getValue?: (params: CominsCellFormatParams<TData, TValue>) => unknown;\n    kind: CominsColumnFilterKind;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 55
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterConfig",
+  "entry": "internal",
+  "declaration": "export type CominsColumnFilterConfig<TData, TValue = unknown> = Omit<CoreFilterConfig<TData, TValue>, \"getValue\"> & {\n    getValue?: (params: CominsCellFormatParams<TData, TValue>) => unknown;\n};",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterKind",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterKind = \"boolean\" | \"date\" | \"number\" | \"text\";",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 54
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterModel",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterModel = readonly CominsColumnFilterRule[];",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterOperator",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterOperator = CominsColumnConditionFilterOperator | \"in\";",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterOption",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterOption = {\n    id: string;\n    value: CominsColumnFilterValue;\n    label: string;\n    count: number;\n    selected: boolean;\n    present: boolean;\n};",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterOptionsInput",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterOptionsInput<TData> = Omit<CoreOptionsInput<TData>, \"columns\"> & {\n    columns: readonly CominsTableRuntimeColumn<TData>[];\n};",
+  "source": {
+   "path": "dist/filtering.d.ts",
+   "line": 24
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterOptionsInput",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsColumnFilterOptionsInput<TData> = {\n    columns: readonly CominsTableRuntimeColumn<TData>[];\n    columnId: string;\n    rows: readonly CominsColumnFilteringSourceRow<TData>[];\n    model: CominsColumnFilterModel;\n    query?: string;\n};",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 31
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterOptionsResult",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterOptionsResult = {\n    options: readonly CominsColumnFilterOption[];\n    visibleOptions: readonly CominsColumnFilterOption[];\n    selectionMode: \"all\" | \"include\";\n    totalOptionCount: number;\n    selectedOptionCount: number;\n    visibleOptionCount: number;\n    selectedVisibleOptionCount: number;\n    visibleSelection: boolean | \"mixed\";\n};",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterRule",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterRule = CominsColumnConditionFilterRule | CominsColumnValueFilterRule;",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 25
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterValue",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterValue = boolean | null | number | string;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 53
+  }
+ },
+ {
+  "symbol": "CominsColumnFilterValuesAction",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilterValuesAction = {\n    type: \"setOption\";\n    id: string;\n    checked: boolean;\n} | {\n    type: \"setVisible\";\n    checked: boolean;\n} | {\n    type: \"clear\";\n};",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 21
+  }
+ },
+ {
+  "symbol": "CominsColumnFilteringConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnFilteringConfig = {\n    model: CominsColumnFilterModel;\n    onChangeModel?: (model: CominsColumnFilterRule[]) => void;\n    onChangeOpenColumnId?: (columnId: string | null) => void;\n    openColumnId?: string | null;\n};",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "CominsColumnFilteringSourceRow",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsColumnFilteringSourceRow<TData> = {\n    data: TData;\n    dataIndex: number;\n    id: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 33
+  }
+ },
+ {
+  "symbol": "CominsColumnGroupRuntimeState",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnGroupRuntimeState = {\n    hidden?: boolean;\n    pinned?: CominsColumnPinned;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 31
+  }
+ },
+ {
+  "symbol": "CominsColumnLayout",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnLayout = {\n    columns: Record<string, CominsColumnRuntimeState>;\n    groups?: Record<string, CominsColumnGroupRuntimeState>;\n    order: string[];\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 35
+  }
+ },
+ {
+  "symbol": "CominsColumnPinned",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnPinned = \"left\" | \"right\";",
+  "source": {
+   "path": "dist/column-pinning.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "CominsColumnProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnProps<TData, TValue = unknown> = {\n    className?: string | ((params: CominsCellComponentPayload<TData, TValue>) => string | undefined);\n    copyable?: CominsClipboardGuard<TData, TValue>;\n    disabled?: CominsClipboardGuard<TData, TValue>;\n    pasteable?: CominsClipboardGuard<TData, TValue>;\n    style?: React.CSSProperties | ((params: CominsCellComponentPayload<TData, TValue>) => React.CSSProperties | undefined);\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 69
+  }
+ },
+ {
+  "symbol": "CominsColumnRuntimeState",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnRuntimeState = {\n    hidden?: boolean;\n    pinned?: CominsColumnPinned;\n    width?: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "CominsColumnValueFilterRule",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnValueFilterRule = {\n    columnId: string;\n    operator: \"in\";\n    values: readonly CominsColumnFilterValue[];\n    value?: never;\n    valueTo?: never;\n};",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "CominsColumnValueResolver",
+  "entry": "comins-table",
+  "declaration": "export type CominsColumnValueResolver<TData, TValue> = TValue | ((params: CominsCellFormatParams<TData, TValue>) => TValue);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "CominsColumnValueResolver",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsColumnValueResolver<TData, TValue> = TValue | ((params: CominsCellFormatParams<TData, TValue>) => TValue);",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "CominsComponentAlign",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentAlign = \"center\" | \"end\" | \"start\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "CominsComponentColumnPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentColumnPayload<TData, TValue = unknown> = {\n    definition: CominsTableRuntimeColumn<TData, TValue>;\n    field: string;\n    id: string;\n    index: number;\n    label: React.ReactNode;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "CominsComponentColumnPayload",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsComponentColumnPayload<TData, TValue = unknown> = {\n    definition: CominsTableRuntimeColumn<TData, TValue>;\n    field: string;\n    id: string;\n    index: number;\n    label: string;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "CominsComponentDirection",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentDirection = \"left\" | \"right\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "CominsComponentPlacement",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentPlacement = {\n    align?: CominsComponentAlign;\n    direction?: CominsComponentDirection;\n    id?: string;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "CominsComponentPrimitiveValue",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentPrimitiveValue = string | number | boolean;",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsComponentRowPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsComponentRowPayload<TData> = {\n    data: TData;\n    dataIndex: number;\n    disabled: boolean;\n    id: CominsRowId;\n    index: number;\n    selected: boolean;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "CominsCopiedCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsCopiedCell = {\n    kind: \"cell\";\n    text: string;\n    value: unknown;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 73
+  }
+ },
+ {
+  "symbol": "CominsCopiedCellRange",
+  "entry": "comins-table",
+  "declaration": "export type CominsCopiedCellRange = {\n    kind: \"cell-range\";\n    rows: CominsCopiedCellRangeCell[][];\n    text: string;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 83
+  }
+ },
+ {
+  "symbol": "CominsCopiedCellRangeCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsCopiedCellRangeCell = {\n    columnId: string;\n    text: string;\n    value: unknown;\n} | null;",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 78
+  }
+ },
+ {
+  "symbol": "CominsCopiedRow",
+  "entry": "comins-table",
+  "declaration": "export type CominsCopiedRow<TData> = {\n    kind: \"row\";\n    row: TData;\n    text: string;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 68
+  }
+ },
+ {
+  "symbol": "CominsCopyTarget",
+  "entry": "comins-table",
+  "declaration": "export type CominsCopyTarget = \"auto\" | \"cells\" | \"rows\";",
+  "source": {
+   "path": "dist/selection-data.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "CominsCsvImportOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsCsvImportOptions<TData> = {\n    text: string;\n    mapRow: (row: CominsCsvImportRow) => TData;\n    hasHeader?: boolean;\n    maxCharacters?: number;\n    maxCells?: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 94
+  }
+ },
+ {
+  "symbol": "CominsCsvImportRow",
+  "entry": "comins-table",
+  "declaration": "export type CominsCsvImportRow = {\n    cells: readonly string[];\n    headers: readonly string[] | null;\n    rowIndex: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 89
+  }
+ },
+ {
+  "symbol": "CominsEventColumn",
+  "entry": "comins-table",
+  "declaration": "export type CominsEventColumn<TData, TValue = unknown> = {\n    definition: CominsTableRuntimeColumn<TData, TValue>;\n    field: string;\n    id: string;\n    index: number;\n    label: React.ReactNode;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 250
+  }
+ },
+ {
+  "symbol": "CominsEventColumn",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsEventColumn<TData, TValue = unknown> = CominsComponentColumnPayload<TData, TValue>;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 87
+  }
+ },
+ {
+  "symbol": "CominsEventRow",
+  "entry": "comins-table",
+  "declaration": "export type CominsEventRow<TData> = {\n    data: TData;\n    dataIndex: number;\n    id: CominsRowId;\n    index: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 164
+  }
+ },
+ {
+  "symbol": "CominsExportColumn",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportColumn<TData> = {\n    format?: (row: TData, rowIndex: number) => unknown;\n    id?: string;\n    label?: string;\n    value: (row: TData, rowIndex: number) => unknown;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 102
+  }
+ },
+ {
+  "symbol": "CominsExportFormat",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportFormat = \"csv\" | \"json\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 88
+  }
+ },
+ {
+  "symbol": "CominsExportGroupedOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportGroupedOptions<TData, TGroup> = Omit<CominsExportRowsOptions<TData>, \"metadata\"> & {\n    groups: readonly TGroup[];\n    getGroupId: (group: TGroup) => CominsRowId;\n    getRowGroupId: (row: TData, sourceIndex: number) => CominsRowId;\n    getRowId: (row: TData, sourceIndex: number) => CominsRowId;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 127
+  }
+ },
+ {
+  "symbol": "CominsExportMetadata",
+  "entry": "comins-table",
+  "declaration": "/** Export-only management columns. These values are never assigned to application rows. */\nexport type CominsExportMetadata<TData> = {\n    __rowId?: (row: TData, rowIndex: number) => CominsRowId;\n    __parentId?: (row: TData, rowIndex: number) => CominsRowId | null;\n    __depth?: (row: TData, rowIndex: number) => number;\n    __groupId?: (row: TData, rowIndex: number) => CominsRowId | null;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 116
+  }
+ },
+ {
+  "symbol": "CominsExportRowsOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportRowsOptions<TData> = {\n    columnOrder?: string[];\n    columns: Array<CominsExportColumn<TData>>;\n    headerOverrides?: Record<string, string>;\n    rows: readonly TData[];\n    metadata?: CominsExportMetadata<TData>;\n    valueSource?: CominsExportValueSource;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 108
+  }
+ },
+ {
+  "symbol": "CominsExportTreeOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportTreeOptions<TData> = Omit<CominsExportRowsOptions<TData>, \"rows\" | \"metadata\"> & {\n    nodes: readonly import(\"./tree\").CominsTreeNode<TData>[];\n    getRowId: (row: TData, sourceIndex: number) => CominsRowId;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 123
+  }
+ },
+ {
+  "symbol": "CominsExportValueSource",
+  "entry": "comins-table",
+  "declaration": "export type CominsExportValueSource = \"formatted\" | \"raw\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 101
+  }
+ },
+ {
+  "symbol": "CominsFillCellRangeOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsFillCellRangeOptions = {\n    source: CominsCellAddress | CominsCellRange;\n    target: CominsCellRange;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 160
+  }
+ },
+ {
+  "symbol": "CominsFilterBinding",
+  "entry": "comins-table",
+  "declaration": "export type CominsFilterBinding<TElement extends HTMLElement, TProps> = TProps & {\n    ref: React.RefCallback<TElement>;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "CominsFilterButtonGetter",
+  "entry": "comins-table",
+  "declaration": "export type CominsFilterButtonGetter = {\n    (options?: CominsFilterNativeOptions<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>): CominsFilterBinding<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>;\n    <TElement extends HTMLElement = HTMLElement>(options: CominsFilterCustomOptions<TElement>): CominsFilterBinding<TElement, React.HTMLAttributes<TElement>>;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "CominsFilterCheckboxGetter",
+  "entry": "comins-table",
+  "declaration": "export type CominsFilterCheckboxGetter = {\n    (options?: CominsFilterNativeOptions<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>): CominsFilterBinding<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>;\n    <TElement extends HTMLElement = HTMLElement>(options: CominsFilterCustomOptions<TElement>): CominsFilterBinding<TElement, React.HTMLAttributes<TElement>>;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 22
+  }
+ },
+ {
+  "symbol": "CominsFilterCustomOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsFilterCustomOptions<TElement extends HTMLElement> = {\n    element: \"custom\";\n    props?: Omit<React.HTMLAttributes<TElement>, Protected>;\n    ref?: React.Ref<TElement>;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsFilterNativeOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsFilterNativeOptions<TElement extends HTMLElement, TProps> = {\n    element?: \"native\";\n    props?: Omit<TProps, Protected>;\n    ref?: React.Ref<TElement>;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CominsFilteredGroupedTableProps",
+  "entry": "internal",
+  "declaration": "type CominsFilteredGroupedTableProps<TData, TGroup> = Omit<CominsGroupedTableBaseProps<TData, TGroup>, \"rowProps\"> & {\n    columnFiltering: CominsColumnFilteringConfig;\n    rowProps?: CominsNonDraggableRowProps<TData>;\n    tableTransfer?: never;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 263
+  }
+ },
+ {
+  "symbol": "CominsFilteredTableProps",
+  "entry": "internal",
+  "declaration": "type CominsFilteredTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, \"hasMoreRows\" | \"infiniteScroll\" | \"infiniteScrollThreshold\" | \"lazyLoad\" | \"lazyLoadBatchSize\" | \"lazyLoadMode\" | \"lazyLoadThreshold\" | \"loadingMore\" | \"onLazyLoad\" | \"onLoadMore\" | \"rowProps\"> & {\n    columnFiltering: CominsColumnFilteringConfig;\n    hasMoreRows?: never;\n    infiniteScroll?: never;\n    infiniteScrollThreshold?: never;\n    lazyLoad?: never;\n    lazyLoadBatchSize?: never;\n    lazyLoadMode?: never;\n    lazyLoadThreshold?: never;\n    loadingMore?: never;\n    onLazyLoad?: never;\n    onLoadMore?: never;\n    rowGrouping?: undefined;\n    rowProps?: CominsNonDraggableRowProps<TData>;\n    tableTransfer?: never;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 229
+  }
+ },
+ {
+  "symbol": "CominsFlatTableBaseProps",
+  "entry": "internal",
+  "declaration": "type CominsFlatTableBaseProps<TData> = {\n    viewportDatasource?: never;\n    \"buffer-size\"?: number;\n    cellSelection?: boolean;\n    rowSelectionOnClick?: boolean;\n    clipboard?: boolean;\n    clipboardPaste?: boolean;\n    fillHandle?: boolean;\n    onClipboardError?: (error: Error) => void;\n    className?: string;\n    columnGroups?: Array<CominsTableColumnGroup>;\n    columns: Array<CominsTableColumn<TData>>;\n    data: readonly TData[];\n    \"data-testid\"?: string;\n    emptyContent?: {\n        render?: () => React.ReactNode;\n    };\n    /** @deprecated Use emptyContent.render. Retained throughout 0.x; removal target: 1.0.0. */\n    emptyComponent?: React.ReactNode;\n    getRowId?: (row: TData, index: number) => CominsRowId;\n    hasMoreRows?: boolean;\n    infiniteScroll?: boolean;\n    infiniteScrollThreshold?: number;\n    lazyLoad?: boolean;\n    lazyLoadBatchSize?: number;\n    lazyLoadMode?: \"append\";\n    lazyLoadThreshold?: number;\n    loading?: boolean;\n    loadingContent?: {\n        render?: () => React.ReactNode;\n    };\n    /** @deprecated Use loadingContent.render. Retained throughout 0.x; removal target: 1.0.0. */\n    loadingComponent?: React.ReactNode;\n    loadingMore?: boolean;\n    multiSort?: boolean;\n    onChangeColumnLayout?: (layout: CominsColumnLayout) => void;\n    onChangeData?: (data: TData[]) => void;\n    onChangeSelection?: (selection: CominsSelectionState) => void;\n    onChangeSort?: (sort: CominsSortState | null) => void;\n    onChangeSortModel?: (sortModel: CominsSortModel) => void;\n    onClickCell?: (payload: CominsCellEventPayload<TData>) => void;\n    onClickRow?: (payload: CominsRowEventPayload<TData>) => void;\n    onContextMenuCell?: (payload: CominsCellEventPayload<TData>) => void;\n    onContextMenuRow?: (payload: CominsRowEventPayload<TData>) => void;\n    onDoubleClickCell?: (payload: CominsCellEventPayload<TData>) => void;\n    onDoubleClickRow?: (payload: CominsRowEventPayload<TData>) => void;\n    onKeyDownCell?: (payload: CominsCellKeyboardEventPayload<TData>) => void;\n    onKeyDownRow?: (payload: CominsRowKeyboardEventPayload<TData>) => void;\n    onLazyLoad?: (request: CominsLazyLoadRequest) => Promise<void> | void;\n    onLoadMore?: () => void;\n    onAfterDragRow?: (payload: CominsAfterDragRowPayload<TData>) => void;\n    onBeforeRowDrag?: (payload: CominsBeforeRowDragPayload<TData>) => boolean | void;\n    onRowDrag?: (payload: CominsRowDragPayload<TData>) => void;\n    pagination?: Partial<CominsPaginationState>;\n    persistHeaderWhenEmpty?: boolean;\n    rowHeight?: number;\n    getRowHeight?: (params: CominsRowHeightParams<TData>) => CominsRowHeight | undefined;\n    estimatedRowHeight?: number;\n    rowProps?: CominsTableRowProps<TData>;\n    showColumnMoveHandle?: boolean;\n    showHeader?: boolean;\n    skeletonRowCount?: number;\n    style?: React.CSSProperties;\n    summary?: CominsTableSummaryConfig<TData>;\n    theme?: CominsTableTheme;\n    tree?: false;\n    treeSlots?: never;\n    virtualized?: boolean;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 136
+  }
+ },
+ {
+  "symbol": "CominsGroupBetweenTablesInput",
+  "entry": "comins-table",
+  "declaration": "export type CominsGroupBetweenTablesInput<TData, TGroup> = {\n    position?: CominsTableTransferDropPosition;\n    resolveConflict?: CominsTableTransferConflictResolver<TData, TGroup>;\n    source: CominsTableTransferEndpoint<TData, TGroup>;\n    sourceGroupId: CominsRowId;\n    target: CominsTableTransferEndpoint<TData, TGroup>;\n    targetGroupId?: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 105
+  }
+ },
+ {
+  "symbol": "CominsGroupedTableBaseProps",
+  "entry": "internal",
+  "declaration": "type CominsGroupedTableBaseProps<TData, TGroup> = Omit<CominsFlatTableBaseProps<TData>, \"hasMoreRows\" | \"infiniteScroll\" | \"infiniteScrollThreshold\" | \"lazyLoad\" | \"lazyLoadBatchSize\" | \"lazyLoadMode\" | \"lazyLoadThreshold\" | \"loadingMore\" | \"onLazyLoad\" | \"onLoadMore\" | \"pagination\"> & {\n    hasMoreRows?: never;\n    infiniteScroll?: never;\n    infiniteScrollThreshold?: never;\n    lazyLoad?: never;\n    lazyLoadBatchSize?: never;\n    lazyLoadMode?: never;\n    lazyLoadThreshold?: never;\n    loadingMore?: never;\n    onLazyLoad?: never;\n    onLoadMore?: never;\n    pagination?: never;\n    rowGrouping: CominsRowGroupingConfig<TData, TGroup>;\n    tableTransfer?: CominsTableTransferConfig<TData, TGroup>;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 245
+  }
+ },
+ {
+  "symbol": "CominsGroupedTableProps",
+  "entry": "internal",
+  "declaration": "type CominsGroupedTableProps<TData, TGroup> = CominsGroupedTableBaseProps<TData, TGroup> & {\n    columnFiltering?: undefined;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 260
+  }
+ },
+ {
+  "symbol": "CominsHeaderCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderCell<TData> = CominsHeaderColumnCell<TData> | CominsHeaderGroupCell;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 300
+  }
+ },
+ {
+  "symbol": "CominsHeaderCell",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsHeaderCell<TData> = CominsHeaderColumnCell<TData> | CominsHeaderGroupCell;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 129
+  }
+ },
+ {
+  "symbol": "CominsHeaderColumnCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderColumnCell<TData> = {\n    colSpan: 1;\n    column: CominsTableRuntimeColumn<TData>;\n    columnId: string;\n    groupId?: string;\n    kind: \"column\";\n    rowSpan: 1 | 2;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 285
+  }
+ },
+ {
+  "symbol": "CominsHeaderColumnCell",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsHeaderColumnCell<TData> = {\n    colSpan: 1;\n    column: CominsTableRuntimeColumn<TData>;\n    columnId: string;\n    groupId?: string;\n    kind: \"column\";\n    rowSpan: 1 | 2;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 114
+  }
+ },
+ {
+  "symbol": "CominsHeaderComponent",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderComponent<TData, TValue = unknown> = CominsComponentPlacement & CominsHeaderComponentConfig<TData, TValue>;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 191
+  }
+ },
+ {
+  "symbol": "CominsHeaderComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderComponentConfig<TData, TValue = unknown> = CominsButtonComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsInputComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsCheckboxComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsRadioComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsSelectComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsToggleComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsProgressComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsMenuComponentConfig<CominsHeaderComponentPayload<TData, TValue>>;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 189
+  }
+ },
+ {
+  "symbol": "CominsHeaderComponentPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderComponentPayload<TData, TValue = unknown> = {\n    column: CominsComponentColumnPayload<TData, TValue>;\n    layout: {\n        hidden: boolean;\n        width?: number;\n    };\n    sort: {\n        count: number;\n        direction: CominsSortDirection | null;\n        enabled: boolean;\n        priority: number | null;\n    };\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 55
+  }
+ },
+ {
+  "symbol": "CominsHeaderComponentPayload",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsHeaderComponentPayload<TData, TValue = unknown> = {\n    column: CominsComponentColumnPayload<TData, TValue>;\n    layout: {\n        hidden: boolean;\n        width?: number;\n    };\n    sort: {\n        count: number;\n        direction: CominsSortState[\"direction\"] | null;\n        enabled: boolean;\n        priority: number | null;\n    };\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 29
+  }
+ },
+ {
+  "symbol": "CominsHeaderGroupCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsHeaderGroupCell = {\n    colSpan: number;\n    group: CominsTableRuntimeColumnGroup;\n    groupId: string;\n    kind: \"group\";\n    rowSpan: 1;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 293
+  }
+ },
+ {
+  "symbol": "CominsHeaderGroupCell",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsHeaderGroupCell = {\n    colSpan: number;\n    group: CominsTableRuntimeColumnGroup;\n    groupId: string;\n    kind: \"group\";\n    rowSpan: 1;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 122
+  }
+ },
+ {
+  "symbol": "CominsInputCommitEvent",
+  "entry": "comins-table",
+  "declaration": "export type CominsInputCommitEvent = React.ChangeEvent<HTMLInputElement> | React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>;",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 87
+  }
+ },
+ {
+  "symbol": "CominsInputComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsInputComponentConfig<TPayload> = {\n    onChange?: (payload: TPayload & {\n        event: CominsInputCommitEvent;\n        value: string;\n    }) => void;\n    onValueChange?: (payload: TPayload & {\n        value: string;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.InputHTMLAttributes<HTMLInputElement>>;\n    type: \"input\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 88
+  }
+ },
+ {
+  "symbol": "CominsLazyLoadReason",
+  "entry": "comins-table",
+  "declaration": "export type CominsLazyLoadReason = \"initial\" | \"scroll\" | \"refresh\";",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 129
+  }
+ },
+ {
+  "symbol": "CominsLazyLoadRequest",
+  "entry": "comins-table",
+  "declaration": "export type CominsLazyLoadRequest = {\n    limit: number;\n    offset: number;\n    reason: CominsLazyLoadReason;\n    signal: AbortSignal;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 130
+  }
+ },
+ {
+  "symbol": "CominsMenuComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsMenuComponentConfig<TPayload> = {\n    items: CominsTableMenuItems<TPayload>;\n    onBeforeChange?: (payload: TPayload & {\n        event?: Event | React.SyntheticEvent;\n        open: boolean;\n    }) => boolean | void;\n    onOpenChange?: (payload: TPayload & {\n        event?: Event | React.SyntheticEvent;\n        open: boolean;\n    }) => void;\n    onSelect?: (payload: TPayload & {\n        event: React.MouseEvent<HTMLButtonElement>;\n        item: Extract<CominsTableMenuItem, {\n            value: CominsComponentPrimitiveValue;\n        }>;\n        value: CominsComponentPrimitiveValue;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.ButtonHTMLAttributes<HTMLButtonElement>>;\n    type: \"menu\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 140
+  }
+ },
+ {
+  "symbol": "CominsNonDraggableRowProps",
+  "entry": "internal",
+  "declaration": "type CominsNonDraggableRowProps<TData> = Omit<CominsTableRowProps<TData>, \"draggable\"> & {\n    draggable?: never;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 226
+  }
+ },
+ {
+  "symbol": "CominsNormalizedColumnFilterRule",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsNormalizedColumnFilterRule<TData> = {\n    column: CominsTableRuntimeColumn<TData>;\n    config: CominsColumnFilterConfig<TData>;\n} & ({\n    operator: CominsColumnConditionFilterOperator;\n    value?: CominsNormalizedFilterValue;\n    valueTo?: number;\n    values?: never;\n    keys?: never;\n} | {\n    operator: \"in\";\n    values: readonly CominsColumnFilterValue[];\n    keys: ReadonlySet<string>;\n    value?: never;\n    valueTo?: never;\n});",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 39
+  }
+ },
+ {
+  "symbol": "CominsNormalizedFilterValue",
+  "entry": "internal",
+  "declaration": "type CominsNormalizedFilterValue = boolean | number | string;",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 38
+  }
+ },
+ {
+  "symbol": "CominsPaginationState",
+  "entry": "comins-table",
+  "declaration": "export type CominsPaginationState = {\n    pageIndex: number;\n    pageSize: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "CominsPasteRowOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsPasteRowOptions<TData> = {\n    getNewRowId?: (row: TData) => CominsRowId;\n    mode: \"append\";\n} | {\n    getPastedRowId?: (row: TData) => CominsRowId;\n    mode: \"insert-after\";\n    targetRowId: CominsRowId;\n} | {\n    mode: \"overwrite\" | \"replace\";\n    targetRowId: CominsRowId;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 141
+  }
+ },
+ {
+  "symbol": "CominsProgressComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsProgressComponentConfig<TPayload> = {\n    props?: CominsTableComponentProps<TPayload, React.HTMLAttributes<HTMLDivElement> & {\n        max?: number;\n        value?: number;\n    }>;\n    type: \"progress\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 133
+  }
+ },
+ {
+  "symbol": "CominsRadioComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsRadioComponentConfig<TPayload> = {\n    onValueChange?: (payload: TPayload & {\n        value: string;\n    }) => void;\n    options: CominsTableOptions<TPayload>;\n    props?: CominsTableComponentProps<TPayload, React.HTMLAttributes<HTMLDivElement> & {\n        value?: CominsComponentPrimitiveValue;\n    }>;\n    type: \"radio\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 106
+  }
+ },
+ {
+  "symbol": "CominsRowBetweenTablesInput",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowBetweenTablesInput<TData, TGroup = never> = {\n    resolveConflict?: CominsTableTransferConflictResolver<TData, TGroup>;\n    source: CominsTableTransferEndpoint<TData, TGroup>;\n    sourceRowId: CominsRowId;\n    target: CominsTableTransferEndpoint<TData, TGroup>;\n    targetGroupId?: CominsRowId;\n    targetRowId?: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 97
+  }
+ },
+ {
+  "symbol": "CominsRowDetailHeight",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDetailHeight = number | \"auto\";",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 95
+  }
+ },
+ {
+  "symbol": "CominsRowDetailParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDetailParams<TData> = {\n    row: CominsEventRow<TData>;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 92
+  }
+ },
+ {
+  "symbol": "CominsRowDetailProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDetailProps<TData> = {\n    estimatedRowDetailHeight?: number;\n    expandedRowIds?: readonly CominsRowId[];\n    getRowDetailHeight?: (params: CominsRowDetailParams<TData>) => CominsRowDetailHeight;\n    isRowExpandable?: (params: CominsRowDetailParams<TData>) => boolean;\n    onChangeExpandedRowIds?: (rowIds: CominsRowId[]) => void;\n    rowDetail?: {\n        render?: (params: CominsRowDetailParams<TData>) => React.ReactNode;\n    };\n    /** @deprecated Use rowDetail.render. Retained throughout 0.x; removal target: 1.0.0. */\n    renderRowDetail?: (params: CominsRowDetailParams<TData>) => React.ReactNode;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 96
+  }
+ },
+ {
+  "symbol": "CominsRowDragPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDragPayload<TData> = Omit<CominsBeforeRowDragPayload<TData>, \"event\"> & {\n    event: PointerEvent;\n    target: CominsRowDragTarget;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 66
+  }
+ },
+ {
+  "symbol": "CominsRowDragReason",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDragReason = \"blur\" | \"drop\" | \"duplicate-id\" | \"escape\" | \"invalid-target\" | \"pointer-cancel\" | \"stale-target\" | \"unchanged\";",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 71
+  }
+ },
+ {
+  "symbol": "CominsRowDragResult",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDragResult = \"cancelled\" | \"moved\" | \"rejected\";",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 70
+  }
+ },
+ {
+  "symbol": "CominsRowDragTarget",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowDragTarget = {\n    tree?: CominsTreeMoveDestination & {\n        position: CominsTreeDropPosition;\n    };\n    dataIndex?: number;\n    groupId?: CominsRowId;\n    rowId?: CominsRowId;\n    tableId?: string;\n    valid: boolean;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 50
+  }
+ },
+ {
+  "symbol": "CominsRowEventPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowEventPayload<TData, TEvent = React.MouseEvent<HTMLTableRowElement>> = {\n    event: TEvent;\n    index: number;\n    row: CominsEventRow<TData>;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 78
+  }
+ },
+ {
+  "symbol": "CominsRowGroupAggregation",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupAggregation = \"avg\" | \"count\" | \"max\" | \"min\" | \"sum\";",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsRowGroupDropPosition",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupDropPosition = \"after\" | \"before\";",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CominsRowGroupDropPosition",
+  "entry": "internal",
+  "declaration": "export type CominsRowGroupDropPosition = \"after\" | \"before\";",
+  "source": {
+   "path": "dist/core/rows/grouping.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsRowGroupMoveDetails",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupMoveDetails = {\n    fromIndex: number;\n    groupId: CominsRowId;\n    reason: \"move\";\n    targetGroupId: CominsRowId;\n    toIndex: number;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CominsRowGroupMoveOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupMoveOptions<TData> = {\n    getRowGroupId: (row: TData, dataIndex: number) => CominsRowId;\n    setRowGroupId?: (params: {\n        fromGroupId: CominsRowId;\n        row: TData;\n        rowId: CominsRowId;\n        toGroupId: CominsRowId;\n    }) => TData;\n    sourceRowId: CominsRowId;\n    targetGroupId: CominsRowId;\n    targetRowId?: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsRowGroupProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupProps = {\n    className?: string;\n    style?: React.CSSProperties;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "CominsRowGroupRenderParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupRenderParams<TData, TGroup> = {\n    aggregateValues: Readonly<Record<string, number | null>>;\n    expanded: boolean;\n    group: TGroup;\n    groupId: CominsRowId;\n    groupIndex: number;\n    isEmpty: boolean;\n    rowCount: number;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "CominsRowGroupingConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupingConfig<TData, TGroup = unknown> = {\n    aggregations?: Readonly<Partial<Record<string, CominsRowGroupAggregation>>>;\n    expandedGroupIds?: readonly CominsRowId[];\n    getGroupId: (group: TGroup) => CominsRowId;\n    label?: {\n        render?: (group: TGroup) => React.ReactNode;\n    };\n    /** @deprecated Use label.render. Retained throughout 0.x; removal target: 1.0.0. */\n    getGroupLabel?: (group: TGroup) => React.ReactNode;\n    getGroupRowProps?: (params: CominsRowGroupRenderParams<TData, TGroup>) => CominsRowGroupProps | undefined;\n    getRowGroupId: (row: TData, dataIndex: number) => CominsRowId;\n    groupDraggable?: boolean;\n    groups: readonly TGroup[];\n    onChangeExpandedGroupIds?: (groupIds: CominsRowId[]) => void;\n    onChangeGroups?: (groups: TGroup[], details: CominsRowGroupMoveDetails) => void;\n    content?: {\n        render?: (params: CominsRowGroupRenderParams<TData, TGroup>) => React.ReactNode;\n    };\n    /** @deprecated Use content.render. Retained throughout 0.x; removal target: 1.0.0. */\n    renderGroupContent?: (params: CominsRowGroupRenderParams<TData, TGroup>) => React.ReactNode;\n    setRowGroupId?: (params: CominsSetRowGroupIdParams<TData>) => TData;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 31
+  }
+ },
+ {
+  "symbol": "CominsRowGroupingSourceRow",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowGroupingSourceRow<TData> = {\n    data: TData;\n    dataIndex: number;\n    id: CominsRowId;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 53
+  }
+ },
+ {
+  "symbol": "CominsRowHeight",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowHeight = number | \"auto\";",
+  "source": {
+   "path": "dist/core/layout/row-height.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsRowHeightParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowHeightParams<TData> = {\n    row: CominsEventRow<TData>;\n};",
+  "source": {
+   "path": "dist/core/layout/row-height.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsRowId",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowId = string | number;",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsRowKeyboardEventPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowKeyboardEventPayload<TData> = CominsRowEventPayload<TData, React.KeyboardEvent<HTMLTableRowElement>>;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 90
+  }
+ },
+ {
+  "symbol": "CominsRowPropValue",
+  "entry": "internal",
+  "declaration": "type CominsRowPropValue<TData, TValue> = TValue | ((row: TData, index: number) => TValue);",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 42
+  }
+ },
+ {
+  "symbol": "CominsRowSelectionOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowSelectionOptions = {\n    multi?: boolean;\n    toggle?: boolean;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 152
+  }
+ },
+ {
+  "symbol": "CominsRowUpdate",
+  "entry": "comins-table",
+  "declaration": "export type CominsRowUpdate<TData> = {\n    id: CominsRowId;\n    patch: Partial<TData> | ((row: TData) => TData);\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 50
+  }
+ },
+ {
+  "symbol": "CominsSelectComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsSelectComponentConfig<TPayload> = {\n    onValueChange?: (payload: TPayload & {\n        value: string;\n    }) => void;\n    options: CominsTableOptions<TPayload>;\n    props?: CominsTableComponentProps<TPayload, React.SelectHTMLAttributes<HTMLSelectElement>>;\n    type: \"select\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 116
+  }
+ },
+ {
+  "symbol": "CominsSelectedCell",
+  "entry": "comins-table",
+  "declaration": "export type CominsSelectedCell = CominsCellAddress & {\n    value: unknown;\n};",
+  "source": {
+   "path": "dist/selection-data.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsSelectionCopy",
+  "entry": "comins-table",
+  "declaration": "export type CominsSelectionCopy = {\n    target: \"cells\" | \"rows\";\n    text: string;\n    data: CominsCopiedCellRange;\n};",
+  "source": {
+   "path": "dist/selection-data.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "CominsSelectionState",
+  "entry": "comins-table",
+  "declaration": "export type CominsSelectionState = {\n    cell: CominsCellAddress | null;\n    cells?: CominsCellAddress[];\n    range: CominsCellRange | null;\n    rowIds: CominsRowId[];\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 44
+  }
+ },
+ {
+  "symbol": "CominsSetRowGroupIdParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsSetRowGroupIdParams<TData> = {\n    fromGroupId: CominsRowId;\n    row: TData;\n    rowId: CominsRowId;\n    toGroupId: CominsRowId;\n};",
+  "source": {
+   "path": "dist/grouping.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "CominsSortDirection",
+  "entry": "comins-table",
+  "declaration": "export type CominsSortDirection = \"asc\" | \"desc\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CominsSortModel",
+  "entry": "comins-table",
+  "declaration": "export type CominsSortModel = readonly CominsSortState[];",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "CominsSortState",
+  "entry": "comins-table",
+  "declaration": "export type CominsSortState = {\n    columnId: string;\n    direction: CominsSortDirection;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CominsSummaryAggregator",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryAggregator<TData> = (input: {\n    column: CominsTableRuntimeColumn<TData>;\n    rows: readonly TData[];\n    values: readonly unknown[];\n}) => React.ReactNode;",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CominsSummaryBuiltin",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryBuiltin = \"avg\" | \"count\" | \"max\" | \"min\" | \"sum\";",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsSummaryColumn",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryColumn<TData> = CominsSummaryBuiltin | CominsSummaryAggregator<TData> | CominsSummaryColumnConfig<TData>;",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "CominsSummaryColumnConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryColumnConfig<TData> = {\n    aggregate: CominsSummaryBuiltin | CominsSummaryAggregator<TData>;\n    className?: string;\n    colSpan?: number;\n    format?: (payload: CominsSummaryFormatPayload<TData>) => React.ReactNode;\n    /** Render after aggregate/format; undefined keeps formattedValue, null hides content. */\n    render?: (payload: CominsSummaryRenderPayload<TData>) => React.ReactNode;\n    style?: React.CSSProperties;\n};",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "CominsSummaryFormatPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryFormatPayload<TData> = {\n    column: CominsTableRuntimeColumn<TData>;\n    rows: readonly TData[];\n    value: React.ReactNode;\n    values: readonly unknown[];\n};",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "CominsSummaryRenderPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsSummaryRenderPayload<TData> = CominsSummaryFormatPayload<TData> & {\n    formattedValue: React.ReactNode;\n};",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "CominsTable",
+  "entry": "comins-table",
+  "declaration": "export declare const CominsTable: <TData, TGroup = unknown>(props: (CominsTableProps<TData, TGroup> | CominsTreeTableProps<TData> | CominsViewportTableProps<TData>) & React.RefAttributes<CominsTableRef<TData>>) => React.ReactElement | null;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 341
+  }
+ },
+ {
+  "symbol": "CominsTableCellConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableCellConfig<TData, TValue = unknown> = {\n    parseClipboard?: (params: CominsCellComponentPayload<TData, TValue> & {\n        text: string;\n    }) => TValue;\n    /** Validate a typed Fill candidate; false or a thrown error cancels the whole Fill. */\n    validateFill?: (params: Omit<CominsCellComponentPayload<TData, TValue>, \"value\"> & {\n        value: unknown;\n    }) => boolean | void;\n    components?: Array<CominsCellComponent<TData, TValue>>;\n    format?: (params: CominsCellComponentPayload<TData, TValue>) => React.ReactNode;\n    props?: CominsColumnProps<TData, TValue> | ((params: CominsCellComponentPayload<TData, TValue>) => CominsColumnProps<TData, TValue>);\n    /** Return undefined for built-in content, or null to hide content. */\n    render?: (params: CominsCellComponentPayload<TData, TValue>) => React.ReactNode;\n    /** @deprecated Use cell.render. Retained throughout 0.x; removal target: 1.0.0. */\n    renderer?: (params: CominsCellComponentPayload<TData, TValue>) => React.ReactNode;\n    tooltip?: string | ((params: CominsCellComponentPayload<TData, TValue>) => React.ReactNode) | {\n        /** Informational content shown on hover/focus. Interactive popovers are not supported. */\n        render?: (params: CominsCellComponentPayload<TData, TValue>) => React.ReactNode;\n    };\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 193
+  }
+ },
+ {
+  "symbol": "CominsTableColumn",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableColumn<TData, TValue = unknown> = {\n    cell?: CominsTableCellConfig<TData, TValue>;\n    field: string;\n    filter?: CominsColumnFilterConfig<TData, TValue>;\n    header?: CominsTableHeaderConfig<TData, TValue>;\n    hidden?: boolean;\n    id?: string;\n    label: React.ReactNode;\n    lockPosition?: boolean;\n    maxWidth?: number;\n    minWidth?: number;\n    pinned?: CominsColumnPinned;\n    sort?: boolean | ((left: TValue, right: TValue, leftRow: TData, rightRow: TData) => number);\n    width?: number;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 221
+  }
+ },
+ {
+  "symbol": "CominsTableColumn",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableColumn<TData, TValue = unknown> = {\n    cell?: CoreCellDataConfig<TData, TValue>;\n    field: string;\n    filter?: CominsColumnFilterConfig<TData, TValue>;\n    hidden?: boolean;\n    id?: string;\n    label: string;\n    lockPosition?: boolean;\n    maxWidth?: number;\n    minWidth?: number;\n    pinned?: CominsColumnPinned;\n    sort?: boolean | ((left: TValue, right: TValue, leftRow: TData, rightRow: TData) => number);\n    width?: number;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 61
+  }
+ },
+ {
+  "symbol": "CominsTableColumnGroup",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableColumnGroup = {\n    children: string[];\n    hidden?: boolean;\n    id: string;\n    label: React.ReactNode;\n    lockPosition?: boolean;\n    pinned?: CominsColumnPinned;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 236
+  }
+ },
+ {
+  "symbol": "CominsTableColumnGroup",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableColumnGroup = {\n    children: string[];\n    hidden?: boolean;\n    id: string;\n    label: string;\n    lockPosition?: boolean;\n    pinned?: CominsColumnPinned;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 75
+  }
+ },
+ {
+  "symbol": "CominsTableComponentOption",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableComponentOption = {\n    disabled?: boolean;\n    label: React.ReactNode;\n    value: CominsComponentPrimitiveValue;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "CominsTableComponentProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableComponentProps<TPayload, TProps> = TProps | ((payload: TPayload) => TProps);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 76
+  }
+ },
+ {
+  "symbol": "CominsTableDensity",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableDensity = \"comfortable\" | \"compact\" | \"spacious\";",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsTableGroupTransferDetails",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableGroupTransferDetails<TData, TGroup> = {\n    conflicts: readonly CominsTableTransferResolvedConflict<TData, TGroup>[];\n    kind: \"group\";\n    position: CominsTableTransferDropPosition;\n    sourceGroupId: CominsRowId;\n    targetGroupId?: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 83
+  }
+ },
+ {
+  "symbol": "CominsTableHeaderConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableHeaderConfig<TData, TValue = unknown> = {\n    components?: Array<CominsHeaderComponent<TData, TValue>>;\n    props?: React.ThHTMLAttributes<HTMLTableCellElement>;\n    /** Return undefined for built-in content, or null to hide content. */\n    render?: (params: CominsHeaderComponentPayload<TData, TValue>) => React.ReactNode;\n    /** @deprecated Use header.render. Retained throughout 0.x; removal target: 1.0.0. */\n    renderer?: (params: CominsHeaderComponentPayload<TData, TValue>) => React.ReactNode;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 213
+  }
+ },
+ {
+  "symbol": "CominsTableMenuItem",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableMenuItem = {\n    disabled?: boolean;\n    label: React.ReactNode;\n    type?: \"item\";\n    value: CominsComponentPrimitiveValue;\n} | {\n    label: React.ReactNode;\n    type: \"label\";\n} | {\n    type: \"divider\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 29
+  }
+ },
+ {
+  "symbol": "CominsTableMenuItems",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableMenuItems<TPayload> = CominsTableMenuItem[] | ((payload: TPayload) => CominsTableMenuItem[]);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 78
+  }
+ },
+ {
+  "symbol": "CominsTableOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableOptions<TPayload> = CominsTableComponentOption[] | ((payload: TPayload) => CominsTableComponentOption[]);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 77
+  }
+ },
+ {
+  "symbol": "CominsTableProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableProps<TData, TGroup = unknown> = (CominsFilteredGroupedTableProps<TData, TGroup> | CominsFilteredTableProps<TData> | CominsGroupedTableProps<TData, TGroup> | CominsUngroupedTableProps<TData>) & CominsRowDetailProps<TData>;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 268
+  }
+ },
+ {
+  "symbol": "CominsTableRef",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableRef<TData = unknown> = {\n    copySelection: (target?: CominsCopyTarget) => Promise<string | null>;\n    fillSelection: (direction: \"down\" | \"right\") => boolean;\n    getSelectedRows: () => TData[];\n    getSelectedCells: () => CominsSelectedCell[];\n    getSelection: () => CominsSelectionState;\n    clearSort: () => void;\n    expand: (nodeIds?: readonly CominsRowId[]) => void;\n    expandGroups: (groupIds?: readonly CominsRowId[]) => void;\n    fold: (nodeIds?: readonly CominsRowId[]) => void;\n    foldGroups: (groupIds?: readonly CominsRowId[]) => void;\n    getColumnLayout: () => CominsColumnLayout;\n    getSortModel: () => CominsSortModel;\n    getSortState: () => CominsSortState | null;\n    setColumnLayout: (layout: CominsColumnLayout) => void;\n    setMoveTargetRow: (targetIdx: number, sourceIdx: number) => void;\n    setSelectedRow: (index: number) => void;\n    setSelectedRows: (indexes: number[]) => void;\n    setSortModel: (sortModel: CominsSortModel) => void;\n    setSortState: (sort: CominsSortState | null) => void;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 108
+  }
+ },
+ {
+  "symbol": "CominsTableRowProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableRowProps<TData> = {\n    className?: CominsRowPropValue<TData, CominsClassValue>;\n    disabled?: CominsRowPropValue<TData, boolean | undefined>;\n    /** Row dragging is opt-in. False or undefined hides the drag handle. */\n    draggable?: CominsRowPropValue<TData, boolean | undefined>;\n    style?: CominsRowPropValue<TData, React.CSSProperties | undefined>;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 43
+  }
+ },
+ {
+  "symbol": "CominsTableRowTransferDetails",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableRowTransferDetails<TData, TGroup> = {\n    conflicts: readonly CominsTableTransferResolvedConflict<TData, TGroup>[];\n    kind: \"row\";\n    sourceRowId: CominsRowId;\n    targetGroupId?: CominsRowId;\n    targetRowId?: CominsRowId;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 76
+  }
+ },
+ {
+  "symbol": "CominsTableRuntimeColumn",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTableColumn<TData, TValue>, \"id\"> & {\n    id: string;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 244
+  }
+ },
+ {
+  "symbol": "CominsTableRuntimeColumn",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTableColumn<TData, TValue>, \"id\"> & {\n    id: string;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 83
+  }
+ },
+ {
+  "symbol": "CominsTableRuntimeColumnGroup",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableRuntimeColumnGroup = Omit<CominsTableColumnGroup, \"children\"> & {\n    children: string[];\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 247
+  }
+ },
+ {
+  "symbol": "CominsTableRuntimeColumnGroup",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableRuntimeColumnGroup = CominsTableColumnGroup;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 86
+  }
+ },
+ {
+  "symbol": "CominsTableState",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableState<TData> = {\n    columnOrder: string[];\n    columnGroups: CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, CominsColumnGroupRuntimeState>;\n    columns: Array<CominsTableRuntimeColumn<TData>>;\n    columnState: Record<string, CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    selection: CominsSelectionState;\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    theme: CominsTableTheme;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 257
+  }
+ },
+ {
+  "symbol": "CominsTableState",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableState<TData> = {\n    columnOrder: string[];\n    columnGroups: CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData>[];\n    columnState: Record<string, CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    selection: CominsSelectionState;\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 88
+  }
+ },
+ {
+  "symbol": "CominsTableStateInput",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableStateInput<TData> = {\n    columnLayout?: Partial<CominsColumnLayout>;\n    columnGroups?: ReadonlyArray<CominsTableColumnGroup>;\n    columns: ReadonlyArray<CominsTableColumn<TData>>;\n    getRowId?: (row: TData, index: number) => CominsRowId;\n    pagination?: Partial<CominsPaginationState>;\n    rows: readonly TData[];\n    showHeader?: boolean;\n    sort?: CominsSortState | null;\n    sortModel?: CominsSortModel;\n    theme?: CominsTableTheme;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 273
+  }
+ },
+ {
+  "symbol": "CominsTableStateInput",
+  "entry": "comins-table/core",
+  "declaration": "export type CominsTableStateInput<TData> = {\n    columnLayout?: Partial<CominsColumnLayout>;\n    columnGroups?: readonly CominsTableColumnGroup[];\n    columns: readonly CominsTableColumn<TData>[];\n    getRowId?: (row: TData, index: number) => CominsRowId;\n    pagination?: Partial<CominsPaginationState>;\n    rows: readonly TData[];\n    showHeader?: boolean;\n    sort?: CominsSortState | null;\n    sortModel?: CominsSortModel;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 103
+  }
+ },
+ {
+  "symbol": "CominsTableSummaryConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableSummaryConfig<TData> = {\n    className?: string;\n    columns: Partial<Record<string, CominsSummaryColumn<TData>>>;\n    label?: React.ReactNode;\n    style?: React.CSSProperties;\n};",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "CominsTableTheme",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTheme = {\n    className?: string;\n    density?: CominsTableDensity;\n    style?: React.CSSProperties;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CominsTableTransferConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferConfig<TData, TGroup = never> = {\n    canTransfer?: (intent: CominsTableTransferIntent<TData, TGroup>) => boolean;\n    coordinator: CominsTableTransferCoordinator<TData, TGroup>;\n    rejectionFeedback?: false | CominsTableTransferRejectionFeedback<TData, TGroup>;\n    resolveConflict?: CominsTableTransferConflictResolver<TData, TGroup>;\n    scope: string;\n    tableId: string;\n};",
+  "source": {
+   "path": "dist/react/table-transfer.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "CominsTableTransferConflict",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferConflict<TData, TGroup> = {\n    kind: \"row\";\n    rowId: CominsRowId;\n    source: CominsTableTransferRowEndpoint<TData>;\n    target: CominsTableTransferRowEndpoint<TData>;\n} | {\n    groupId: CominsRowId;\n    kind: \"group\";\n    source: CominsTableTransferGroupEndpoint<TData, TGroup>;\n    target: CominsTableTransferGroupEndpoint<TData, TGroup>;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "CominsTableTransferConflictPolicy",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferConflictPolicy = \"overwrite\" | \"reject\";",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsTableTransferConflictResolver",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferConflictResolver<TData, TGroup> = (conflict: CominsTableTransferConflict<TData, TGroup>) => CominsTableTransferConflictPolicy | undefined;",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 32
+  }
+ },
+ {
+  "symbol": "CominsTableTransferCoordinator",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferCoordinator<TData, TGroup = never> = {\n    readonly [cominsTableTransferCoordinatorBrand]: (data: TData, group: TGroup) => [TData, TGroup];\n};",
+  "source": {
+   "path": "dist/react/table-transfer.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "CominsTableTransferCoordinatorOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferCoordinatorOptions<TData, TGroup = never> = {\n    onTransfer: (result: CominsTableTransferResult<TData, TGroup>) => void;\n    onTransferRejected?: (rejection: CominsTableTransferRejection<TData, TGroup>) => void;\n};",
+  "source": {
+   "path": "dist/react/table-transfer.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "CominsTableTransferDetails",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferDetails<TData, TGroup> = CominsTableGroupTransferDetails<TData, TGroup> | CominsTableRowTransferDetails<TData, TGroup>;",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 90
+  }
+ },
+ {
+  "symbol": "CominsTableTransferDropPosition",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferDropPosition = \"after\" | \"append\" | \"before\";",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsTableTransferEndpoint",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferEndpoint<TData, TGroup = never> = {\n    data: readonly TData[];\n    getGroupId?: (group: TGroup) => CominsRowId;\n    getRowGroupId?: (row: TData, dataIndex: number) => CominsRowId;\n    getRowId: (row: TData, dataIndex: number) => CominsRowId;\n    groups?: readonly TGroup[];\n    setRowGroupId?: (params: {\n        fromGroupId: CominsRowId;\n        row: TData;\n        rowId: CominsRowId;\n        toGroupId: CominsRowId;\n    }) => TData;\n    tableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 57
+  }
+ },
+ {
+  "symbol": "CominsTableTransferGroupEndpoint",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferGroupEndpoint<TData, TGroup> = {\n    group: TGroup;\n    groupId: CominsRowId;\n    groupIndex: number;\n    rows: readonly CominsTableTransferRowEndpoint<TData>[];\n    tableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsTableTransferIntent",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferIntent<TData, TGroup> = {\n    kind: \"row\";\n    row: TData;\n    sourceRowId: CominsRowId;\n    sourceTableId: string;\n    targetGroupId?: CominsRowId;\n    targetRowId?: CominsRowId;\n    targetTableId: string;\n} | {\n    group: TGroup;\n    kind: \"group\";\n    rows: readonly TData[];\n    sourceGroupId: CominsRowId;\n    sourceTableId: string;\n    targetGroupId?: CominsRowId;\n    targetTableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 33
+  }
+ },
+ {
+  "symbol": "CominsTableTransferNextEndpoint",
+  "entry": "internal",
+  "declaration": "type CominsTableTransferNextEndpoint<TData, TGroup> = {\n    data: TData[];\n    groups?: TGroup[];\n    tableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 71
+  }
+ },
+ {
+  "symbol": "CominsTableTransferRejection",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferRejection<TData, TGroup = never> = {\n    conflict: CominsTableTransferConflict<TData, TGroup>;\n    kind: \"group\" | \"row\";\n    reason: \"duplicate-id\";\n    sourceTableId: string;\n    targetTableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 50
+  }
+ },
+ {
+  "symbol": "CominsTableTransferRejectionFeedback",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferRejectionFeedback<TData, TGroup = never> = {\n    duration?: number;\n    tooltip?: {\n        render?: (rejection: CominsTableTransferRejection<TData, TGroup>) => React.ReactNode;\n    };\n    /** @deprecated Use tooltip.render. Retained throughout 0.x; removal target: 1.0.0. */\n    renderTooltip?: (rejection: CominsTableTransferRejection<TData, TGroup>) => React.ReactNode;\n};",
+  "source": {
+   "path": "dist/react/table-transfer.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CominsTableTransferResolvedConflict",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferResolvedConflict<TData, TGroup> = {\n    conflict: CominsTableTransferConflict<TData, TGroup>;\n    policy: CominsTableTransferConflictPolicy;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "CominsTableTransferResult",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferResult<TData, TGroup = never> = {\n    details: CominsTableTransferDetails<TData, TGroup>;\n    kind: \"group\" | \"row\";\n    source: CominsTableTransferNextEndpoint<TData, TGroup>;\n    target: CominsTableTransferNextEndpoint<TData, TGroup>;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 91
+  }
+ },
+ {
+  "symbol": "CominsTableTransferRowEndpoint",
+  "entry": "comins-table",
+  "declaration": "export type CominsTableTransferRowEndpoint<TData> = {\n    dataIndex: number;\n    row: TData;\n    rowId: CominsRowId;\n    tableId: string;\n};",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CominsToggleComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsToggleComponentConfig<TPayload> = {\n    onCheckedChange?: (payload: TPayload & {\n        checked: boolean;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.ButtonHTMLAttributes<HTMLButtonElement> & {\n        checked?: boolean;\n    }>;\n    type: \"toggle\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 124
+  }
+ },
+ {
+  "symbol": "CominsTransferableUngroupedTableProps",
+  "entry": "internal",
+  "declaration": "type CominsTransferableUngroupedTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, \"hasMoreRows\" | \"infiniteScroll\" | \"infiniteScrollThreshold\" | \"lazyLoad\" | \"lazyLoadBatchSize\" | \"lazyLoadMode\" | \"lazyLoadThreshold\" | \"loadingMore\" | \"onLazyLoad\" | \"onLoadMore\"> & {\n    columnFiltering?: undefined;\n    hasMoreRows?: never;\n    infiniteScroll?: never;\n    infiniteScrollThreshold?: never;\n    lazyLoad?: never;\n    lazyLoadBatchSize?: never;\n    lazyLoadMode?: never;\n    lazyLoadThreshold?: never;\n    loadingMore?: never;\n    onLazyLoad?: never;\n    onLoadMore?: never;\n    rowGrouping?: undefined;\n    tableTransfer: CominsTableTransferConfig<TData>;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 210
+  }
+ },
+ {
+  "symbol": "CominsTreeDropContext",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeDropContext<TItem> = {\n    source: CominsVisibleTreeRow<TItem>;\n    target: CominsVisibleTreeRow<TItem>;\n    destination: CominsTreeMoveDestination;\n    position: CominsTreeDropPosition;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "CominsTreeDropPosition",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeDropPosition = \"before\" | \"after\" | \"inside\";",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "CominsTreeExpansionOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeExpansionOptions = {\n    defaultExpandAll?: boolean;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "CominsTreeMoveDestination",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeMoveDestination = {\n    parentId: CominsRowId | null;\n    beforeRowId: CominsRowId | null;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "CominsTreeNode",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeNode<TItem> = {\n    children?: readonly CominsTreeNode<TItem>[];\n    expand?: boolean;\n    item: TItem;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsTreeRowDragConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeRowDragConfig<TItem> = {\n    allowReparent?: boolean;\n    canDrop?: (context: CominsTreeDropContext<TItem>) => boolean;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 21
+  }
+ },
+ {
+  "symbol": "CominsTreeRowDragPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeRowDragPayload<T> = {\n    event: PointerEvent | KeyboardEvent;\n    row: CominsEventRow<T>;\n    target: CominsRowDragTarget;\n};",
+  "source": {
+   "path": "dist/tree-drag.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "CominsTreeSlotParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeSlotParams<TData> = CominsVisibleTreeRow<TData> & {\n    defaultContent: React.ReactNode;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 269
+  }
+ },
+ {
+  "symbol": "CominsTreeSlots",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeSlots<TData> = {\n    /** Prefer { render }. Direct callbacks remain in 0.x; removal target: 1.0.0. */\n    leading?: ((params: CominsTreeSlotParams<TData>) => React.ReactNode) | {\n        render?: (params: CominsTreeSlotParams<TData>) => React.ReactNode;\n    };\n    /** Prefer { render }. Direct callbacks remain in 0.x; removal target: 1.0.0. */\n    content?: ((params: CominsTreeSlotParams<TData>) => React.ReactNode) | {\n        render?: (params: CominsTreeSlotParams<TData>) => React.ReactNode;\n    };\n    /** Prefer { render }. Direct callbacks remain in 0.x; removal target: 1.0.0. */\n    trailing?: ((params: CominsTreeSlotParams<TData>) => React.ReactNode) | {\n        render?: (params: CominsTreeSlotParams<TData>) => React.ReactNode;\n    };\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 272
+  }
+ },
+ {
+  "symbol": "CominsTreeTableProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsTreeTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, \"data\" | \"columnFiltering\" | \"getRowId\" | \"hasMoreRows\" | \"infiniteScroll\" | \"infiniteScrollThreshold\" | \"lazyLoad\" | \"lazyLoadBatchSize\" | \"lazyLoadMode\" | \"lazyLoadThreshold\" | \"loadingMore\" | \"onChangeData\" | \"onLazyLoad\" | \"onLoadMore\" | \"onAfterDragRow\" | \"onBeforeRowDrag\" | \"onRowDrag\" | \"pagination\" | \"rowProps\" | \"rowGrouping\" | \"tableTransfer\" | \"estimatedRowDetailHeight\" | \"expandedRowIds\" | \"getRowDetailHeight\" | \"isRowExpandable\" | \"onChangeExpandedRowIds\" | \"renderRowDetail\" | \"rowDetail\" | \"tree\" | \"treeSlots\"> & {\n    data: readonly CominsTreeNode<TData>[];\n    columnFiltering?: never;\n    defaultExpandAll?: boolean;\n    getRowId: (item: TData, index: number) => CominsRowId;\n    hasMoreRows?: never;\n    infiniteScroll?: never;\n    infiniteScrollThreshold?: never;\n    lazyLoad?: never;\n    lazyLoadBatchSize?: never;\n    lazyLoadMode?: never;\n    lazyLoadThreshold?: never;\n    loadingMore?: never;\n    onChangeData?: (data: CominsTreeNode<TData>[]) => void;\n    onLazyLoad?: never;\n    onLoadMore?: never;\n    onAfterDragRow?: (payload: CominsAfterTreeRowDragPayload<TData>) => void;\n    onBeforeRowDrag?: (payload: CominsBeforeTreeRowDragPayload<TData>) => boolean | void;\n    onRowDrag?: (payload: CominsTreeRowDragPayload<TData>) => void;\n    pagination?: never;\n    rowProps?: CominsTableRowProps<TData>;\n    treeRowDrag?: CominsTreeRowDragConfig<TData>;\n    treeSlots?: CominsTreeSlots<TData>;\n    estimatedRowDetailHeight?: never;\n    expandedRowIds?: never;\n    getRowDetailHeight?: never;\n    isRowExpandable?: never;\n    onChangeExpandedRowIds?: never;\n    renderRowDetail?: never;\n    rowDetail?: never;\n    rowGrouping?: never;\n    tableTransfer?: never;\n    tree: true;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 286
+  }
+ },
+ {
+  "symbol": "CominsUngroupedTableProps",
+  "entry": "internal",
+  "declaration": "type CominsUngroupedTableProps<TData> = CominsTransferableUngroupedTableProps<TData> | CominsUngroupedTableWithoutTransferProps<TData>;",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 225
+  }
+ },
+ {
+  "symbol": "CominsUngroupedTableWithoutTransferProps",
+  "entry": "internal",
+  "declaration": "type CominsUngroupedTableWithoutTransferProps<TData> = CominsFlatTableBaseProps<TData> & {\n    columnFiltering?: undefined;\n    rowGrouping?: undefined;\n    tableTransfer?: undefined;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 205
+  }
+ },
+ {
+  "symbol": "CominsValueFilterActions",
+  "entry": "comins-table",
+  "declaration": "export type CominsValueFilterActions = {\n    setQuery: (query: string) => void;\n    setOptionSelected: (id: string, checked: boolean) => void;\n    setVisibleSelected: (checked: boolean) => void;\n    clear: () => void;\n    close: () => void;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "CominsValueFilterOptionRenderParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsValueFilterOptionRenderParams<TData> = {\n    column: CominsTableRuntimeColumn<TData>;\n    option: CominsColumnFilterOption;\n    query: string;\n    readOnly: boolean;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 33
+  }
+ },
+ {
+  "symbol": "CominsValueFilterPanelRenderParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsValueFilterPanelRenderParams<TData> = CominsColumnFilterOptionsResult & {\n    column: CominsTableRuntimeColumn<TData>;\n    query: string;\n    readOnly: boolean;\n    actions: CominsValueFilterActions;\n    getSearchInputProps: (options?: CominsFilterNativeOptions<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>) => CominsFilterBinding<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>;\n    getOptionProps: {\n        (option: CominsColumnFilterOption, options?: CominsFilterNativeOptions<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>): CominsFilterBinding<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>;\n        <TElement extends HTMLElement = HTMLElement>(option: CominsColumnFilterOption, options: CominsFilterCustomOptions<TElement>): CominsFilterBinding<TElement, React.HTMLAttributes<TElement>>;\n    };\n    getOptionContainerProps: (option: CominsColumnFilterOption, options?: {\n        props?: React.HTMLAttributes<HTMLElement>;\n    }) => React.HTMLAttributes<HTMLElement>;\n    getSelectAllProps: CominsFilterCheckboxGetter;\n    getClearProps: (options?: CominsFilterNativeOptions<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>) => CominsFilterBinding<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>;\n    getCloseProps: CominsValueFilterPanelRenderParams<TData>[\"getClearProps\"];\n    renderOption: (option: CominsColumnFilterOption) => React.ReactNode;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 49
+  }
+ },
+ {
+  "symbol": "CominsValueFilterPart",
+  "entry": "comins-table",
+  "declaration": "export type CominsValueFilterPart<TParams> = {\n    /** undefined selects built-in content; null/false/empty string clears this render region. */\n    render?: (params: TParams) => React.ReactNode;\n    props?: {\n        className?: string;\n        style?: React.CSSProperties;\n    } | ((params: TParams) => {\n        className?: string;\n        style?: React.CSSProperties;\n    });\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 67
+  }
+ },
+ {
+  "symbol": "CominsValueFilterTriggerRenderParams",
+  "entry": "comins-table",
+  "declaration": "export type CominsValueFilterTriggerRenderParams<TData> = {\n    column: CominsTableRuntimeColumn<TData>;\n    columnLabel: string;\n    open: boolean;\n    active: boolean;\n    readOnly: boolean;\n    canOpen: boolean;\n    selection?: CominsColumnFilterOptionsResult;\n    getTriggerProps: CominsFilterButtonGetter;\n};",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 39
+  }
+ },
+ {
+  "symbol": "CominsViewportBlock",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportBlock<T> = {\n    startIndex: number;\n    rows: readonly T[];\n    version: number;\n    touched: number;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "CominsViewportData",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportData<T> = {\n    revision: CominsViewportRevision;\n    rowCount: number;\n    blockSize: number;\n    cacheSize: number;\n    blocks: readonly CominsViewportBlock<T>[];\n    requests: readonly CominsViewportRequestState[];\n    retainRange: CominsViewportRange;\n    version: number;\n    clock: number;\n    changes: readonly CominsViewportPatch<T>[];\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "CominsViewportDataEvent",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportDataEvent<T> = BrowserViewportDataEvent<T>;",
+  "source": {
+   "path": "dist/viewport-data.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "CominsViewportDataEvent",
+  "entry": "internal",
+  "declaration": "export type CominsViewportDataEvent<T> = {\n    type: \"request\";\n    request: CoreViewportRequest;\n} | {\n    type: \"cancel\";\n    request: CoreViewportRequest;\n} | {\n    type: \"error\";\n    request: CoreViewportRequest;\n} | {\n    type: \"success\";\n    request: CoreViewportRequest;\n    rows: readonly T[];\n} | {\n    type: \"retain\";\n    range: CominsViewportRange;\n} | {\n    type: \"patch\";\n    changes: readonly CominsViewportPatch<T>[];\n} | {\n    type: \"reset\";\n    options: CominsViewportDataOptions;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 44
+  }
+ },
+ {
+  "symbol": "CominsViewportDataOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportDataOptions = {\n    revision: CominsViewportRevision;\n    rowCount: number;\n    blockSize?: number;\n    cacheSize?: number;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 38
+  }
+ },
+ {
+  "symbol": "CominsViewportDatasource",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportDatasource = {\n    revision: CominsViewportRevision;\n    maxConcurrentRequests?: number;\n    heightCacheSize?: number;\n};",
+  "source": {
+   "path": "dist/use-viewport.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsViewportOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportOptions<T> = {\n    rowCount: number;\n    queryKey: CominsViewportRevision;\n    getRows: (request: CominsViewportRequest) => readonly T[] | Promise<readonly T[]>;\n    blockSize?: number;\n    cacheSize?: number;\n    maxConcurrentRequests?: number;\n    heightCacheSize?: number;\n    onEdit?: (changes: readonly CominsViewportPatch<T>[]) => void;\n};",
+  "source": {
+   "path": "dist/use-viewport.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "CominsViewportPatch",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportPatch<T> = {\n    index: number;\n    row: T;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 22
+  }
+ },
+ {
+  "symbol": "CominsViewportRange",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportRange = {\n    startIndex: number;\n    endIndex: number;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsViewportRequest",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportRequest = CoreViewportRequest & {\n    signal: AbortSignal;\n};",
+  "source": {
+   "path": "dist/browser/viewport-requests.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsViewportRequestState",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportRequestState = CominsViewportRange & {\n    requestId: string;\n    status: \"loading\" | \"error\";\n    version: number;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "CominsViewportRevision",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportRevision = string | number;",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "CominsViewportTableProps",
+  "entry": "comins-table",
+  "declaration": "export type CominsViewportTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, \"data\" | \"getRowId\" | \"onChangeData\" | \"viewportDatasource\" | \"virtualized\" | \"pagination\" | \"lazyLoad\" | \"infiniteScroll\" | \"hasMoreRows\" | \"loadingMore\" | \"onLazyLoad\" | \"onLoadMore\" | \"summary\" | \"onBeforeRowDrag\" | \"onRowDrag\" | \"onAfterDragRow\"> & {\n    data: CominsViewportData<TData>;\n    viewportDatasource: CominsViewportDatasource;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    onViewportRequest: (request: CominsViewportRequest) => void | Promise<void>;\n    onChangeData?: (data: CominsViewportData<TData>) => void;\n    virtualized?: true;\n    pagination?: never;\n    lazyLoad?: never;\n    infiniteScroll?: never;\n    hasMoreRows?: never;\n    loadingMore?: never;\n    onLazyLoad?: never;\n    onLoadMore?: never;\n    summary?: never;\n    rowGrouping?: never;\n    columnFiltering?: never;\n    tableTransfer?: never;\n    renderRowDetail?: never;\n    rowDetail?: never;\n};",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 320
+  }
+ },
+ {
+  "symbol": "CominsVirtualListComponentConfig",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualListComponentConfig<TPayload> = {\n    items: CominsVirtualListItems<TPayload>;\n    onClickItem?: (payload: TPayload & {\n        event: React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLButtonElement>;\n        item: CominsVirtualListItem;\n        itemIndex: number;\n        value: CominsComponentPrimitiveValue;\n    }) => void;\n    onContextMenuItem?: (payload: TPayload & {\n        event: React.MouseEvent<HTMLButtonElement>;\n        item: CominsVirtualListItem;\n        itemIndex: number;\n        value: CominsComponentPrimitiveValue;\n    }) => void;\n    props?: CominsTableComponentProps<TPayload, React.HTMLAttributes<HTMLDivElement> & {\n        height?: number | string;\n        itemHeight?: number;\n        limit?: number;\n        more?: boolean;\n        searchable?: boolean;\n    }>;\n    searchFilter?: (payload: CominsVirtualListSearchFilterPayload) => boolean;\n    type: \"virtual-list\";\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 165
+  }
+ },
+ {
+  "symbol": "CominsVirtualListItem",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualListItem<TItem = unknown> = {\n    data?: TItem;\n    disabled?: boolean;\n    label: React.ReactNode;\n    searchText?: string;\n    value: CominsComponentPrimitiveValue;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 22
+  }
+ },
+ {
+  "symbol": "CominsVirtualListItems",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualListItems<TPayload> = Array<CominsVirtualListItem> | ((payload: TPayload) => Array<CominsVirtualListItem>);",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 79
+  }
+ },
+ {
+  "symbol": "CominsVirtualListSearchFilterPayload",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualListSearchFilterPayload = {\n    item: CominsVirtualListItem;\n    itemIndex: number;\n    value: string;\n};",
+  "source": {
+   "path": "dist/react-types.d.ts",
+   "line": 160
+  }
+ },
+ {
+  "symbol": "CominsVirtualRows",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualRows<TData> = {\n    bottomSpacerHeight: number;\n    endIndex: number;\n    rows: TData[];\n    startIndex: number;\n    topSpacerHeight: number;\n    totalHeight: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 60
+  }
+ },
+ {
+  "symbol": "CominsVirtualRowsOptions",
+  "entry": "comins-table",
+  "declaration": "export type CominsVirtualRowsOptions = {\n    overscan?: number;\n    rowHeight: number;\n    scrollTop: number;\n    viewportHeight: number;\n};",
+  "source": {
+   "path": "dist/model.d.ts",
+   "line": 54
+  }
+ },
+ {
+  "symbol": "CominsVisibleTreeRow",
+  "entry": "comins-table",
+  "declaration": "export type CominsVisibleTreeRow<TItem> = {\n    depth: number;\n    expanded: boolean;\n    hasChildren: boolean;\n    item: TItem;\n    path: readonly number[];\n    rowId: CominsRowId;\n};",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 25
+  }
+ },
+ {
+  "symbol": "CominsXlsxCellStyle",
+  "entry": "comins-table/xlsx",
+  "declaration": "/** Framework-neutral XLSX styles; no CSS, HTML, formula or vendor objects. */\nexport type CominsXlsxCellStyle = {\n    fontFamily?: string;\n    fontSize?: number;\n    fontWeight?: \"bold\";\n    fontStyle?: \"italic\";\n    textColor?: string;\n    backgroundColor?: string;\n    borderColor?: string;\n    borderStyle?: \"thin\" | \"medium\" | \"thick\";\n    align?: \"left\" | \"center\" | \"right\";\n    alignVertical?: \"top\" | \"center\" | \"bottom\";\n    wrap?: boolean;\n    format?: string;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 22
+  }
+ },
+ {
+  "symbol": "CominsXlsxCellValue",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxCellValue = string | number | boolean | null;",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsXlsxError",
+  "entry": "comins-table/xlsx",
+  "declaration": "/** File/format failures contain location information, never engine diagnostics or cell data. */\nexport declare class CominsXlsxError extends Error {\n    readonly code: CominsXlsxErrorCode;\n    readonly sheetName?: string;\n    readonly cellAddress?: string;\n    readonly rowNumber?: number;\n    readonly sheetNames?: readonly string[];\n    constructor(code: CominsXlsxErrorCode, location?: XlsxErrorLocation);\n}",
+  "source": {
+   "path": "dist/xlsx/errors.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CominsXlsxErrorCode",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxErrorCode = \"INVALID_OPTIONS\" | \"UNSUPPORTED_FILE\" | \"INVALID_WORKBOOK\" | \"LIMIT_EXCEEDED\" | \"SHEET_SELECTION_REQUIRED\" | \"SHEET_NOT_FOUND\" | \"MERGED_CELLS\" | \"MISSING_FORMULA_RESULT\" | \"CELL_ERROR\" | \"UNSUPPORTED_VALUE\";",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 63
+  }
+ },
+ {
+  "symbol": "CominsXlsxExportOptions",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxExportOptions<TData> = Omit<CominsExportRowsOptions<TData>, \"metadata\"> & {\n    metadata?: never;\n    sheetName?: string;\n    maxCells?: number;\n    styles?: CominsXlsxExportStyles;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 50
+  }
+ },
+ {
+  "symbol": "CominsXlsxExportStyles",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxExportStyles = {\n    theme?: \"comins\" | \"plain\";\n    header?: CominsXlsxCellStyle;\n    body?: CominsXlsxCellStyle;\n    headerHeight?: number;\n    rowHeight?: number;\n    /** Keys are column ids, independent of exported column order. Width is in characters. */\n    columns?: Readonly<Record<string, {\n        width?: number;\n        header?: CominsXlsxCellStyle;\n        body?: CominsXlsxCellStyle;\n    }>>;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 37
+  }
+ },
+ {
+  "symbol": "CominsXlsxImportLimits",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxImportLimits = {\n    maxBytes?: number;\n    maxUncompressedBytes?: number;\n    maxCells?: number;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "CominsXlsxImportOptions",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxImportOptions<TData> = {\n    bytes: Uint8Array | ArrayBuffer;\n    sheetName?: string;\n    hasHeader?: boolean;\n    limits?: CominsXlsxImportLimits;\n    mapRow: (row: CominsXlsxImportRow) => TData;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "CominsXlsxImportRow",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxImportRow = {\n    cells: readonly CominsXlsxCellValue[];\n    headers: readonly string[] | null;\n    rowIndex: number;\n    sheetRowNumber: number;\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CominsXlsxInspectOptions",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxInspectOptions = Pick<CominsXlsxImportOptions<unknown>, \"bytes\" | \"limits\">;",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 21
+  }
+ },
+ {
+  "symbol": "CominsXlsxSheetInfo",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxSheetInfo = {\n    name: string;\n    visibility: \"visible\" | \"hidden\" | \"veryHidden\";\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 56
+  }
+ },
+ {
+  "symbol": "CominsXlsxWorkbookInfo",
+  "entry": "comins-table/xlsx",
+  "declaration": "export type CominsXlsxWorkbookInfo = {\n    sheets: readonly CominsXlsxSheetInfo[];\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 60
+  }
+ },
+ {
+  "symbol": "CoreCellDataConfig",
+  "entry": "internal",
+  "declaration": "export type CoreCellDataConfig<TData, TValue = unknown> = {\n    disabled?: CominsClipboardGuard<TData, TValue>;\n    copyable?: CominsClipboardGuard<TData, TValue>;\n    pasteable?: CominsClipboardGuard<TData, TValue>;\n    parseClipboard?: (params: CominsCellComponentPayload<TData, TValue> & {\n        text: string;\n    }) => TValue;\n    validateFill?: (params: Omit<CominsCellComponentPayload<TData, TValue>, \"value\"> & {\n        value: unknown;\n    }) => boolean | void;\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 42
+  }
+ },
+ {
+  "symbol": "CoreViewportRequest",
+  "entry": "internal",
+  "declaration": "export type CoreViewportRequest = CominsViewportRange & {\n    revision: CominsViewportRevision;\n    requestId: string;\n    retainRange: CominsViewportRange;\n};",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "Protected",
+  "entry": "internal",
+  "declaration": "type Protected = \"checked\" | \"value\" | \"disabled\" | \"type\" | \"role\" | \"tabIndex\" | \"aria-checked\" | \"aria-disabled\" | \"aria-expanded\" | \"aria-controls\" | \"aria-label\";",
+  "source": {
+   "path": "dist/react/value-filter-types.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "WithSignal",
+  "entry": "internal",
+  "declaration": "type WithSignal<TEvent> = TEvent extends {\n    request: CoreViewportRequest;\n} ? Omit<TEvent, \"request\"> & {\n    request: CominsViewportRequest;\n} : TEvent;",
+  "source": {
+   "path": "dist/browser/viewport-requests.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "XlsxErrorLocation",
+  "entry": "internal",
+  "declaration": "export type XlsxErrorLocation = {\n    sheetName?: string;\n    cellAddress?: string;\n    rowNumber?: number;\n    sheetNames?: readonly string[];\n};",
+  "source": {
+   "path": "dist/core/editing/xlsx-model.d.ts",
+   "line": 64
+  }
+ },
+ {
+  "symbol": "addCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function addCominsRows<TData>(state: CominsTableState<TData>, rows: readonly TData[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 91
+  }
+ },
+ {
+  "symbol": "addCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function addCominsRows<TData>(state: CominsTableState<TData>, rows: readonly TData[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "applyCominsColumnLayout",
+  "entry": "comins-table",
+  "declaration": "export declare function applyCominsColumnLayout<TData>(state: CominsTableState<TData>, layout: CominsColumnLayout): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "applyCominsColumnLayout",
+  "entry": "comins-table/core",
+  "declaration": "export declare function applyCominsColumnLayout<TData>(state: CominsTableState<TData>, layout: CominsColumnLayout): {\n    columnGroups: CominsTableRuntimeColumnGroup[];\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    getRowId: (row: TData, index: number) => import(\"../model\").CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: import(\"../model\").CominsRowId[];\n    rows: TData[];\n    selection: import(\"../model\").CominsSelectionState;\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    columnOrder: string[];\n    columnGroupState: Record<string, CominsColumnGroupRuntimeState>;\n    columnState: Record<string, CominsColumnRuntimeState>;\n};",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 52
+  }
+ },
+ {
+  "symbol": "clearCominsCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function clearCominsCellRange<TData>(state: CominsTableState<TData>): {\n    columnOrder: string[];\n    columnGroups: import(\"./core-compat\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"./core-compat\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"./core-compat\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    theme: CominsTableTheme;\n    selection: {\n        cell: CominsCellAddress | null;\n        cells?: CominsCellAddress[];\n        rowIds: CominsRowId[];\n        range: null;\n    };\n};",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 63
+  }
+ },
+ {
+  "symbol": "clearCominsCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function clearCominsCellRange<TData>(state: CominsTableState<TData>): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: {\n        cell: CominsCellAddress | null;\n        cells?: CominsCellAddress[];\n        rowIds: CominsRowId[];\n        range: null;\n    };\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 92
+  }
+ },
+ {
+  "symbol": "clearCominsSelection",
+  "entry": "comins-table",
+  "declaration": "export declare function clearCominsSelection<TData>(state: CominsTableState<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 84
+  }
+ },
+ {
+  "symbol": "clearCominsSelection",
+  "entry": "comins-table/core",
+  "declaration": "export declare function clearCominsSelection<TData>(state: CominsTableState<TData>): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: CominsSelectionState;\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 112
+  }
+ },
+ {
+  "symbol": "clearCominsSortState",
+  "entry": "comins-table",
+  "declaration": "export declare function clearCominsSortState<TData>(state: CominsTableState<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 98
+  }
+ },
+ {
+  "symbol": "clearCominsSortState",
+  "entry": "comins-table/core",
+  "declaration": "export declare function clearCominsSortState<TData>(state: CominsTableState<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 64
+  }
+ },
+ {
+  "symbol": "cominsTablePackage",
+  "entry": "comins-table",
+  "declaration": "export declare const cominsTablePackage = \"comins-table\";",
+  "source": {
+   "path": "dist/index.d.ts",
+   "line": 342
+  }
+ },
+ {
+  "symbol": "copyCominsCell",
+  "entry": "comins-table",
+  "declaration": "export declare function copyCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress): CominsCopiedCell | null;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 135
+  }
+ },
+ {
+  "symbol": "copyCominsCell",
+  "entry": "comins-table/core",
+  "declaration": "export declare function copyCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress): CominsCopiedCell | null;",
+  "source": {
+   "path": "dist/core/editing/cells.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "copyCominsCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function copyCominsCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCopiedCellRange | null;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 137
+  }
+ },
+ {
+  "symbol": "copyCominsCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function copyCominsCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCopiedCellRange | null;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "copyCominsRow",
+  "entry": "comins-table",
+  "declaration": "export declare function copyCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId): CominsCopiedRow<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 133
+  }
+ },
+ {
+  "symbol": "copyCominsRow",
+  "entry": "comins-table/core",
+  "declaration": "export declare function copyCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId): CominsCopiedRow<TData>;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "createCominsGroupedExportOptions",
+  "entry": "comins-table",
+  "declaration": "/** Group order follows groups; member order follows the supplied rows. Empty groups add no data row. */\nexport declare function createCominsGroupedExportOptions<TData, TGroup>({ rows, groups, getGroupId, getRowGroupId, getRowId, ...options }: CominsExportGroupedOptions<TData, TGroup>): CominsExportRowsOptions<TData>;",
+  "source": {
+   "path": "dist/core/editing/export-structure.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "createCominsTableState",
+  "entry": "comins-table",
+  "declaration": "export declare function createCominsTableState<TData>(input: CominsTableStateInput<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 106
+  }
+ },
+ {
+  "symbol": "createCominsTableState",
+  "entry": "comins-table/core",
+  "declaration": "export declare function createCominsTableState<TData>({ columnLayout, columnGroups, columns, getRowId, pagination, rows, showHeader, sort, sortModel, }: CominsTableStateInput<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 23
+  }
+ },
+ {
+  "symbol": "createCominsTableTransferCoordinator",
+  "entry": "comins-table",
+  "declaration": "export declare function createCominsTableTransferCoordinator<TData, TGroup = never>(options: CominsTableTransferCoordinatorOptions<TData, TGroup>): CominsTableTransferCoordinator<TData, TGroup>;",
+  "source": {
+   "path": "dist/react/table-transfer.d.ts",
+   "line": 38
+  }
+ },
+ {
+  "symbol": "createCominsTreeExportOptions",
+  "entry": "comins-table",
+  "declaration": "/** Export every supplied node in preorder, independently of disclosure state. */\nexport declare function createCominsTreeExportOptions<TData>({ nodes, getRowId, ...options }: CominsExportTreeOptions<TData>): CominsExportRowsOptions<TData>;",
+  "source": {
+   "path": "dist/core/editing/export-structure.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "createCominsViewportData",
+  "entry": "comins-table",
+  "declaration": "export declare function createCominsViewportData<T>(options: CominsViewportDataOptions): CominsViewportData<T>;",
+  "source": {
+   "path": "dist/core/viewport/data.d.ts",
+   "line": 68
+  }
+ },
+ {
+  "symbol": "deleteCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function deleteCominsRows<TData>(state: CominsTableState<TData>, rowIds: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 93
+  }
+ },
+ {
+  "symbol": "deleteCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function deleteCominsRows<TData>(state: CominsTableState<TData>, rowIds: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "exportCominsRowsToCsv",
+  "entry": "comins-table",
+  "declaration": "export declare function exportCominsRowsToCsv<TData>({ columnOrder, columns, headerOverrides, rows, metadata, valueSource, }: CominsExportRowsOptions<TData>): string;",
+  "source": {
+   "path": "dist/core/editing/export.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "exportCominsRowsToJson",
+  "entry": "comins-table",
+  "declaration": "export declare function exportCominsRowsToJson<TData>({ columnOrder, columns, headerOverrides, rows, metadata, valueSource, }: CominsExportRowsOptions<TData>): string;",
+  "source": {
+   "path": "dist/core/editing/export.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "exportCominsRowsToXlsx",
+  "entry": "comins-table/xlsx",
+  "declaration": "export declare function exportCominsRowsToXlsx<TData>(options: CominsXlsxExportOptions<TData>): Promise<Uint8Array>;",
+  "source": {
+   "path": "dist/xlsx.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "fillCominsCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function fillCominsCellRange<TData>(state: CominsTableState<TData>, { source, target }: CominsFillCellRangeOptions, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 140
+  }
+ },
+ {
+  "symbol": "fillCominsCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function fillCominsCellRange<TData>(state: CominsTableState<TData>, { source, target }: CominsFillCellRangeOptions, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "flattenCominsTree",
+  "entry": "comins-table",
+  "declaration": "export declare function flattenCominsTree<TItem>(nodes: readonly CominsTreeNode<TItem>[], getRowId: (item: TItem, index: number) => CominsRowId, options?: CominsTreeExpansionOptions): CominsVisibleTreeRow<TItem>[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 37
+  }
+ },
+ {
+  "symbol": "formatCominsCellValue",
+  "entry": "comins-table",
+  "declaration": "export declare function formatCominsCellValue<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): import(\"react\").ReactNode;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 129
+  }
+ },
+ {
+  "symbol": "getCominsCellClassName",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsCellClassName<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): string | undefined;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 131
+  }
+ },
+ {
+  "symbol": "getCominsCellStyle",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsCellStyle<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): import(\"react\").CSSProperties | undefined;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 132
+  }
+ },
+ {
+  "symbol": "getCominsCellValue",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsCellValue<TData>(state: CominsTableState<TData>, row: TData, columnId: string): unknown;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 105
+  }
+ },
+ {
+  "symbol": "getCominsCellValue",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsCellValue<TData>(state: {\n    columns: readonly {\n        id: string;\n        field: string;\n    }[];\n}, row: TData, columnId: string): unknown;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 71
+  }
+ },
+ {
+  "symbol": "getCominsColumnFilterOperators",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsColumnFilterOperators(kind: CominsColumnFilterKind): CominsColumnConditionFilterOperator[];",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 55
+  }
+ },
+ {
+  "symbol": "getCominsColumnFilterOptions",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsColumnFilterOptions<TData>(input: CominsColumnFilterOptionsInput<TData>): valuesCore.CominsColumnFilterOptionsResult | null;",
+  "source": {
+   "path": "dist/filtering.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "getCominsColumnFilterOptions",
+  "entry": "comins-table/core",
+  "declaration": "/** Collect all supplied leaf values; count matches of other columns, ignoring this column's rule. */\nexport declare function getCominsColumnFilterOptions<TData>(input: CominsColumnFilterOptionsInput<TData>): CominsColumnFilterOptionsResult | null;",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "getCominsFilteredRowIndexes",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsFilteredRowIndexes<TData>({ columns, model, rows, }: {\n    columns: readonly CominsTableRuntimeColumn<TData>[];\n    model: unknown;\n    rows: readonly CominsColumnFilteringSourceRow<TData>[];\n}): number[];",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 60
+  }
+ },
+ {
+  "symbol": "getCominsHeaderRows",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsHeaderRows<TData>(state: CominsTableState<TData>): Array<Array<CominsHeaderCell<TData>>>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 108
+  }
+ },
+ {
+  "symbol": "getCominsHeaderRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsHeaderRows<TData>(state: CominsTableState<TData>): Array<Array<CominsHeaderCell<TData>>>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 68
+  }
+ },
+ {
+  "symbol": "getCominsPageRows",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsPageRows<TData>(state: CominsTableState<TData>, pagination?: Partial<CominsPaginationState>): NonNullable<TData>[];",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 101
+  }
+ },
+ {
+  "symbol": "getCominsPageRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsPageRows<TData>(state: CominsTableState<TData>, pagination?: Partial<CominsPaginationState>): NonNullable<TData>[];",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 67
+  }
+ },
+ {
+  "symbol": "getCominsSelectedCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsSelectedCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCellAddress[];",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 87
+  }
+ },
+ {
+  "symbol": "getCominsSelectedCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsSelectedCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCellAddress[];",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 129
+  }
+ },
+ {
+  "symbol": "getCominsSortedRowIndexes",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsSortedRowIndexes<TData>(state: CominsTableState<TData>, sourceIndexes?: readonly number[]): number[];",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 99
+  }
+ },
+ {
+  "symbol": "getCominsSortedRowIndexes",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsSortedRowIndexes<TData>(state: CominsTableState<TData>, sourceIndexes?: readonly number[]): number[];",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 65
+  }
+ },
+ {
+  "symbol": "getCominsSummaryValues",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsSummaryValues<TData>(rows: readonly TData[], columns: readonly CominsTableRuntimeColumn<TData>[], summary: CominsTableSummaryConfig<TData>): Record<string, React.ReactNode>;",
+  "source": {
+   "path": "dist/summary.d.ts",
+   "line": 38
+  }
+ },
+ {
+  "symbol": "getCominsTreeLeafItems",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsTreeLeafItems<TItem>(nodes: readonly CominsTreeNode<TItem>[]): TItem[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 38
+  }
+ },
+ {
+  "symbol": "getCominsVirtualRows",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsVirtualRows<TData>(state: CominsTableState<TData>, { overscan, rowHeight, scrollTop, viewportHeight }: CominsVirtualRowsOptions): CominsVirtualRows<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 102
+  }
+ },
+ {
+  "symbol": "getCominsVirtualRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsVirtualRows<TData>(state: CominsTableState<TData>, { overscan, rowHeight, scrollTop, viewportHeight }: CominsVirtualRowsOptions): CominsVirtualRows<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 68
+  }
+ },
+ {
+  "symbol": "getCominsVisibleColumns",
+  "entry": "comins-table",
+  "declaration": "export declare function getCominsVisibleColumns<TData>(state: CominsTableState<TData>): CominsTableRuntimeColumn<TData, unknown>[];",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 107
+  }
+ },
+ {
+  "symbol": "getCominsVisibleColumns",
+  "entry": "comins-table/core",
+  "declaration": "export declare function getCominsVisibleColumns<TData>(state: CominsTableState<TData>): CominsTableRuntimeColumn<TData>[];",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 67
+  }
+ },
+ {
+  "symbol": "importCominsRowsFromCsv",
+  "entry": "comins-table",
+  "declaration": "/** Parse and validate the complete CSV before mapping any application-owned rows. */\nexport declare function importCominsRowsFromCsv<TData>({ text, mapRow, hasHeader, maxCharacters, maxCells, }: CominsCsvImportOptions<TData>): TData[];",
+  "source": {
+   "path": "dist/core/editing/import.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "importCominsRowsFromXlsx",
+  "entry": "comins-table/xlsx",
+  "declaration": "export declare function importCominsRowsFromXlsx<TData>(options: CominsXlsxImportOptions<TData>): Promise<TData[]>;",
+  "source": {
+   "path": "dist/xlsx.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "inspectCominsXlsx",
+  "entry": "comins-table/xlsx",
+  "declaration": "export declare function inspectCominsXlsx(options: CominsXlsxInspectOptions): Promise<CominsXlsxWorkbookInfo>;",
+  "source": {
+   "path": "dist/xlsx.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "isCominsCellDisabled",
+  "entry": "comins-table",
+  "declaration": "export declare function isCominsCellDisabled<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): boolean;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 130
+  }
+ },
+ {
+  "symbol": "isCominsCellDisabled",
+  "entry": "comins-table/core",
+  "declaration": "export declare function isCominsCellDisabled<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): boolean;",
+  "source": {
+   "path": "dist/core/editing/cells.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "isCominsCellInSelectedRange",
+  "entry": "comins-table",
+  "declaration": "export declare function isCominsCellInSelectedRange<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, rowIds?: readonly CominsRowId[]): boolean;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 88
+  }
+ },
+ {
+  "symbol": "isCominsCellInSelectedRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function isCominsCellInSelectedRange<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, rowIds?: readonly CominsRowId[]): boolean;",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 130
+  }
+ },
+ {
+  "symbol": "isCominsCellSelected",
+  "entry": "comins-table",
+  "declaration": "export declare function isCominsCellSelected<TData>(state: CominsTableState<TData>, cell: CominsCellAddress): boolean;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 86
+  }
+ },
+ {
+  "symbol": "isCominsCellSelected",
+  "entry": "comins-table/core",
+  "declaration": "export declare function isCominsCellSelected<TData>(state: Pick<CominsTableState<TData>, \"selection\">, cell: CominsCellAddress): boolean;",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 128
+  }
+ },
+ {
+  "symbol": "isCominsRowSelected",
+  "entry": "comins-table",
+  "declaration": "export declare function isCominsRowSelected<TData>(state: CominsTableState<TData>, rowId: CominsRowId): boolean;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 85
+  }
+ },
+ {
+  "symbol": "isCominsRowSelected",
+  "entry": "comins-table/core",
+  "declaration": "export declare function isCominsRowSelected<TData>(state: Pick<CominsTableState<TData>, \"selection\">, rowId: CominsRowId): boolean;",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 127
+  }
+ },
+ {
+  "symbol": "moveCominsColumn",
+  "entry": "comins-table",
+  "declaration": "export declare function moveCominsColumn<TData>(state: CominsTableState<TData>, columnId: string, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "moveCominsColumn",
+  "entry": "comins-table/core",
+  "declaration": "export declare function moveCominsColumn<TData>(state: CominsTableState<TData>, columnId: string, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 49
+  }
+ },
+ {
+  "symbol": "moveCominsColumnGroup",
+  "entry": "comins-table",
+  "declaration": "export declare function moveCominsColumnGroup<TData>(state: CominsTableState<TData>, groupId: string, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "moveCominsColumnGroup",
+  "entry": "comins-table/core",
+  "declaration": "export declare function moveCominsColumnGroup<TData>(state: CominsTableState<TData>, groupId: string, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 50
+  }
+ },
+ {
+  "symbol": "moveCominsRow",
+  "entry": "comins-table",
+  "declaration": "export declare function moveCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 103
+  }
+ },
+ {
+  "symbol": "moveCominsRow",
+  "entry": "comins-table/core",
+  "declaration": "export declare function moveCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId, targetIndex: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 69
+  }
+ },
+ {
+  "symbol": "moveCominsRowGroup",
+  "entry": "comins-table",
+  "declaration": "export declare function moveCominsRowGroup<TGroup>(input: {\n    getGroupId: (group: TGroup) => CominsRowId;\n    groups: readonly TGroup[];\n    position: CominsRowGroupDropPosition;\n    sourceGroupId: CominsRowId;\n    targetGroupId: CominsRowId;\n}): TGroup[];",
+  "source": {
+   "path": "dist/core/rows/grouping.d.ts",
+   "line": 90
+  }
+ },
+ {
+  "symbol": "moveCominsRowToGroup",
+  "entry": "comins-table",
+  "declaration": "export declare function moveCominsRowToGroup<TData>(state: CominsTableState<TData>, options: CominsRowGroupMoveOptions<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 104
+  }
+ },
+ {
+  "symbol": "moveCominsRowToGroup",
+  "entry": "comins-table/core",
+  "declaration": "export declare function moveCominsRowToGroup<TData>(state: CominsTableState<TData>, options: CominsRowGroupMoveOptions<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 70
+  }
+ },
+ {
+  "symbol": "moveCominsTreeNode",
+  "entry": "comins-table",
+  "declaration": "/** Move a complete subtree. Invalid and unchanged moves retain the input reference. */\nexport declare function moveCominsTreeNode<TItem>(nodes: readonly CominsTreeNode<TItem>[], rowId: CominsRowId, destination: CominsTreeMoveDestination, getRowId: (item: TItem, index: number) => CominsRowId, options?: {\n    allowReparent?: boolean;\n}): readonly CominsTreeNode<TItem>[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 33
+  }
+ },
+ {
+  "symbol": "normalizeCominsColumnFilterModel",
+  "entry": "comins-table/core",
+  "declaration": "export declare function normalizeCominsColumnFilterModel<TData>({ columns, model, }: {\n    columns: readonly CominsTableRuntimeColumn<TData>[];\n    model: unknown;\n}): CominsNormalizedColumnFilterRule<TData>[];",
+  "source": {
+   "path": "dist/core/rows/filtering.d.ts",
+   "line": 56
+  }
+ },
+ {
+  "symbol": "parseCominsClipboardText",
+  "entry": "comins-table",
+  "declaration": "/** Parse plain-text TSV, including spreadsheet quoted tabs, newlines and quotes. */\nexport declare function parseCominsClipboardText(text: string): string[][];",
+  "source": {
+   "path": "dist/clipboard-text.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "pasteCominsCell",
+  "entry": "comins-table",
+  "declaration": "export declare function pasteCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress, copied: CominsCopiedCell | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 136
+  }
+ },
+ {
+  "symbol": "pasteCominsCell",
+  "entry": "comins-table/core",
+  "declaration": "export declare function pasteCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress, copied: CominsCopiedCell | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/editing/cells.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "pasteCominsCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function pasteCominsCellRange<TData>(state: CominsTableState<TData>, target: CominsCellAddress, copied: CominsCopiedCellRange | null, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 138
+  }
+ },
+ {
+  "symbol": "pasteCominsCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function pasteCominsCellRange<TData>(state: CominsTableState<TData>, target: CominsCellAddress, copied: CominsCopiedCellRange | null, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "pasteCominsRow",
+  "entry": "comins-table",
+  "declaration": "export declare function pasteCominsRow<TData>(state: CominsTableState<TData>, copied: CominsCopiedRow<TData>, options: CominsPasteRowOptions<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 134
+  }
+ },
+ {
+  "symbol": "pasteCominsRow",
+  "entry": "comins-table/core",
+  "declaration": "export declare function pasteCominsRow<TData>(state: CominsTableState<TData>, copied: CominsCopiedRow<TData>, options: CominsPasteRowOptions<TData>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "pasteCominsText",
+  "entry": "comins-table",
+  "declaration": "export declare function pasteCominsText<TData>(state: CominsTableState<TData>, target: CominsCellAddress, text: string, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 139
+  }
+ },
+ {
+  "symbol": "pasteCominsText",
+  "entry": "comins-table/core",
+  "declaration": "export declare function pasteCominsText<TData>(state: CominsTableState<TData>, target: CominsCellAddress, text: string, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/editing/clipboard.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "queryCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function queryCominsRows<TData>(state: CominsTableState<TData>, predicate?: (row: TData, index: number) => boolean): TData[];",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 89
+  }
+ },
+ {
+  "symbol": "queryCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function queryCominsRows<TData>(state: Pick<CominsTableState<TData>, \"rows\">, predicate?: (row: TData, index: number) => boolean): TData[];",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 24
+  }
+ },
+ {
+  "symbol": "reduceCominsViewportData",
+  "entry": "comins-table",
+  "declaration": "/** Preserve the legacy signal checks before passing data-only events into Core. */\nexport declare function reduceCominsViewportData<T>(data: CominsViewportData<T>, event: CominsViewportDataEvent<T>): CominsViewportData<T>;",
+  "source": {
+   "path": "dist/viewport-data.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "replaceCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function replaceCominsRows<TData>(state: CominsTableState<TData>, rows: readonly TData[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 90
+  }
+ },
+ {
+  "symbol": "replaceCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function replaceCominsRows<TData>(state: CominsTableState<TData>, rows: readonly TData[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 25
+  }
+ },
+ {
+  "symbol": "selectCell",
+  "entry": "comins-table",
+  "declaration": "export declare function selectCell<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, options?: CominsCellSelectionOptions): {\n    columnOrder: string[];\n    columnGroups: import(\"./core-compat\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"./core-compat\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"./core-compat\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    theme: CominsTableTheme;\n    selection: {\n        rowIds: CominsRowId[];\n        cell: CominsCellAddress | null;\n        cells: CominsCellAddress[];\n        range: null;\n    };\n};",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 21
+  }
+ },
+ {
+  "symbol": "selectCell",
+  "entry": "comins-table/core",
+  "declaration": "export declare function selectCell<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, options?: CominsCellSelectionOptions): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: {\n        rowIds: CominsRowId[];\n        cell: CominsCellAddress | null;\n        cells: CominsCellAddress[];\n        range: null;\n    };\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 52
+  }
+ },
+ {
+  "symbol": "selectCellRange",
+  "entry": "comins-table",
+  "declaration": "export declare function selectCellRange<TData>(state: CominsTableState<TData>, range: CominsCellRange): {\n    columnOrder: string[];\n    columnGroups: import(\"./core-compat\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"./core-compat\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"./core-compat\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    theme: CominsTableTheme;\n    selection: {\n        rowIds: CominsRowId[];\n        cell: CominsCellAddress;\n        cells: never[];\n        range: CominsCellRange;\n    };\n};",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 42
+  }
+ },
+ {
+  "symbol": "selectCellRange",
+  "entry": "comins-table/core",
+  "declaration": "export declare function selectCellRange<TData>(state: CominsTableState<TData>, range: CominsCellRange): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: {\n        rowIds: CominsRowId[];\n        cell: CominsCellAddress;\n        cells: never[];\n        range: CominsCellRange;\n    };\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 72
+  }
+ },
+ {
+  "symbol": "selectRow",
+  "entry": "comins-table",
+  "declaration": "export declare function selectRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId, options?: CominsRowSelectionOptions): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "selectRow",
+  "entry": "comins-table/core",
+  "declaration": "export declare function selectRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId, options?: CominsRowSelectionOptions): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: {\n        cell: CominsCellAddress | null;\n        cells?: CominsCellAddress[];\n        range: CominsCellRange | null;\n        rowIds: CominsRowId[];\n    };\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "selectRows",
+  "entry": "comins-table",
+  "declaration": "export declare function selectRows<TData>(state: CominsTableState<TData>, rowIds: readonly CominsRowId[]): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "selectRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function selectRows<TData>(state: CominsTableState<TData>, rowIds: readonly CominsRowId[]): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: import(\"../model\").CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    selection: {\n        cell: CominsCellAddress | null;\n        cells?: CominsCellAddress[];\n        range: CominsCellRange | null;\n        rowIds: CominsRowId[];\n    };\n};",
+  "source": {
+   "path": "dist/core/selection/state.d.ts",
+   "line": 31
+  }
+ },
+ {
+  "symbol": "serializeCominsColumnLayout",
+  "entry": "comins-table",
+  "declaration": "export declare function serializeCominsColumnLayout<TData>(state: CominsTableState<TData>): CominsColumnLayout;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "serializeCominsColumnLayout",
+  "entry": "comins-table/core",
+  "declaration": "export declare function serializeCominsColumnLayout<TData>(state: CominsTableState<TData>): CominsColumnLayout;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 51
+  }
+ },
+ {
+  "symbol": "setCominsColumnFilterValues",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsColumnFilterValues<TData>(input: CominsColumnFilterOptionsInput<TData> & {\n    action: CominsColumnFilterValuesAction;\n}): core.CominsColumnFilterModel;",
+  "source": {
+   "path": "dist/filtering.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "setCominsColumnFilterValues",
+  "entry": "comins-table/core",
+  "declaration": "/** Immutable proposal: the application owns and acknowledges the returned model. */\nexport declare function setCominsColumnFilterValues<TData>(input: CominsColumnFilterOptionsInput<TData> & {\n    action: CominsColumnFilterValuesAction;\n}): CominsColumnFilterModel;",
+  "source": {
+   "path": "dist/core/rows/values-filter.d.ts",
+   "line": 42
+  }
+ },
+ {
+  "symbol": "setCominsColumnGroupHidden",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsColumnGroupHidden<TData>(state: CominsTableState<TData>, groupId: string, hidden: boolean): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "setCominsColumnGroupHidden",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsColumnGroupHidden<TData>(state: CominsTableState<TData>, groupId: string, hidden: boolean): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 41
+  }
+ },
+ {
+  "symbol": "setCominsColumnGroupWidth",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsColumnGroupWidth<TData>(state: CominsTableState<TData>, groupId: string, width: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "setCominsColumnGroupWidth",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsColumnGroupWidth<TData>(state: CominsTableState<TData>, groupId: string, width: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 47
+  }
+ },
+ {
+  "symbol": "setCominsColumnHidden",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsColumnHidden<TData>(state: CominsTableState<TData>, columnId: string, hidden: boolean): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "setCominsColumnHidden",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsColumnHidden<TData>(state: CominsTableState<TData>, columnId: string, hidden: boolean): {\n    columnOrder: string[];\n    columnGroups: CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    getRowId: (row: TData, index: number) => import(\"../model\").CominsRowId;\n    pagination: import(\"../model\").CominsPaginationState;\n    rowIds: import(\"../model\").CominsRowId[];\n    rows: TData[];\n    selection: import(\"../model\").CominsSelectionState;\n    showHeader: boolean;\n    sort: import(\"../model\").CominsSortState | null;\n    sortModel: import(\"../model\").CominsSortModel;\n    columnState: {\n        [x: string]: CominsColumnRuntimeState | {\n            pinned?: CominsColumnPinned;\n            width?: number;\n            hidden: boolean;\n        };\n    };\n};",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "setCominsColumnWidth",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsColumnWidth<TData>(state: CominsTableState<TData>, columnId: string, width: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "setCominsColumnWidth",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsColumnWidth<TData>(state: CominsTableState<TData>, columnId: string, width: number): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/layout/columns.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "setCominsHeaderVisible",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsHeaderVisible<TData>(state: CominsTableState<TData>, showHeader: boolean): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 94
+  }
+ },
+ {
+  "symbol": "setCominsHeaderVisible",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsHeaderVisible<TData>(state: CominsTableState<TData>, showHeader: boolean): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    selection: import(\"../model\").CominsSelectionState;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    showHeader: boolean;\n};",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 29
+  }
+ },
+ {
+  "symbol": "setCominsPagination",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsPagination<TData>(state: CominsTableState<TData>, pagination: Partial<CominsPaginationState>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 95
+  }
+ },
+ {
+  "symbol": "setCominsPagination",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsPagination<TData>(state: CominsTableState<TData>, pagination: Partial<CominsPaginationState>): {\n    columnOrder: string[];\n    columnGroups: import(\"../model\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"../model\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"../model\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    selection: import(\"../model\").CominsSelectionState;\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    pagination: {\n        pageIndex: number;\n        pageSize: number;\n    };\n};",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 44
+  }
+ },
+ {
+  "symbol": "setCominsSortModel",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsSortModel<TData>(state: CominsTableState<TData>, sortModel: CominsSortModel): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 97
+  }
+ },
+ {
+  "symbol": "setCominsSortModel",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsSortModel<TData>(state: CominsTableState<TData>, sortModel: CominsSortModel): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 63
+  }
+ },
+ {
+  "symbol": "setCominsSortState",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsSortState<TData>(state: CominsTableState<TData>, sort: CominsSortState | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 96
+  }
+ },
+ {
+  "symbol": "setCominsSortState",
+  "entry": "comins-table/core",
+  "declaration": "export declare function setCominsSortState<TData>(state: CominsTableState<TData>, sort: CominsSortState | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 62
+  }
+ },
+ {
+  "symbol": "setCominsTableTheme",
+  "entry": "comins-table",
+  "declaration": "export declare function setCominsTableTheme<TData>(state: CominsTableState<TData>, theme: CominsTableTheme): {\n    columnOrder: string[];\n    columnGroups: import(\"./core-compat\").CominsTableRuntimeColumnGroup[];\n    columnGroupState: Record<string, import(\"./core-compat\").CominsColumnGroupRuntimeState>;\n    columns: CominsTableRuntimeColumn<TData, unknown>[];\n    columnState: Record<string, import(\"./core-compat\").CominsColumnRuntimeState>;\n    getRowId: (row: TData, index: number) => CominsRowId;\n    pagination: CominsPaginationState;\n    rowIds: CominsRowId[];\n    rows: TData[];\n    selection: import(\"./core-compat\").CominsSelectionState;\n    showHeader: boolean;\n    sort: CominsSortState | null;\n    sortModel: CominsSortModel;\n    theme: {\n        className?: string;\n        density?: import(\"./core-compat\").CominsTableDensity;\n        style?: React.CSSProperties;\n    };\n};",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 109
+  }
+ },
+ {
+  "symbol": "sortCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function sortCominsRows<TData>(state: CominsTableState<TData>, sort: CominsSortState | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 100
+  }
+ },
+ {
+  "symbol": "sortCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function sortCominsRows<TData>(state: CominsTableState<TData>, sort: CominsSortState | null): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 66
+  }
+ },
+ {
+  "symbol": "sortCominsTreeSiblings",
+  "entry": "comins-table",
+  "declaration": "export declare function sortCominsTreeSiblings<TItem>(nodes: readonly CominsTreeNode<TItem>[], compare: (left: TItem, right: TItem) => number): CominsTreeNode<TItem>[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 41
+  }
+ },
+ {
+  "symbol": "toggleCominsTreeNode",
+  "entry": "comins-table",
+  "declaration": "export declare function toggleCominsTreeNode<TItem>(nodes: readonly CominsTreeNode<TItem>[], rowId: CominsRowId, getRowId: (item: TItem, index: number) => CominsRowId, options?: CominsTreeExpansionOptions): CominsTreeNode<TItem>[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 39
+  }
+ },
+ {
+  "symbol": "transferCominsGroupBetweenTables",
+  "entry": "comins-table",
+  "declaration": "export declare function transferCominsGroupBetweenTables<TData, TGroup>(input: CominsGroupBetweenTablesInput<TData, TGroup>): CominsTableTransferResult<TData, TGroup> | null;",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 114
+  }
+ },
+ {
+  "symbol": "transferCominsRowBetweenTables",
+  "entry": "comins-table",
+  "declaration": "export declare function transferCominsRowBetweenTables<TData, TGroup = never>(input: CominsRowBetweenTablesInput<TData, TGroup>): CominsTableTransferResult<TData, TGroup> | null;",
+  "source": {
+   "path": "dist/core/transfer/policy.d.ts",
+   "line": 113
+  }
+ },
+ {
+  "symbol": "updateCominsRows",
+  "entry": "comins-table",
+  "declaration": "export declare function updateCominsRows<TData>(state: CominsTableState<TData>, updates: ReadonlyArray<CominsRowUpdate<TData>>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/react/core-compat.d.ts",
+   "line": 92
+  }
+ },
+ {
+  "symbol": "updateCominsRows",
+  "entry": "comins-table/core",
+  "declaration": "export declare function updateCominsRows<TData>(state: CominsTableState<TData>, updates: ReadonlyArray<CominsRowUpdate<TData>>): CominsTableState<TData>;",
+  "source": {
+   "path": "dist/core/state/table.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "updateCominsTreeItem",
+  "entry": "comins-table",
+  "declaration": "export declare function updateCominsTreeItem<TItem>(nodes: readonly CominsTreeNode<TItem>[], rowId: CominsRowId, getRowId: (item: TItem, index: number) => CominsRowId, update: (item: TItem) => TItem): CominsTreeNode<TItem>[];",
+  "source": {
+   "path": "dist/tree.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "useCominsViewport",
+  "entry": "comins-table",
+  "declaration": "/** State lives with the consumer. The Table receives a controlled snapshot and callbacks. */\nexport declare function useCominsViewport<T>(options: CominsViewportOptions<T>): {\n    data: CominsViewportData<T>;\n    tableProps: {\n        data: CominsViewportData<T>;\n        onChangeData: (next: CominsViewportData<T>) => void;\n        onViewportRequest: (request: CominsViewportRequest) => Promise<void>;\n        viewportDatasource: CominsViewportDatasource;\n        virtualized: true;\n    };\n};",
+  "source": {
+   "path": "dist/use-viewport.d.ts",
+   "line": 17
+  }
+ }
+]

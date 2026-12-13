@@ -71,10 +71,10 @@ type Bundle = { package: string; version: string; framework: 'react'; commit: st
 function loadBundle(dir: string): Bundle;
 ```
 
-- [ ] 실패 테스트를 먼저 쓴다: 무결성 값 불일치 시 생성 중단, 파일 해시가 다르면 `loadBundle`이 오류, 본문에 `127.0.0.1`이 없음, 가이드가 0건이면 생성 중단, `CominsTableColumn`처럼 재수출된 타입의 정의가 있음, `unsupported`가 `pivot`, `charts`, `ssr`, `ai-assistant`, `server-side-row-model`과 일치.
-- [ ] 생성기를 구현한다. `git ls-tree`로 가이드 목록을 얻어 파일마다 `git show`로 읽는다(`git show`의 `*`는 빈 결과를 낸다). 미지원 목록은 같은 커밋의 `docs/feature-manifest.json`에서 읽는다. API는 tarball의 `exports`에서 시작해 재수출을 TypeScript 컴파일러 API로 따라가며 모은다. 작업 트리 파일은 읽지 않는다.
-- [ ] 미지원 목록은 `docs/unsupported.md`로도 만든다. `files`와 `mcp` 조건이 같은 근거를 갖게 하기 위해서다.
-- [ ] 같은 입력으로 두 번 생성해 결과가 바이트까지 같은지 확인하고 커밋한다.
+- [x] 실패 테스트를 먼저 쓴다: 무결성 값 불일치 시 생성 중단, 파일 해시가 다르면 `loadBundle`이 오류, 본문에 `127.0.0.1`이 없음, 가이드가 0건이면 생성 중단, `CominsTableColumn`처럼 재수출된 타입의 정의가 있음, `unsupported`가 `pivot`, `charts`, `ssr`, `ai-assistant`, `server-side-row-model`과 일치.
+- [x] 생성기를 구현한다. `git ls-tree`로 가이드 목록을 얻어 파일마다 `git show`로 읽는다(`git show`의 `*`는 빈 결과를 낸다). 미지원 목록은 같은 커밋의 `docs/feature-manifest.json`에서 읽는다. API는 tarball의 `exports`에서 시작해 재수출을 TypeScript 컴파일러 API로 따라가며 모은다. 작업 트리 파일은 읽지 않는다.
+- [x] 미지원 목록은 `docs/unsupported.md`로도 만든다. `files`와 `mcp` 조건이 같은 근거를 갖게 하기 위해서다.
+- [x] 같은 입력으로 두 번 생성해 결과가 바이트까지 같은지 확인하고 커밋한다.
 
 실행: `npm run bundle && npm test -- bundle` → 통과.
 
