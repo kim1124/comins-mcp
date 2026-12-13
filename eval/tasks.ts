@@ -23,7 +23,7 @@ export async function writeStartApp(taskId: string, dir: string): Promise<void> 
   await cp(path.join(TASKS_DIR, taskId, "app"), dir, { recursive: true });
 }
 
-async function listFiles(dir: string): Promise<string[]> {
+export async function listFiles(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { withFileTypes: true });
   const nested = await Promise.all(
     entries

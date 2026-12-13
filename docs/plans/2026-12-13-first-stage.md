@@ -112,13 +112,13 @@ function loadBundle(dir: string): Bundle;
 | `files` | 위 내용과 묶음의 `docs/*.md`(미지원 목록, API 선언 포함), 위치를 알리는 한 줄 |
 | `mcp` | `package`의 내용과 MCP 연결, 도구 사용을 알리는 한 줄 |
 
-- [ ] 실행마다 저장소 밖에 새 임시 폴더를 만든다. 과제 ID나 저장소 경로를 폴더 이름과 프롬프트에 넣지 않는다. 채점은 에이전트 프로세스가 끝난 뒤 별도 복사본에서 한다.
-- [ ] **OpenCode:** `opencode run --standalone --format json -m ollama/comins-eval-gemma4`로 실행한다. `XDG_*` 네 경로를 임시 폴더로 바꾸고 `OPENCODE_DISABLE_CLAUDE_CODE=1`을 준다. 임시 설정에 Ollama 주소를 넣고, `mcp` 조건에만 `mcp.servers`로 서버를 등록한다. `bash`, `webfetch`, `websearch`, `external_directory` 권한은 거부한다.
-- [ ] **Codex:** `codex exec --ephemeral --ignore-user-config --skip-git-repo-check --json --sandbox workspace-write -C <앱> -m gpt-6.2-sol -c model_reasoning_effort=medium`으로 실행한다. 웹 검색은 끄고, `mcp` 조건에만 `-c mcp_servers.comins.*`로 서버를 등록한다. 전역 `~/.codex/AGENTS.md`는 해시를 기록해 모든 실행에서 같은지 확인한다. 로그인 정보는 복사하거나 옮기지 않는다.
-- [ ] Codex의 샌드박스는 앱 밖의 파일 읽기를 막지 못한다. 도구 기록에 앱 폴더 밖의 Comins 저장소, 과제, 정답 경로가 나오면 `invalid`로 처리한다. 모델 통신은 호스트가 하므로 시스템 네트워크 전체를 막지 않는다.
-- [ ] `gemma4:12b`에 `num_ctx 32768`만 지정한 `comins-eval-gemma4` 항목을 `ollama create`로 만든다. 모델 파일을 공유하므로 용량은 거의 늘지 않는다. 실행 전마다 짧은 요청으로 모델을 올린 뒤 `/api/ps`의 `context_length`가 32,768인지 확인한다. 다르면 `env-error`다.
-- [ ] 실행당 5분을 넘으면 종료하고 `timeout`으로 기록한다. `timeout`은 실패로 센다. `env-error`와 `invalid`는 원인을 고친 뒤 같은 칸을 다시 실행하고 원래 기록도 남긴다.
-- [ ] 가짜 에이전트로 성공, 실패, 시간 초과, 중단 후 이어 실행을 테스트하고 커밋한다.
+- [x] 실행마다 저장소 밖에 새 임시 폴더를 만든다. 과제 ID나 저장소 경로를 폴더 이름과 프롬프트에 넣지 않는다. 채점은 에이전트 프로세스가 끝난 뒤 별도 복사본에서 한다.
+- [x] **OpenCode:** `opencode run --standalone --format json -m ollama/comins-eval-gemma4`로 실행한다. `XDG_*` 네 경로를 임시 폴더로 바꾸고 `OPENCODE_DISABLE_CLAUDE_CODE=1`을 준다. 임시 설정에 Ollama 주소를 넣고, `mcp` 조건에만 `mcp.servers`로 서버를 등록한다. `bash`, `webfetch`, `websearch`, `external_directory` 권한은 거부한다.
+- [x] **Codex:** `codex exec --ephemeral --ignore-user-config --skip-git-repo-check --json --sandbox workspace-write -C <앱> -m gpt-6.2-sol -c model_reasoning_effort=medium`으로 실행한다. 웹 검색은 끄고, `mcp` 조건에만 `-c mcp_servers.comins.*`로 서버를 등록한다. 전역 `~/.codex/AGENTS.md`는 해시를 기록해 모든 실행에서 같은지 확인한다. 로그인 정보는 복사하거나 옮기지 않는다.
+- [x] Codex의 샌드박스는 앱 밖의 파일 읽기를 막지 못한다. 도구 기록에 앱 폴더 밖의 Comins 저장소, 과제, 정답 경로가 나오면 `invalid`로 처리한다. 모델 통신은 호스트가 하므로 시스템 네트워크 전체를 막지 않는다.
+- [x] `gemma4:12b`에 `num_ctx 32768`만 지정한 `comins-eval-gemma4` 항목을 `ollama create`로 만든다. 모델 파일을 공유하므로 용량은 거의 늘지 않는다. 실행 전마다 짧은 요청으로 모델을 올린 뒤 `/api/ps`의 `context_length`가 32,768인지 확인한다. 다르면 `env-error`다.
+- [x] 실행당 5분을 넘으면 종료하고 `timeout`으로 기록한다. `timeout`은 실패로 센다. `env-error`와 `invalid`는 원인을 고친 뒤 같은 칸을 다시 실행하고 원래 기록도 남긴다.
+- [x] 가짜 에이전트로 성공, 실패, 시간 초과, 중단 후 이어 실행을 테스트하고 커밋한다.
 
 ## 작업 6: 비교 실행과 판정
 

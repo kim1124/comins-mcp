@@ -1,0 +1,177 @@
+// 평가 대상 호스트(OpenCode, Codex)의 실행 명령과 출력 해석.
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { sha256 } from "../src/bundle";
+import { EVAL_DIR } from "./tasks";
+
+export type HostName = "opencode" | "codex";
+export type Condition = "package" | "files" | "mcp";
+
+export type Transcript = {
+  /** 모델이 한 단계라도 응답을 마쳤는지. 아니면 환경 문제로 본다. */
+  responded: boolean;
+  finalAnswer: string;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  toolCalls: Record<string, number>;
+  /** 격리 검사에 쓰는 도구 입력 원문. */
+  toolInputs: string[];
+  limitReached: boolean;
+};
+
+export type CommandContext = { appDir: string; homeDir: string; condition: Condition; prompt: string };
+
+export type Host = {
+  model: string;
+  /** 실행 직전에 환경을 확인한다. 준비되지 않았으면 오류를 낸다. 반환값은 기록에 남긴다. */
+  prepare: () => Promise<string | void>;
+  command: (context: CommandContext) => Promise<{ command: string; args: string[]; env: Record<string, string> }>;
+  parse: (stdout: string) => Transcript;
+};
+
+const SERVER = path.join(path.dirname(EVAL_DIR), "src/server.ts");
+const OLLAMA = "http://127.0.0.1:11434";
+const GEMMA = "comins-eval-gemma4";
+const CONTEXT_LENGTH = 32_768;
+
+function* events(stdout: string): Generator<any> {
+  for (const line of stdout.split("\n")) {
+    if (!line.startsWith("{")) continue;
+    try {
+      yield JSON.parse(line);
+    } catch {
+      // 강제 종료로 잘린 마지막 줄은 버린다.
+    }
+  }
+}
+
+const empty = (): Transcript => ({
+  responded: false, finalAnswer: "", inputTokens: null, outputTokens: null, toolCalls: {}, toolInputs: [], limitReached: false,
+});
+const count = (transcript: Transcript, tool: string) => {
+  transcript.toolCalls[tool] = (transcript.toolCalls[tool] ?? 0) + 1;
+};
+
+export function parseOpenCode(stdout: string): Transcript {
+  const result = empty();
+  for (const { part } of events(stdout)) {
+    if (part?.type === "tool") {
+      count(result, part.tool);
+      result.toolInputs.push(JSON.stringify(part.state?.input ?? {}));
+      // MCP 도구는 execute 안에서 호출되므로 안쪽 호출도 센다.
+      for (const inner of part.state?.metadata?.metadata?.toolCalls ?? []) count(result, inner.tool);
+    } else if (part?.type === "text") {
+      result.finalAnswer = part.text ?? "";
+    } else if (part?.type === "step-finish") {
+      result.responded = true;
+      const tokens = part.tokens;
+      if (!tokens) continue;
+      result.inputTokens = (result.inputTokens ?? 0) + tokens.input + (tokens.cache?.read ?? 0) + (tokens.cache?.write ?? 0);
+      result.outputTokens = (result.outputTokens ?? 0) + tokens.output + (tokens.reasoning ?? 0);
+    }
+  }
+  return result;
+}
+
+export function parseCodex(stdout: string): Transcript {
+  const result = empty();
+  for (const event of events(stdout)) {
+    if (event.type === "item.completed") {
+      const { item } = event;
+      if (item.type === "agent_message") {
+        result.finalAnswer = item.text;
+        result.responded = true;
+      } else if (item.type === "mcp_tool_call") {
+        count(result, `${item.server}.${item.tool}`);
+        result.toolInputs.push(JSON.stringify(item.arguments ?? {}));
+      } else if (item.type !== "reasoning") {
+        count(result, item.type);
+        result.toolInputs.push(JSON.stringify(item.command ?? item.changes ?? item.query ?? {}));
+      }
+    } else if (event.type === "turn.completed" && event.usage) {
+      result.inputTokens = event.usage.input_tokens;
+      result.outputTokens = event.usage.output_tokens;
+    } else if (event.type === "turn.failed" || event.type === "error") {
+      const message = event.error?.message ?? event.message ?? "";
+      if (/usage limit|rate limit|quota/i.test(message)) result.limitReached = true;
+    }
+  }
+  return result;
+}
+
+export const OPENCODE: Host = {
+  model: `ollama/${GEMMA}`,
+  parse: parseOpenCode,
+  async prepare() {
+    const load = await fetch(`${OLLAMA}/api/chat`, {
+      method: "POST",
+      body: JSON.stringify({ model: GEMMA, stream: false, think: false, keep_alive: "30m", messages: [{ role: "user", content: "준비됐으면 네라고만 답해." }] }),
+    });
+    if (!load.ok) throw new Error(`Ollama 모델을 올리지 못했습니다: ${load.status}`);
+    await load.json();
+    const { models } = (await (await fetch(`${OLLAMA}/api/ps`)).json()) as { models: { model: string; context_length: number; digest: string }[] };
+    const model = models.find((item) => item.model.startsWith(`${GEMMA}:`));
+    if (model?.context_length !== CONTEXT_LENGTH) throw new Error(`컨텍스트 길이가 ${CONTEXT_LENGTH}이 아닙니다: ${model?.context_length}`);
+    return `digest ${model.digest.slice(0, 12)}`;
+  },
+  async command({ homeDir, condition, prompt }) {
+    const dir = (name: string) => path.join(homeDir, name);
+    await mkdir(path.join(dir("config"), "opencode"), { recursive: true });
+    const config = {
+      $schema: "https://opencode.ai/config.json",
+      share: "disabled",
+      autoupdate: false,
+      permission: { read: "allow", edit: "allow", bash: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny", task: "deny" },
+      provider: {
+        ollama: {
+          npm: "@ai-sdk/openai-compatible",
+          name: "Ollama",
+          options: { baseURL: `${OLLAMA}/v1` },
+          models: { [GEMMA]: { name: GEMMA, limit: { context: CONTEXT_LENGTH, output: 8192 } } },
+        },
+      },
+      ...(condition === "mcp" && { mcp: { servers: { comins: { type: "local", command: [process.execPath, SERVER] } } } }),
+    };
+    await writeFile(path.join(dir("config"), "opencode/opencode.json"), JSON.stringify(config, null, 2));
+    return {
+      command: "opencode",
+      args: ["run", "--standalone", "--format", "json", "--title", "app", "-m", `ollama/${GEMMA}`, prompt],
+      env: {
+        XDG_CONFIG_HOME: dir("config"),
+        XDG_DATA_HOME: dir("data"),
+        XDG_STATE_HOME: dir("state"),
+        XDG_CACHE_HOME: dir("cache"),
+        OPENCODE_DISABLE_CLAUDE_CODE: "1",
+      },
+    };
+  },
+};
+
+export const CODEX: Host = {
+  model: "gpt-6.2-sol (medium)",
+  parse: parseCodex,
+  async prepare() {
+    // 전역 지침은 끌 수 없다. 모든 실행에서 같은지 해시로 확인한다.
+    const text = await readFile(path.join(os.homedir(), ".codex/AGENTS.md")).catch(() => Buffer.from(""));
+    return `AGENTS.md ${sha256(text).slice(0, 12)}`;
+  },
+  async command({ appDir, condition, prompt }) {
+    const mcp =
+      condition === "mcp"
+        ? ["-c", `mcp_servers.comins.command=${JSON.stringify(process.execPath)}`, "-c", `mcp_servers.comins.args=${JSON.stringify([SERVER])}`]
+        : [];
+    return {
+      command: "codex",
+      args: [
+        "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check", "--json",
+        "--sandbox", "workspace-write", "-C", appDir, "-m", "gpt-6.2-sol",
+        "-c", "model_reasoning_effort=medium", "-c", "web_search=disabled", ...mcp, prompt,
+      ],
+      env: {},
+    };
+  },
+};
+
+export const HOSTS: Record<HostName, Host> = { opencode: OPENCODE, codex: CODEX };

@@ -1,0 +1,126 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+import { CODEX, OPENCODE, parseCodex, parseOpenCode, type Host } from "./hosts";
+import { order, readRecords, run, runBatch, type RunSpec } from "./run";
+import { TASKS_DIR } from "./tasks";
+
+let outDir: string;
+beforeEach(async () => (outDir = await mkdtemp(path.join(os.tmpdir(), "comins-run-test-"))));
+afterEach(() => rm(outDir, { recursive: true, force: true }));
+
+const spec: RunSpec = { host: "opencode", condition: "package", task: "pin-left", repeat: 1 };
+
+/** 앱 폴더에서 주어진 코드를 실행하는 가짜 에이전트. */
+function fake(script: string, overrides: Partial<Host> = {}): Host {
+  return {
+    ...OPENCODE,
+    prepare: async () => {},
+    command: async () => ({ command: process.execPath, args: ["--input-type=module", "-e", script], env: {} }),
+    ...overrides,
+  };
+}
+
+const event = (part: object) => `console.log(${JSON.stringify(JSON.stringify({ type: (part as { type: string }).type.replace("-", "_"), part }))});`;
+const STEP = event({ type: "step-finish", reason: "stop", tokens: { input: 10, output: 5, reasoning: 1, cache: { read: 2, write: 0 } } });
+const solve = `import { copyFileSync } from "node:fs"; copyFileSync(${JSON.stringify(path.join(TASKS_DIR, "pin-left/solution/src/App.tsx"))}, "src/App.tsx");`;
+
+test("정답을 만든 실행은 pass로 기록한다", async () => {
+  const record = await run(spec, { outDir, host: fake(solve + STEP) });
+  expect(record).toMatchObject({ ...spec, outcome: "pass", failed: [], inputTokens: 12, outputTokens: 6, changedFiles: ["src/App.tsx"] });
+  expect(record.taskHash).toMatch(/^[0-9a-f]{64}$/);
+  expect(await readRecords(outDir)).toEqual([record]);
+});
+
+test("고치지 못한 실행은 fail로 기록한다", async () => {
+  const record = await run(spec, { outDir, host: fake(STEP) });
+  expect(record.outcome).toBe("fail");
+  expect(record.failed).not.toEqual([]);
+  expect(record.changedFiles).toEqual([]);
+});
+
+test("시간을 넘기면 하위 프로세스까지 끝내고 timeout으로 기록한다", async () => {
+  const pidFile = path.join(outDir, "child.pid");
+  const script = `import { spawn } from "node:child_process"; import { writeFileSync } from "node:fs";
+    const child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" });
+    writeFileSync(${JSON.stringify(pidFile)}, String(child.pid)); ${STEP} setInterval(() => {}, 1000);`;
+  const record = await run(spec, { outDir, host: fake(script), timeoutMs: 1500 });
+  expect(record.outcome).toBe("timeout");
+  const pid = Number(await readFile(pidFile, "utf8"));
+  await expect.poll(() => { try { process.kill(pid, 0); return true; } catch { return false; } }).toBe(false);
+});
+
+test("모델이 한 번도 응답하지 않았거나 준비에 실패하면 env-error다", async () => {
+  expect((await run(spec, { outDir, host: fake("process.exit(1)") })).outcome).toBe("env-error");
+  const broken = fake(STEP, { prepare: async () => { throw new Error("컨텍스트 4096"); } });
+  expect(await run(spec, { outDir, host: broken })).toMatchObject({ outcome: "env-error", stopReason: "컨텍스트 4096" });
+});
+
+test("저장소나 정답 경로를 읽은 실행은 invalid다", async () => {
+  const peek = event({ type: "tool", tool: "read", state: { status: "completed", input: { path: path.join(TASKS_DIR, "pin-left/solution/src/App.tsx") } } });
+  const record = await run(spec, { outDir, host: fake(solve + peek.replace('\\"type\\":\\"tool\\",\\"part', '\\"type\\":\\"tool_use\\",\\"part') + STEP) });
+  expect(record.outcome).toBe("invalid");
+});
+
+test("중단한 뒤 이어 실행하면 끝난 칸은 건너뛰고 env-error만 다시 한다", async () => {
+  const cells = order({ host: "opencode", conditions: ["package", "files"], tasks: ["pin-left"], repeats: 1 });
+  let calls = 0;
+  const flaky = fake(STEP, { prepare: async () => { calls += 1; if (calls === 2) throw new Error("연결 끊김"); } });
+  await runBatch(cells, { outDir, host: flaky });
+  expect((await readRecords(outDir)).map((record) => record.outcome)).toEqual(["fail", "env-error"]);
+  await runBatch(cells, { outDir, host: flaky });
+  const records = await readRecords(outDir);
+  expect(records.map((record) => record.outcome)).toEqual(["fail", "env-error", "fail"]);
+  await runBatch(cells, { outDir, host: flaky });
+  expect(await readRecords(outDir)).toHaveLength(3);
+});
+
+test("조건 순서를 회차마다 바꾸고 모든 칸을 한 번씩 만든다", () => {
+  const cells = order({ host: "opencode", conditions: ["package", "files", "mcp"], tasks: ["a", "b"], repeats: 3 });
+  expect(cells).toHaveLength(18);
+  expect(new Set(cells.map((cell) => JSON.stringify(cell))).size).toBe(18);
+  const firsts = [0, 6, 12].map((start) => cells[start]!.condition);
+  expect(new Set(firsts).size).toBe(3);
+});
+
+test("OpenCode 출력에서 답변, 토큰, MCP 호출을 읽는다", () => {
+  const lines = [
+    { type: "tool_use", part: { type: "tool", tool: "execute", state: { status: "completed", input: { code: "x" }, metadata: { metadata: { toolCalls: [{ tool: "comins.comins_resolve" }] } } } } },
+    { type: "text", part: { type: "text", text: "끝" } },
+    { type: "step_finish", part: { type: "step-finish", reason: "stop", tokens: { input: 3, output: 2, reasoning: 0, cache: { read: 1, write: 0 } } } },
+  ].map((line) => JSON.stringify(line));
+  expect(parseOpenCode(`${lines.join("\n")}\n깨진 줄`)).toMatchObject({
+    responded: true, finalAnswer: "끝", inputTokens: 4, outputTokens: 2, toolCalls: { execute: 1, "comins.comins_resolve": 1 },
+  });
+});
+
+test("Codex 출력에서 답변, 토큰, 한도 도달을 읽는다", () => {
+  const ok = [
+    { type: "item.completed", item: { type: "mcp_tool_call", server: "comins", tool: "comins_read", arguments: { id: "a" } } },
+    { type: "item.completed", item: { type: "agent_message", text: "중간", phase: "commentary" } },
+    { type: "item.completed", item: { type: "agent_message", text: "끝", phase: "final_answer" } },
+    { type: "turn.completed", usage: { input_tokens: 9, cached_input_tokens: 4, output_tokens: 2 } },
+  ].map((line) => JSON.stringify(line)).join("\n");
+  expect(parseCodex(ok)).toMatchObject({ responded: true, finalAnswer: "끝", inputTokens: 9, outputTokens: 2, limitReached: false, toolCalls: { "comins.comins_read": 1 } });
+  const limited = JSON.stringify({ type: "turn.failed", error: { message: "You've hit your usage limit." } });
+  expect(parseCodex(limited)).toMatchObject({ responded: false, limitReached: true });
+});
+
+test("mcp 조건에만 서버를 등록하고 앱 밖 접근과 웹을 막는다", async () => {
+  const context = { appDir: "/tmp/a", homeDir: outDir, prompt: "p" };
+  const plain = (await CODEX.command({ ...context, condition: "files" })).args.join(" ");
+  const withMcp = (await CODEX.command({ ...context, condition: "mcp" })).args.join(" ");
+  expect(plain).not.toContain("mcp_servers");
+  expect(withMcp).toContain("mcp_servers.comins.command");
+  for (const args of [plain, withMcp]) expect(args).toContain("web_search=disabled");
+  const config = async (condition: "files" | "mcp") => {
+    const { env } = await OPENCODE.command({ ...context, condition });
+    return JSON.parse(await readFile(path.join(env.XDG_CONFIG_HOME!, "opencode/opencode.json"), "utf8"));
+  };
+  expect((await config("files")).mcp).toBeUndefined();
+  expect(Object.keys((await config("mcp")).mcp.servers)).toEqual(["comins"]);
+  expect((await config("mcp")).permission).toMatchObject({ bash: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny" });
+});

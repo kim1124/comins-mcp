@@ -10,6 +10,8 @@
     "bundle": "tsx scripts/build-bundle.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval": "tsx eval/run.ts",
+    "eval:report": "tsx eval/report.ts",
     "eval:selfcheck": "tsx eval/selfcheck.ts",
     "eval:lock": "tsx eval/lock.ts"
   },
