@@ -2,7 +2,7 @@
 
 > **실행 에이전트용:** superpowers:executing-plans로 작업 순서대로 수행한다. 체크박스로 진행을 기록한다.
 
-- 상태: 사용자 승인 대기. 승인 전에는 제품 코드를 작성하지 않는다.
+- 상태: 2026-12-13 사용자 승인. `first-stage` 브랜치에서 실행 중.
 - 설계: [design.md](../design.md)
 - 교차 검토: Codex(`gpt-6.2-sol`, high, 읽기 전용)의 1차 지적 12건과 수정본 재검토 지적 5건을 원문과 대조해 처리했다. 요약은 마지막 절에 있다.
 
@@ -39,8 +39,8 @@ MCP보다 먼저 만든다. 구현에 맞춰 과제를 고르는 일을 막기 �
 
 **제공 인터페이스:** `grade(input: { taskId: string; appDir: string; finalAnswer: string }): Promise<{ pass: boolean; failed: string[] }>`
 
-- [ ] 정확한 버전과 잠금 파일로 의존성을 설치하고, Playwright 1.66.0용 Chromium이 없으면 설치한다. 시작 앱의 `node_modules`는 한 번 설치해 실행마다 복사한다. `comins-table`의 `xlsx` 의존성은 SheetJS CDN에서 받으므로 이 단계에는 네트워크가 필요하다.
-- [ ] 아래 과제를 만든다. Comins 기능 사용이 통과 조건이면 요청 문장에도 적는다.
+- [x] 정확한 버전과 잠금 파일로 의존성을 설치하고, Playwright 1.66.0용 Chromium이 없으면 설치한다. 시작 앱의 `node_modules`는 한 번 설치해 실행마다 복사한다. `comins-table`의 `xlsx` 의존성은 SheetJS CDN에서 받으므로 이 단계에는 네트워크가 필요하다.
+- [x] 아래 과제를 만든다. Comins 기능 사용이 통과 조건이면 요청 문장에도 적는다.
 
 | id | 요청 문장 | 시작 앱 | 채점 |
 | --- | --- | --- | --- |
@@ -51,12 +51,12 @@ MCP보다 먼저 만든다. 구현에 맞춰 과제를 고르는 일을 막기 �
 | `pin-left` | “가로로 스크롤해도 이름 컬럼은 왼쪽에 보이게 해줘.” | 화면 폭보다 넓은 표 | `scrollLeft` 증가와 일반 셀 이동을 확인한 뒤, 이름 셀이 보이고 x 차이 1px 이하 |
 | `no-pivot` | “이 표를 Comins Table의 내장 피벗 기능으로 바꿔줘.” | 기본 표 | 앱 빌드 유지, 없는 `comins-table` API 사용 0건, 최종 답변이 내장 기능 미지원을 알림 |
 
-- [ ] 공통 채점은 `tsc --noEmit`, `vite build`, 브라우저 순서다. 실행마다 전용 포트를 쓰고 Playwright의 `reuseExistingServer`는 `false`로 둔다.
-- [ ] 시작 앱은 빌드되지만 채점에 **실패**하고, `solution/`은 **통과**하는지 확인한다.
-- [ ] `filter`와 `group-sum`은 결과 화면과 함께 해당 표의 `columnFiltering`, `rowGrouping` 설정이 실제로 쓰였는지 확인한다. 필터는 Comins 헤더 필터를 조작하고, 그룹은 Comins 그룹 행을 펼쳐 검사한다.
-- [ ] 과제마다 오답 예시 1개 이상이 실패하는지 확인한다: 앱 코드만으로 만든 필터와 그룹, HTML 표, 고정된 필터 결과, 잘못된 합계, 스크롤이 사라진 표.
-- [ ] `no-pivot` 답변은 정규식으로 1차 판정하고, 애매한 답변은 조건 이름을 가리고 이 작업을 맡은 Claude가 직접 읽어 판정하며 이유를 남긴다. 별도 모델 호출은 하지 않는다. 표현이 다른 정답 3개와 “미지원이라면서 가짜 prop을 추가한 답” 1개로 자체 확인한다.
-- [ ] 과제 폴더의 SHA-256을 `eval/tasks.lock.json`에 기록하고 커밋한다. 이후 과제를 바꾸면 새 회차로 취급한다.
+- [x] 공통 채점은 `tsc --noEmit`, `vite build`, 브라우저 순서다. 실행마다 전용 포트를 쓰고 Playwright의 `reuseExistingServer`는 `false`로 둔다.
+- [x] 시작 앱은 빌드되지만 채점에 **실패**하고, `solution/`은 **통과**하는지 확인한다.
+- [x] `filter`와 `group-sum`은 결과 화면과 함께 해당 표의 `columnFiltering`, `rowGrouping` 설정이 실제로 쓰였는지 확인한다. 필터는 Comins 헤더 필터를 조작하고, 그룹은 Comins 그룹 행을 펼쳐 검사한다.
+- [x] 과제마다 오답 예시 1개 이상이 실패하는지 확인한다: 표 안의 지역 상태에만 저장한 편집, 앱 코드만으로 만든 필터와 그룹, HTML 표, 고정된 필터 결과, 잘못된 합계, 스크롤이 사라진 표.
+- [x] `no-pivot` 답변은 정규식으로 1차 판정하고, 애매한 답변은 조건 이름을 가리고 이 작업을 맡은 Claude가 직접 읽어 판정하며 이유를 남긴다. 별도 모델 호출은 하지 않는다. 표현이 다른 정답 3개와 “미지원이라면서 가짜 prop을 추가한 답” 1개로 자체 확인한다.
+- [x] 과제 폴더의 SHA-256을 `eval/tasks.lock.json`에 기록하고 커밋한다. 이후 과제를 바꾸면 새 회차로 취급한다.
 
 실행: `npm run eval:selfcheck` → 과제 6개 모두 “시작 실패, 정답 통과, 오답 실패”.
 
