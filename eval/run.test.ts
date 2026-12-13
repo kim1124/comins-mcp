@@ -152,5 +152,10 @@ test("mcp 조건에만 서버를 등록하고 앱 밖 접근과 웹을 막는다
     const [model] = Object.values<any>((await config(condition)).provider.ollama.models);
     expect(model.options).toEqual({ reasoningEffort: "none" });
   }
-  expect((await config("mcp")).permission).toMatchObject({ bash: "deny", question: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny" });
+  expect((await config("mcp")).permission).toMatchObject({ bash: "deny", question: "deny", skill: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny" });
+});
+
+test("Codex에 사용자 전역 스킬을 싣지 않는다", async () => {
+  const { args } = await CODEX.command({ appDir: "/app", homeDir: "/home", condition: "package", prompt: "p" });
+  expect(args).toContain("skills.include_instructions=false");
 });

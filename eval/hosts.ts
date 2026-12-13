@@ -128,7 +128,7 @@ export const OPENCODE: Host = {
       $schema: "https://opencode.ai/config.json",
       share: "disabled",
       autoupdate: false,
-      permission: { read: "allow", edit: "allow", bash: "deny", question: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny", task: "deny" },
+      permission: { read: "allow", edit: "allow", bash: "deny", question: "deny", skill: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny", task: "deny" },
       provider: {
         ollama: {
           npm: "@ai-sdk/openai-compatible",
@@ -173,7 +173,9 @@ export const CODEX: Host = {
       args: [
         "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check", "--json",
         "--sandbox", "workspace-write", "-C", appDir, "-m", "gpt-6.2-sol",
-        "-c", "model_reasoning_effort=medium", "-c", "web_search=disabled", ...mcp, prompt,
+        "-c", "model_reasoning_effort=medium", "-c", "web_search=disabled",
+        // 사용자 전역 스킬에 Comins 저장소 내용이 있어 싣지 않는다.
+        "-c", "skills.include_instructions=false", ...mcp, prompt,
       ],
       env: {},
     };
