@@ -98,9 +98,9 @@ function loadBundle(dir: string): Bundle;
 | `comins_search` | `contextId`, `query` | `status`, `items` |
 | `comins_read` | `contextId`, `id`(절 ID 또는 API 이름) | `status`, `body?`, `source?` |
 
-- [ ] MCP 클라이언트로 실제 프로세스를 띄우는 실패 테스트를 먼저 쓴다: 도구 3개 노출, `version: "0.2.2"` → `VERSION_NOT_INDEXED`, 버전 생략 → `NEEDS_VERSION`, `^0.2.3` → `NEEDS_VERSION`, `pivot` 검색 → `UNSUPPORTED`, 없는 ID → `NO_EVIDENCE`, 잘못된 `contextId` → 오류, 모든 출력 20,000자 이하.
-- [ ] 구현한다. 서버 안내문의 첫 512자에 “버전 확인 → 검색 → 읽기” 순서와 미지원 처리 규칙을 담는다. 로그는 stderr로만 보낸다.
-- [ ] 네트워크를 막은 상태에서도 테스트가 통과하는지 확인하고 커밋한다.
+- [x] MCP 클라이언트로 실제 프로세스를 띄우는 실패 테스트를 먼저 쓴다: 도구 3개 노출, `version: "0.2.2"` → `VERSION_NOT_INDEXED`, 버전 생략 → `NEEDS_VERSION`, `^0.2.3` → `NEEDS_VERSION`, `pivot` 검색 → `UNSUPPORTED`, 없는 ID → `NO_EVIDENCE`, 잘못된 `contextId` → 오류, 모든 출력 20,000자 이하.
+- [x] 구현한다. 서버 안내문의 첫 512자에 “버전 확인 → 검색 → 읽기” 순서와 미지원 처리 규칙을 담는다. 로그는 stderr로만 보낸다.
+- [x] 네트워크를 막은 상태에서도 테스트가 통과하는지 확인하고 커밋한다.
 
 ## 작업 5: 평가 실행기
 

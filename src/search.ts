@@ -1,4 +1,4 @@
-import type { Bundle } from "./bundle";
+import type { Bundle } from "./bundle.ts";
 
 export type SearchItem = { id: string; title: string; excerpt: string };
 
