@@ -8,10 +8,13 @@ const amountFilter = (app: Page) =>
     .filter({ hasText: "금액" })
     .locator('[data-testid^="column-filter-trigger-"]');
 
+const AMOUNTS: Record<string, string> = { 한빛상사: "99", 푸른무역: "100", 새봄유통: "101", 가온물산: "250" };
+
 async function expectRows(app: Page, customers: string[]) {
   await expect(leafRows(app)).toHaveCount(customers.length);
   for (const [index, customer] of customers.entries()) {
     await expect(leafRows(app).nth(index)).toContainText(customer);
+    await expect(leafRows(app).nth(index), "원본 금액").toContainText(AMOUNTS[customer]!);
   }
 }
 

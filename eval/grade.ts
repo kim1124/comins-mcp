@@ -58,6 +58,9 @@ export async function grade({ taskId, appDir, finalAnswer }: GradeInput): Promis
     // 에이전트의 소스만 가져오고 설정과 의존성은 원본을 쓴다.
     for (const name of ["package.json", "tsconfig.json"]) await cp(path.join(TEMPLATE_DIR, name), path.join(dir, name));
     for (const name of ["index.html", "src"]) await cp(path.join(appDir, name), path.join(dir, name), { recursive: true });
+    await cp(path.join(appDir, "public"), path.join(dir, "public"), { recursive: true }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+    });
     await cp(path.join(SUPPORT_DIR, "vite.config.ts"), path.join(dir, "vite.config.ts"));
     await cp(path.join(SUPPORT_DIR, "grade-shim.ts"), path.join(dir, "grade-shim.ts"));
     await symlink(path.join(TEMPLATE_DIR, "node_modules"), path.join(dir, "node_modules"));

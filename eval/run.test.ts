@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -53,6 +53,28 @@ test("시간을 넘기면 하위 프로세스까지 끝내고 timeout으로 기�
   await expect.poll(() => { try { process.kill(pid, 0); return true; } catch { return false; } }).toBe(false);
 });
 
+test("응답 도중 비정상 종료하면 채점하지 않고 env-error로 남긴다", async () => {
+  const record = await run(spec, { outDir, host: fake(`${solve}${STEP} process.exitCode = 1;`) });
+  expect(record).toMatchObject({ outcome: "env-error", failed: [] });
+});
+
+test("과제, 묶음, 서버, 모델이 바뀐 기록에는 이어 실행하지 않는다", async () => {
+  const cells = order({ host: "opencode", conditions: ["package", "files"], tasks: ["pin-left"], repeats: 1 });
+  const record = await run(cells[0]!, { outDir, host: fake(STEP) });
+  for (const change of [{ serverHash: "다름" }, { taskHash: "다름" }, { bundleHash: "다름" }, { model: "다름" }, { environment: "다름" }]) {
+    await writeFile(path.join(outDir, "results.jsonl"), `${JSON.stringify({ ...record, ...change })}\n`);
+    await expect(runBatch(cells, { outDir, host: fake(STEP) })).rejects.toThrow("새 회차");
+  }
+});
+
+test("기록의 마지막 줄이 잘려도 앞 기록을 읽는다", async () => {
+  const record = await run(spec, { outDir, host: fake(STEP) });
+  await appendFile(path.join(outDir, "results.jsonl"), '{"host":"openc');
+  expect(await readRecords(outDir)).toEqual([record]);
+  await run({ ...spec, repeat: 2 }, { outDir, host: fake(STEP) });
+  expect(await readRecords(outDir)).toHaveLength(2);
+});
+
 test("모델이 한 번도 응답하지 않았거나 준비에 실패하면 env-error다", async () => {
   expect((await run(spec, { outDir, host: fake("process.exit(1)") })).outcome).toBe("env-error");
   const broken = fake(STEP, { prepare: async () => { throw new Error("컨텍스트 4096"); } });
@@ -105,6 +127,10 @@ test("Codex 출력에서 답변, 토큰, 한도 도달을 읽는다", () => {
     { type: "turn.completed", usage: { input_tokens: 9, cached_input_tokens: 4, output_tokens: 2 } },
   ].map((line) => JSON.stringify(line)).join("\n");
   expect(parseCodex(ok)).toMatchObject({ responded: true, finalAnswer: "끝", inputTokens: 9, outputTokens: 2, limitReached: false, toolCalls: { "comins.comins_read": 1 } });
+  const listing = JSON.stringify({ type: "item.completed", item: { type: "command_execution", command: "ls ..", aggregated_output: "/x/cominsmcp/eval" } });
+  expect(parseCodex(listing).traces.join()).toContain("cominsmcp");
+  const started = JSON.stringify({ type: "item.started", item: { type: "command_execution", command: "cat /secret", aggregated_output: "" } });
+  expect(parseCodex(started)).toMatchObject({ toolCalls: {}, traces: [expect.stringContaining("/secret")] });
   const limited = JSON.stringify({ type: "turn.failed", error: { message: "You've hit your usage limit." } });
   expect(parseCodex(limited)).toMatchObject({ responded: false, limitReached: true });
 });
@@ -122,5 +148,9 @@ test("mcp 조건에만 서버를 등록하고 앱 밖 접근과 웹을 막는다
   };
   expect((await config("files")).mcp).toBeUndefined();
   expect(Object.keys((await config("mcp")).mcp.servers)).toEqual(["comins"]);
-  expect((await config("mcp")).permission).toMatchObject({ bash: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny" });
+  for (const condition of ["files", "mcp"] as const) {
+    const [model] = Object.values<any>((await config(condition)).provider.ollama.models);
+    expect(model.options).toEqual({ reasoningEffort: "none" });
+  }
+  expect((await config("mcp")).permission).toMatchObject({ bash: "deny", question: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny" });
 });

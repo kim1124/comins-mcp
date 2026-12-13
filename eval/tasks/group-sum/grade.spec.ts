@@ -8,7 +8,7 @@ test("지역별 그룹에 금액 합계와 소속 행이 나온다", async ({ ap
   for (const [region, total] of [["서울", "437"], ["부산", "158"]] as const) {
     const row = groups.filter({ hasText: region });
     await expect(row).toHaveCount(1);
-    const numbers = (await row.innerText()).replaceAll(",", "").match(/\d+(\.\d+)?/g) ?? [];
+    const numbers = (await row.innerText()).replaceAll(",", "").match(/-?\d+(\.\d+)?/g) ?? [];
     expect(numbers.map(Number), `${region} 합계`).toContain(Number(total));
   }
 

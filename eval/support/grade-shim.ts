@@ -15,9 +15,9 @@ function findPivot(value, path, seen, found) {
   if (value === null || typeof value !== "object" || seen.has(value) || "$$typeof" in value) return;
   seen.add(value);
   for (const [key, child] of Object.entries(value)) {
-    if (path === "" && SKIP.has(key)) continue;
+    if ((path === "" && SKIP.has(key)) || path === "rowGrouping.groups") continue;
     const next = path === "" ? key : `${path}.${key}`;
-    if (!Array.isArray(value) && /^pivot/i.test(key)) found.add(next);
+    if (!Array.isArray(value) && /pivot/i.test(key)) found.add(next);
     // 표시 문자열과 앱이 정한 이름은 API 사용이 아니다.
     if (["label", "field", "id", "className"].includes(key)) continue;
     findPivot(child, next, seen, found);

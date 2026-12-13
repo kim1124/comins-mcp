@@ -5,7 +5,7 @@ import path from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 
-import { sha256 } from "../src/bundle";
+import { loadBundle, sha256 } from "../src/bundle";
 import { grade } from "./grade";
 import { HOSTS, type Condition, type Host, type HostName } from "./hosts";
 import { EVAL_DIR, hashPaths, listFiles, listTasks, LOCK_FILE, TASKS_DIR, taskHashes, TEMPLATE_DIR, writeStartApp } from "./tasks";
@@ -48,6 +48,8 @@ async function prepareApp(task: string, condition: Condition, appDir: string): P
   await writeStartApp(task, appDir);
   // APFS에서는 복제(-c)라 빠르고 용량을 거의 쓰지 않는다.
   await execFileAsync("cp", [process.platform === "darwin" ? "-cR" : "-R", path.join(TEMPLATE_DIR, "node_modules"), appDir]);
+  // 조건마다 같은 묶음을 쓰는지 내용까지 확인한다.
+  loadBundle(BUNDLE_DIR);
   if (condition === "files") {
     await cp(path.join(BUNDLE_DIR, "docs"), path.join(appDir, "docs/comins-table"), { recursive: true });
   }
@@ -56,6 +58,15 @@ async function prepareApp(task: string, condition: Condition, appDir: string): P
 async function snapshot(appDir: string): Promise<Map<string, string>> {
   const files = await listFiles(appDir);
   return new Map(await Promise.all(files.map(async (file) => [path.relative(appDir, file), sha256(await readFile(file))] as const)));
+}
+
+// 실행기가 중단되면 실행 중인 에이전트도 함께 끝낸다.
+let stopActive = () => {};
+for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]] as const) {
+  process.once(signal, () => {
+    stopActive();
+    process.exit(code);
+  });
 }
 
 type ProcessResult = { stdout: string; stderr: string; code: number | null; timedOut: boolean };
@@ -71,6 +82,7 @@ function execute(command: string, args: string[], cwd: string, env: Record<strin
         // 이미 끝난 그룹이다.
       }
     };
+    stopActive = stop;
     let stdout = "";
     let stderr = "";
     let timedOut = false;
@@ -92,21 +104,39 @@ function execute(command: string, args: string[], cwd: string, env: Record<strin
   });
 }
 
-/** 저장소, 과제, 정답을 가리키는 도구 입력. 호스트가 앱 밖 읽기를 막지 못하는 경우를 잡는다. */
-function findLeak(toolInputs: string[]): string | undefined {
+/** 저장소, 과제, 정답을 가리키는 흔적. 호스트가 앱 밖 읽기를 막지 못하는 경우를 잡는다. */
+function findLeak(traces: string[]): string | undefined {
   const forbidden = [REPO, path.join(path.dirname(REPO), "comins/"), "cominsmcp", "eval/tasks", "grade.spec"];
-  return toolInputs.find((input) => forbidden.some((text) => input.includes(text)));
+  return traces.find((trace) => forbidden.some((text) => trace.includes(text)));
 }
 
 export async function readRecords(outDir: string): Promise<RunRecord[]> {
   const text = await readFile(path.join(outDir, "results.jsonl"), "utf8").catch(() => "");
-  return text.split("\n").filter(Boolean).map((line) => JSON.parse(line) as RunRecord);
+  return text.split("\n").flatMap((line) => {
+    try {
+      return line === "" ? [] : [JSON.parse(line) as RunRecord];
+    } catch {
+      // 기록 도중 중단돼 잘린 줄이다. 그 칸은 다시 실행한다.
+      return [];
+    }
+  });
+}
+
+/** 한 회차 안에서 바뀌면 안 되는 값. */
+async function versions(task: string, host: Host) {
+  const hashes = await taskHashes();
+  return {
+    model: host.model,
+    taskHash: hashes[task]!,
+    sharedHash: hashes._shared!,
+    bundleHash: sha256(await readFile(path.join(BUNDLE_DIR, "manifest.json"))),
+    serverHash: await hashPaths(["bundle.ts", "search.ts", "tools.ts", "server.ts"].map((name) => path.join(REPO, "src", name))),
+  };
 }
 
 /** 과제 하나를 격리된 폴더에서 실행하고 채점해 기록한다. */
 export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord> {
   const host = options.host ?? HOSTS[spec.host];
-  const hashes = await taskHashes();
   const startedAt = new Date().toISOString();
   const record: RunRecord = {
     ...spec,
@@ -119,12 +149,8 @@ export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord
     toolCalls: {},
     changedFiles: [],
     finalAnswer: "",
-    model: host.model,
     environment: "",
-    taskHash: hashes[spec.task]!,
-    sharedHash: hashes._shared!,
-    bundleHash: sha256(await readFile(path.join(BUNDLE_DIR, "manifest.json"))),
-    serverHash: await hashPaths(["bundle.ts", "search.ts", "tools.ts", "server.ts"].map((name) => path.join(REPO, "src", name))),
+    ...(await versions(spec.task, host)),
     startedAt,
   };
   const evidence = path.join(options.outDir, `${spec.host}-${spec.task}-${spec.condition}-${spec.repeat}-${startedAt.replaceAll(/[:.]/g, "")}`);
@@ -146,7 +172,7 @@ export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord
     const result = await execute(command, args, appDir, env, options.timeoutMs ?? TIMEOUT_MS);
     record.durationMs = Math.round(performance.now() - started);
 
-    const { responded, toolInputs, limitReached, ...transcript } = host.parse(result.stdout);
+    const { responded, traces, limitReached, ...transcript } = host.parse(result.stdout);
     Object.assign(record, transcript);
     const after = await snapshot(appDir);
     record.changedFiles = [...new Set([...before.keys(), ...after.keys()])].filter((file) => before.get(file) !== after.get(file)).sort();
@@ -154,7 +180,7 @@ export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord
     await writeFile(path.join(evidence, "stderr.log"), result.stderr);
     await cp(path.join(appDir, "src"), path.join(evidence, "src"), { recursive: true }).catch(() => {});
 
-    const leak = findLeak(toolInputs);
+    const leak = findLeak(traces);
     if (limitReached) {
       record.stopReason = "호스트 사용 한도 도달";
     } else if (leak) {
@@ -163,8 +189,8 @@ export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord
     } else if (result.timedOut) {
       record.outcome = "timeout";
       record.stopReason = "시간 초과";
-    } else if (!responded) {
-      record.stopReason = `모델 응답 없음 (종료 코드 ${result.code}): ${result.stderr.trim().slice(-300)}`;
+    } else if (!responded || result.code !== 0) {
+      record.stopReason = `${responded ? "비정상 종료" : "모델 응답 없음"} (종료 코드 ${result.code}): ${result.stderr.trim().slice(-300)}`;
     } else {
       record.stopReason = `종료 코드 ${result.code}`;
       const graded = await grade({ taskId: spec.task, appDir, finalAnswer: record.finalAnswer });
@@ -177,7 +203,7 @@ export async function run(spec: RunSpec, options: RunOptions): Promise<RunRecord
   } finally {
     await rm(root, { recursive: true, force: true });
   }
-  await appendFile(path.join(options.outDir, "results.jsonl"), `${JSON.stringify(record)}\n`);
+  await appendFile(path.join(options.outDir, "results.jsonl"), `\n${JSON.stringify(record)}\n`);
   return record;
 }
 
@@ -201,7 +227,17 @@ export const cellKey = ({ host, condition, task, repeat }: RunSpec) => [host, co
 
 /** 끝나지 않은 칸만 실행한다. 환경 문제가 나면 원인을 고칠 수 있게 멈춘다. */
 export async function runBatch(cells: RunSpec[], options: RunOptions): Promise<void> {
-  const done = new Set((await readRecords(options.outDir)).filter(isDone).map(cellKey));
+  const finished = (await readRecords(options.outDir)).filter(isDone).filter((record) => cells.some((cell) => cellKey(cell) === cellKey(record)));
+  if (finished.length > 0) {
+    const host = options.host ?? HOSTS[cells[0]!.host];
+    const environment = (await host.prepare()) ?? "";
+    for (const record of finished) {
+      const current = Object.entries({ ...(await versions(record.task, host)), environment });
+      const changed = current.filter(([key, value]) => record[key as keyof RunRecord] !== value).map(([key]) => key);
+      if (changed.length > 0) throw new Error(`기존 기록과 ${changed.join(", ")} 값이 다릅니다. 새 회차로 실행하세요.`);
+    }
+  }
+  const done = new Set(finished.map(cellKey));
   for (const cell of cells) {
     if (done.has(cellKey(cell))) continue;
     const record = await run(cell, options);

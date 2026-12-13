@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 
-import { judge, latest } from "./report";
+import { applyReviews, judge, latest } from "./report";
 import type { RunRecord } from "./run";
 
 const TASKS = ["t1", "t2", "t3", "t4", "t5", "t6"];
@@ -12,7 +12,7 @@ function cells(host: "opencode" | "codex", passes: Record<string, number>, extra
     let left = count;
     return Array.from({ length: repeats }, (_, index) => index + 1).flatMap((repeat) =>
       TASKS.map((task) => ({
-        host, condition, task, repeat, outcome: left-- > 0 ? "pass" : "fail", durationMs: 100, inputTokens: 100, outputTokens: 0, ...extra(condition),
+        host, condition, task, repeat, outcome: left-- > 0 ? "pass" : "fail", durationMs: 100, inputTokens: 100, outputTokens: 0, failed: [], ...extra(condition),
       }) as RunRecord),
     );
   });
@@ -50,6 +50,24 @@ test("env-error와 invalid는 칸을 채우지 않고 재실행 결과를 쓴다
   expect(judge([broken, ...records]).rule).toBe("6");
   expect(judge([broken, ...records.slice(1)]).rule).toBe("2");
   expect(latest([broken, ...records])).toHaveLength(66);
+});
+
+test("예정에 없는 칸은 빠진 칸을 채우지 못하고 누락 확인이 먼저다", () => {
+  const extra = { ...gemma(9, 11)[0]!, repeat: 4 };
+  expect(judge([...gemma(9, 11).slice(1), extra, ...codex(5, 5)]).rule).toBe("2");
+  expect(judge(gemma(5, 5)).rule).toBe("2");
+});
+
+test("애매한 답변은 사유와 함께 판정해야 집계된다", () => {
+  const [first, ...rest] = gemma(9, 11);
+  const unclear = { ...first!, outcome: "fail", failed: ["answer: ambiguous"], startedAt: "s1" } as RunRecord;
+  const records = [unclear, ...rest, ...codex(5, 5)];
+  expect(judge(records).rule).toBe("2");
+  const reviewed = applyReviews(records, [{ startedAt: "s1", pass: true, reason: "미지원을 알림" }]);
+  expect(reviewed[0]!.outcome).toBe("pass");
+  expect(judge(reviewed).rule).toBe("6");
+  const other = { ...unclear, failed: ["browser: x", "answer: ambiguous"] };
+  expect(applyReviews([other], [{ startedAt: "s1", pass: true, reason: "r" }])[0]!.outcome).toBe("fail");
 });
 
 test("다른 버전 안내가 확인되면 무효다", () => {

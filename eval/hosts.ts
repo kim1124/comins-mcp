@@ -16,8 +16,8 @@ export type Transcript = {
   inputTokens: number | null;
   outputTokens: number | null;
   toolCalls: Record<string, number>;
-  /** 격리 검사에 쓰는 도구 입력 원문. */
-  toolInputs: string[];
+  /** 격리 검사에 쓰는 도구 입력과 셸 출력 원문. */
+  traces: string[];
   limitReached: boolean;
 };
 
@@ -35,6 +35,7 @@ const SERVER = path.join(path.dirname(EVAL_DIR), "src/server.ts");
 const OLLAMA = "http://127.0.0.1:11434";
 const GEMMA = "comins-eval-gemma4";
 const CONTEXT_LENGTH = 32_768;
+const LOAD_TIMEOUT_MS = 5 * 60_000;
 
 function* events(stdout: string): Generator<any> {
   for (const line of stdout.split("\n")) {
@@ -48,7 +49,7 @@ function* events(stdout: string): Generator<any> {
 }
 
 const empty = (): Transcript => ({
-  responded: false, finalAnswer: "", inputTokens: null, outputTokens: null, toolCalls: {}, toolInputs: [], limitReached: false,
+  responded: false, finalAnswer: "", inputTokens: null, outputTokens: null, toolCalls: {}, traces: [], limitReached: false,
 });
 const count = (transcript: Transcript, tool: string) => {
   transcript.toolCalls[tool] = (transcript.toolCalls[tool] ?? 0) + 1;
@@ -59,7 +60,7 @@ export function parseOpenCode(stdout: string): Transcript {
   for (const { part } of events(stdout)) {
     if (part?.type === "tool") {
       count(result, part.tool);
-      result.toolInputs.push(JSON.stringify(part.state?.input ?? {}));
+      result.traces.push(JSON.stringify(part.state?.input ?? {}));
       // MCP 도구는 execute 안에서 호출되므로 안쪽 호출도 센다.
       for (const inner of part.state?.metadata?.metadata?.toolCalls ?? []) count(result, inner.tool);
     } else if (part?.type === "text") {
@@ -78,6 +79,10 @@ export function parseOpenCode(stdout: string): Transcript {
 export function parseCodex(stdout: string): Transcript {
   const result = empty();
   for (const event of events(stdout)) {
+    if (event.type === "item.started" || event.type === "item.completed") {
+      const { type, command, aggregated_output: output } = event.item;
+      if (type === "command_execution") result.traces.push(`${command}\n${output ?? ""}`);
+    }
     if (event.type === "item.completed") {
       const { item } = event;
       if (item.type === "agent_message") {
@@ -85,10 +90,9 @@ export function parseCodex(stdout: string): Transcript {
         result.responded = true;
       } else if (item.type === "mcp_tool_call") {
         count(result, `${item.server}.${item.tool}`);
-        result.toolInputs.push(JSON.stringify(item.arguments ?? {}));
       } else if (item.type !== "reasoning") {
         count(result, item.type);
-        result.toolInputs.push(JSON.stringify(item.command ?? item.changes ?? item.query ?? {}));
+        if (item.type !== "command_execution") result.traces.push(JSON.stringify(item.changes ?? item.query ?? {}));
       }
     } else if (event.type === "turn.completed" && event.usage) {
       result.inputTokens = event.usage.input_tokens;
@@ -102,11 +106,12 @@ export function parseCodex(stdout: string): Transcript {
 }
 
 export const OPENCODE: Host = {
-  model: `ollama/${GEMMA}`,
+  model: `ollama/${GEMMA} (추론 끔)`,
   parse: parseOpenCode,
   async prepare() {
     const load = await fetch(`${OLLAMA}/api/chat`, {
       method: "POST",
+      signal: AbortSignal.timeout(LOAD_TIMEOUT_MS),
       body: JSON.stringify({ model: GEMMA, stream: false, think: false, keep_alive: "30m", messages: [{ role: "user", content: "준비됐으면 네라고만 답해." }] }),
     });
     if (!load.ok) throw new Error(`Ollama 모델을 올리지 못했습니다: ${load.status}`);
@@ -123,13 +128,14 @@ export const OPENCODE: Host = {
       $schema: "https://opencode.ai/config.json",
       share: "disabled",
       autoupdate: false,
-      permission: { read: "allow", edit: "allow", bash: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny", task: "deny" },
+      permission: { read: "allow", edit: "allow", bash: "deny", question: "deny", webfetch: "deny", websearch: "deny", external_directory: "deny", task: "deny" },
       provider: {
         ollama: {
           npm: "@ai-sdk/openai-compatible",
           name: "Ollama",
           options: { baseURL: `${OLLAMA}/v1` },
-          models: { [GEMMA]: { name: GEMMA, limit: { context: CONTEXT_LENGTH, output: 8192 } } },
+          // 추론을 켜면 응답 하나가 5분 제한을 다 써서 모든 조건에서 끈다.
+          models: { [GEMMA]: { name: GEMMA, limit: { context: CONTEXT_LENGTH, output: 8192 }, options: { reasoningEffort: "none" } } },
         },
       },
       ...(condition === "mcp" && { mcp: { servers: { comins: { type: "local", command: [process.execPath, SERVER] } } } }),

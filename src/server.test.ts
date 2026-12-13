@@ -56,6 +56,9 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
   test("잘못된 contextId는 오류다", async () => {
     expect((await call("comins_search", { contextId: "comins-table@0.2.2", query: "필터" })).isError).toBe(true);
     expect((await call("comins_read", { contextId: "없음", id: "CominsTable" })).isError).toBe(true);
+    const long = await call("comins_search", { contextId: "가".repeat(21_000), query: "필터" });
+    expect(long.isError).toBe(true);
+    expect(long.text.length).toBeLessThanOrEqual(OUTPUT_LIMIT);
   });
 });
 
@@ -72,6 +75,7 @@ describe("도구 상태", () => {
     [{ version: "0.2" }, "NEEDS_VERSION"],
     [{ version: "0.2.2" }, "VERSION_NOT_INDEXED"],
     [{ version: "0.2.3-beta.1" }, "VERSION_NOT_INDEXED"],
+    [{ version: "0.2.3+build.1" }, "VERSION_NOT_INDEXED"],
     [{ version: "0.2.3" }, "OK"],
     [{ package: "comins-sortable", version: "0.2.3" }, "NO_EVIDENCE"],
     [{ version: "0.2.3", framework: "vue" }, "NO_EVIDENCE"],
@@ -91,6 +95,17 @@ describe("도구 상태", () => {
     for (const query of ["행 그룹 합계", "필터", "assertion", "구간별 서버 조회"]) {
       expect(tools.search({ contextId, query })).toContain("status: OK\n");
     }
+  });
+
+  test("미지원 기능과 함께 물은 지원 기능의 근거도 준다", () => {
+    const text = tools.search({ contextId, query: "피벗 없이 행 그룹 합계를 표시하는 방법" });
+    expect(text).toContain("status: UNSUPPORTED\n");
+    expect(text).toContain("id: 20-row-grouping#");
+  });
+
+  test("여러 줄 prop 선언을 끝까지 읽는다", () => {
+    const text = tools.read({ contextId, id: "rowDetail" });
+    expect(text).toMatch(/rowDetail\?: \{[^]*render[^]*\};/);
   });
 
   test("근거가 없으면 NO_EVIDENCE다", () => {

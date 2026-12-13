@@ -34,13 +34,25 @@ function describeApi(bundle: Bundle, entry: ApiEntry): string {
   return `${usage}\n// ${bundle.package}/${entry.source.path}:${entry.source.line}\n${entry.declaration}`;
 }
 
-/** prop이나 메서드 이름을 선언한 줄을 소유 타입과 함께 찾는다. */
+/** 선언의 `start`부터 괄호가 모두 닫힌 첫 `;`까지를 자른다. */
+function cutMember(declaration: string, start: number): string {
+  let depth = 0;
+  for (let index = start; index < declaration.length; index += 1) {
+    const char = declaration[index]!;
+    if ("{([".includes(char)) depth += 1;
+    else if ("})]".includes(char)) depth -= 1;
+    else if (char === ";" && depth === 0) return declaration.slice(start, index + 1);
+  }
+  return declaration.slice(start);
+}
+
+/** prop이나 메서드 이름의 선언을 소유 타입과 함께 찾는다. */
 function findMembers(bundle: Bundle, name: string): string[] {
   if (!/^[A-Za-z_$][\w$]*$/.test(name)) return [];
-  const pattern = new RegExp(`^\\s+(?:readonly )?${name.replaceAll("$", "\\$")}\\??[:(<].*$`, "gm");
+  const pattern = new RegExp(`^\\s+(?:readonly )?${name.replaceAll("$", "\\$")}\\??[:(<]`, "gm");
   return bundle.api.flatMap((entry) =>
     [...entry.declaration.matchAll(pattern)].map(
-      ([line]) => `// ${entry.symbol}${entry.entry === "internal" ? " (내부 타입)" : ` ("${entry.entry}")`}\n${line.trim()}`,
+      (match) => `// ${entry.symbol}${entry.entry === "internal" ? " (내부 타입)" : ` ("${entry.entry}")`}\n${cutMember(entry.declaration, match.index).trim()}`,
     ),
   );
 }
@@ -50,15 +62,19 @@ export function createTools(bundles: Bundle[]) {
 
   const open = (contextId: string): Bundle => {
     const bundle = bundles.find((item) => contextIdOf(item) === contextId);
-    if (!bundle) throw new Error(`알 수 없는 contextId입니다: ${contextId}. comins_resolve로 먼저 발급받으세요. 수록: ${available}`);
+    if (!bundle) throw new Error(`알 수 없는 contextId입니다: ${contextId.slice(0, 100)}. comins_resolve로 먼저 발급받으세요. 수록: ${available}`);
     return bundle;
   };
 
-  const unsupported = (bundle: Bundle, ids: string[]) =>
+  const listItems = (bundle: Bundle, query: string) =>
+    searchBundle(bundle, query).map((item) => `id: ${item.id}\ntitle: ${item.title}\nexcerpt: ${item.excerpt}`).join("\n\n");
+
+  const unsupported = (bundle: Bundle, ids: string[], related = "") =>
     respond(
       { status: "UNSUPPORTED", version: `${bundle.package}@${bundle.version}`, features: ids.join(", ") },
       `${ids.map((id) => UNSUPPORTED[id]?.name ?? id).join(", ")}: 이 버전에 내장 기능과 공개 API가 없습니다. ` +
-        "관련 prop이나 import를 만들어 쓰지 말고, 미지원이라는 사실을 사용자에게 알리세요.",
+        "관련 prop이나 import를 만들어 쓰지 말고, 미지원이라는 사실을 사용자에게 알리세요." +
+        (related === "" ? "" : `\n\n질문의 나머지 부분과 관련된 지원 문서:\n\n${related}`),
     );
 
   return {
@@ -69,7 +85,7 @@ export function createTools(bundles: Bundle[]) {
       if (candidates.length === 0) {
         return respond({ status: "NO_EVIDENCE", available }, `${name}(${framework})은 수록하지 않았습니다.`);
       }
-      if (!input.version || !/^\d+\.\d+\.\d+(-[\w.-]+)?$/.test(input.version)) {
+      if (!input.version || !/^\d+\.\d+\.\d+(-[\w.-]+)?(\+[\w.-]+)?$/.test(input.version)) {
         return respond(
           { status: "NEEDS_VERSION", available },
           `앱의 node_modules/${name}/package.json에서 "version" 값을 읽어 정확한 버전으로 다시 호출하세요. 범위(^, ~)나 태그는 쓸 수 없습니다.`,
@@ -87,16 +103,16 @@ export function createTools(bundles: Bundle[]) {
 
     search({ contextId, query }: SearchInput): string {
       const bundle = open(contextId);
-      const missing = bundle.unsupported.filter((id) => (UNSUPPORTED[id]?.pattern ?? new RegExp(`\\b${id}\\b`, "i")).test(query));
-      if (missing.length > 0) return unsupported(bundle, missing);
-
-      const items = searchBundle(bundle, query);
+      const patternOf = (id: string) => UNSUPPORTED[id]?.pattern ?? new RegExp(`\\b${id}\\b`, "i");
+      const missing = bundle.unsupported.filter((id) => patternOf(id).test(query));
+      if (missing.length > 0) {
+        const rest = missing.reduce((text, id) => text.replace(new RegExp(patternOf(id), "gi"), " "), query);
+        return unsupported(bundle, missing, listItems(bundle, rest));
+      }
+      const items = listItems(bundle, query);
       const version = `${bundle.package}@${bundle.version}`;
-      if (items.length === 0) return respond({ status: "NO_EVIDENCE", version }, "근거를 찾지 못했습니다. 다른 표현이나 API 이름으로 다시 찾으세요.");
-      return respond(
-        { status: "OK", version },
-        items.map((item) => `id: ${item.id}\ntitle: ${item.title}\nexcerpt: ${item.excerpt}`).join("\n\n"),
-      );
+      if (items === "") return respond({ status: "NO_EVIDENCE", version }, "근거를 찾지 못했습니다. 다른 표현이나 API 이름으로 다시 찾으세요.");
+      return respond({ status: "OK", version }, items);
     },
 
     read({ contextId, id }: ReadInput): string {
