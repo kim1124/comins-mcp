@@ -1,6 +1,7 @@
 // 배포 파일을 만들어 빈 폴더에 설치하고, 설치된 실행 파일로 세 도구를 호출한다.
+// 폴더를 인자로 주면 검사를 통과한 배포 파일을 그 폴더에 복사한다.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
@@ -55,6 +56,11 @@ try {
     }
   } finally {
     await client.close();
+  }
+  const outDir = process.argv[2];
+  if (outDir) {
+    mkdirSync(outDir, { recursive: true });
+    copyFileSync(tarball, path.join(outDir, path.basename(tarball)));
   }
   console.log(`배포 파일 확인 완료: 파일 ${files.length}개, 버전 ${version}`);
 } finally {
