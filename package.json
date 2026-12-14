@@ -1,6 +1,6 @@
 {
   "name": "comins-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "설치한 버전에 맞는 Comins 라이브러리 문서와 API를 AI 코딩 도구에 제공하는 로컬 MCP 서버",
   "keywords": [
     "mcp",

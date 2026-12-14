@@ -19,7 +19,7 @@
 
 ## Overview and requirements
 
-comins-mcp is a local stdio MCP server for looking up documentation and API declarations for the Comins version installed in your app. Version 0.1.0 bundles React documentation and declarations for `comins-table` **0.2.3** and **0.2.5**. The bundled guides are in Korean.
+comins-mcp is a local stdio MCP server for looking up documentation and API declarations for the Comins version installed in your app. It bundles React documentation and declarations for `comins-table` **0.2.3** and **0.2.5**. The bundled guides are in Korean.
 
 You need Node.js 22 or later, npm with `npx`, and an AI coding host that can launch a local stdio MCP server.
 
@@ -161,7 +161,7 @@ Read the matching section before using an API. Search results can include simila
 
 ## Pin and update the server version
 
-The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.1.0` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
+The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.1.1` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
 
 To update a pinned server, change that version in the host configuration. Restart the host, check the connection, and repeat the first lookup for your app's version. The documentation bundles ship with the server package. npm shows the README from the published package, so repository README edits reach npm with a new release. [npm package README docs](https://docs.npmjs.com/about-package-readme-files/)
 
