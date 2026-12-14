@@ -1,6 +1,6 @@
 # comins-table 0.2.3 API 선언
 
-`internal`로 표시한 타입은 공개 타입이 참조하지만 앱에서 import할 수 없다.
+괄호 안은 import할 수 있는 진입점이다. `type`은 `import type`으로 가져온다. `internal`로 표시한 타입은 공개 타입이 참조하지만 앱에서 import할 수 없다.
 
 ## BrowserViewportDataEvent (internal)
 
@@ -8,7 +8,7 @@
 export type BrowserViewportDataEvent<T> = WithSignal<CominsViewportDataEvent<T>>;
 ```
 
-## CominsAfterDragRowPayload (comins-table)
+## CominsAfterDragRowPayload (type, comins-table)
 
 ```ts
 export type CominsAfterDragRowPayload<TData> = Omit<CominsBeforeRowDragPayload<TData>, "event"> & {
@@ -19,7 +19,7 @@ export type CominsAfterDragRowPayload<TData> = Omit<CominsBeforeRowDragPayload<T
 };
 ```
 
-## CominsAfterTreeRowDragPayload (comins-table)
+## CominsAfterTreeRowDragPayload (type, comins-table)
 
 ```ts
 export type CominsAfterTreeRowDragPayload<T> = {
@@ -31,7 +31,7 @@ export type CominsAfterTreeRowDragPayload<T> = {
 };
 ```
 
-## CominsBeforeRowDragPayload (comins-table)
+## CominsBeforeRowDragPayload (type, comins-table)
 
 ```ts
 export type CominsBeforeRowDragPayload<TData> = {
@@ -42,7 +42,7 @@ export type CominsBeforeRowDragPayload<TData> = {
 };
 ```
 
-## CominsBeforeTreeRowDragPayload (comins-table)
+## CominsBeforeTreeRowDragPayload (type, comins-table)
 
 ```ts
 export type CominsBeforeTreeRowDragPayload<T> = {
@@ -51,7 +51,7 @@ export type CominsBeforeTreeRowDragPayload<T> = {
 };
 ```
 
-## CominsButtonComponentConfig (comins-table)
+## CominsButtonComponentConfig (type, comins-table)
 
 ```ts
 export type CominsButtonComponentConfig<TPayload> = {
@@ -63,7 +63,7 @@ export type CominsButtonComponentConfig<TPayload> = {
 };
 ```
 
-## CominsCellAddress (comins-table)
+## CominsCellAddress (type, comins-table, comins-table/core, comins-table/selection)
 
 ```ts
 export type CominsCellAddress = {
@@ -72,19 +72,19 @@ export type CominsCellAddress = {
 };
 ```
 
-## CominsCellComponent (comins-table)
+## CominsCellComponent (type, comins-table)
 
 ```ts
 export type CominsCellComponent<TData, TValue = unknown> = CominsComponentPlacement & CominsCellComponentConfig<TData, TValue>;
 ```
 
-## CominsCellComponentConfig (comins-table)
+## CominsCellComponentConfig (type, comins-table)
 
 ```ts
 export type CominsCellComponentConfig<TData, TValue = unknown> = CominsButtonComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsInputComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsCheckboxComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsRadioComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsSelectComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsToggleComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsProgressComponentConfig<CominsCellComponentPayload<TData, TValue>> | CominsVirtualListComponentConfig<CominsCellComponentPayload<TData, TValue>>;
 ```
 
-## CominsCellComponentPayload (comins-table)
+## CominsCellComponentPayload (type, comins-table)
 
 ```ts
 export type CominsCellComponentPayload<TData, TValue = unknown> = {
@@ -97,7 +97,7 @@ export type CominsCellComponentPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsCellComponentPayload (comins-table/core)
+## CominsCellComponentPayload (type, comins-table/core)
 
 ```ts
 export type CominsCellComponentPayload<TData, TValue = unknown> = {
@@ -110,7 +110,7 @@ export type CominsCellComponentPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsCellEventPayload (comins-table)
+## CominsCellEventPayload (type, comins-table)
 
 ```ts
 export type CominsCellEventPayload<TData, TValue = unknown, TEvent = React.MouseEvent<HTMLTableCellElement>> = {
@@ -122,7 +122,7 @@ export type CominsCellEventPayload<TData, TValue = unknown, TEvent = React.Mouse
 };
 ```
 
-## CominsCellFormatParams (comins-table)
+## CominsCellFormatParams (type, comins-table)
 
 ```ts
 export type CominsCellFormatParams<TData, TValue = unknown> = {
@@ -133,7 +133,7 @@ export type CominsCellFormatParams<TData, TValue = unknown> = {
 };
 ```
 
-## CominsCellFormatParams (comins-table/core)
+## CominsCellFormatParams (type, comins-table/core)
 
 ```ts
 export type CominsCellFormatParams<TData, TValue = unknown> = {
@@ -144,13 +144,13 @@ export type CominsCellFormatParams<TData, TValue = unknown> = {
 };
 ```
 
-## CominsCellKeyboardEventPayload (comins-table)
+## CominsCellKeyboardEventPayload (type, comins-table)
 
 ```ts
 export type CominsCellKeyboardEventPayload<TData, TValue = unknown> = CominsCellEventPayload<TData, TValue, React.KeyboardEvent<HTMLTableCellElement>>;
 ```
 
-## CominsCellRange (comins-table)
+## CominsCellRange (type, comins-table, comins-table/core, comins-table/selection)
 
 ```ts
 export type CominsCellRange = {
@@ -159,7 +159,7 @@ export type CominsCellRange = {
 };
 ```
 
-## CominsCellSelectionOptions (comins-table)
+## CominsCellSelectionOptions (type, comins-table, comins-table/core, comins-table/selection)
 
 ```ts
 export type CominsCellSelectionOptions = {
@@ -168,7 +168,7 @@ export type CominsCellSelectionOptions = {
 };
 ```
 
-## CominsCheckboxComponentConfig (comins-table)
+## CominsCheckboxComponentConfig (type, comins-table)
 
 ```ts
 export type CominsCheckboxComponentConfig<TPayload> = {
@@ -186,25 +186,25 @@ export type CominsCheckboxComponentConfig<TPayload> = {
 type CominsClassValue = string | Record<string, boolean> | undefined;
 ```
 
-## CominsClipboardGuard (comins-table)
+## CominsClipboardGuard (type, comins-table, comins-table/clipboard)
 
 ```ts
 export type CominsClipboardGuard<TData, TValue = unknown> = boolean | ((params: CominsCellComponentPayload<TData, TValue>) => boolean);
 ```
 
-## CominsClipboardGuard (comins-table/core)
+## CominsClipboardGuard (type, comins-table/core)
 
 ```ts
 export type CominsClipboardGuard<TData, TValue = unknown> = boolean | ((params: CominsCellComponentPayload<TData, TValue>) => boolean);
 ```
 
-## CominsColumnConditionFilterOperator (comins-table)
+## CominsColumnConditionFilterOperator (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnConditionFilterOperator = "between" | "contains" | "endsWith" | "equals" | "greaterThan" | "greaterThanOrEqual" | "isEmpty" | "isNotEmpty" | "lessThan" | "lessThanOrEqual" | "notContains" | "notEquals" | "startsWith";
 ```
 
-## CominsColumnConditionFilterRule (comins-table)
+## CominsColumnConditionFilterRule (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnConditionFilterRule = {
@@ -216,7 +216,7 @@ export type CominsColumnConditionFilterRule = {
 };
 ```
 
-## CominsColumnFilterConfig (comins-table)
+## CominsColumnFilterConfig (type, comins-table)
 
 ```ts
 export type CominsColumnFilterConfig<TData, TValue = unknown> = Omit<CoreFilterConfig<TData, TValue>, "getValue"> & {
@@ -228,7 +228,7 @@ export type CominsColumnFilterConfig<TData, TValue = unknown> = Omit<CoreFilterC
 };
 ```
 
-## CominsColumnFilterConfig (comins-table/core)
+## CominsColumnFilterConfig (type, comins-table/core)
 
 ```ts
 export type CominsColumnFilterConfig<TData, TValue = unknown> = {
@@ -247,25 +247,25 @@ export type CominsColumnFilterConfig<TData, TValue = unknown> = Omit<CoreFilterC
 };
 ```
 
-## CominsColumnFilterKind (comins-table)
+## CominsColumnFilterKind (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterKind = "boolean" | "date" | "number" | "text";
 ```
 
-## CominsColumnFilterModel (comins-table)
+## CominsColumnFilterModel (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterModel = readonly CominsColumnFilterRule[];
 ```
 
-## CominsColumnFilterOperator (comins-table)
+## CominsColumnFilterOperator (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterOperator = CominsColumnConditionFilterOperator | "in";
 ```
 
-## CominsColumnFilterOption (comins-table)
+## CominsColumnFilterOption (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterOption = {
@@ -278,7 +278,7 @@ export type CominsColumnFilterOption = {
 };
 ```
 
-## CominsColumnFilterOptionsInput (comins-table)
+## CominsColumnFilterOptionsInput (type, comins-table)
 
 ```ts
 export type CominsColumnFilterOptionsInput<TData> = Omit<CoreOptionsInput<TData>, "columns"> & {
@@ -286,7 +286,7 @@ export type CominsColumnFilterOptionsInput<TData> = Omit<CoreOptionsInput<TData>
 };
 ```
 
-## CominsColumnFilterOptionsInput (comins-table/core)
+## CominsColumnFilterOptionsInput (type, comins-table/core)
 
 ```ts
 export type CominsColumnFilterOptionsInput<TData> = {
@@ -298,7 +298,7 @@ export type CominsColumnFilterOptionsInput<TData> = {
 };
 ```
 
-## CominsColumnFilterOptionsResult (comins-table)
+## CominsColumnFilterOptionsResult (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterOptionsResult = {
@@ -313,19 +313,19 @@ export type CominsColumnFilterOptionsResult = {
 };
 ```
 
-## CominsColumnFilterRule (comins-table)
+## CominsColumnFilterRule (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterRule = CominsColumnConditionFilterRule | CominsColumnValueFilterRule;
 ```
 
-## CominsColumnFilterValue (comins-table)
+## CominsColumnFilterValue (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterValue = boolean | null | number | string;
 ```
 
-## CominsColumnFilterValuesAction (comins-table)
+## CominsColumnFilterValuesAction (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilterValuesAction = {
@@ -340,7 +340,7 @@ export type CominsColumnFilterValuesAction = {
 };
 ```
 
-## CominsColumnFilteringConfig (comins-table)
+## CominsColumnFilteringConfig (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnFilteringConfig = {
@@ -351,7 +351,7 @@ export type CominsColumnFilteringConfig = {
 };
 ```
 
-## CominsColumnFilteringSourceRow (comins-table/core)
+## CominsColumnFilteringSourceRow (type, comins-table/core)
 
 ```ts
 export type CominsColumnFilteringSourceRow<TData> = {
@@ -361,7 +361,7 @@ export type CominsColumnFilteringSourceRow<TData> = {
 };
 ```
 
-## CominsColumnGroupRuntimeState (comins-table)
+## CominsColumnGroupRuntimeState (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnGroupRuntimeState = {
@@ -370,7 +370,7 @@ export type CominsColumnGroupRuntimeState = {
 };
 ```
 
-## CominsColumnLayout (comins-table)
+## CominsColumnLayout (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnLayout = {
@@ -380,13 +380,13 @@ export type CominsColumnLayout = {
 };
 ```
 
-## CominsColumnPinned (comins-table)
+## CominsColumnPinned (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnPinned = "left" | "right";
 ```
 
-## CominsColumnProps (comins-table)
+## CominsColumnProps (type, comins-table)
 
 ```ts
 export type CominsColumnProps<TData, TValue = unknown> = {
@@ -398,7 +398,7 @@ export type CominsColumnProps<TData, TValue = unknown> = {
 };
 ```
 
-## CominsColumnRuntimeState (comins-table)
+## CominsColumnRuntimeState (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnRuntimeState = {
@@ -408,7 +408,7 @@ export type CominsColumnRuntimeState = {
 };
 ```
 
-## CominsColumnValueFilterRule (comins-table)
+## CominsColumnValueFilterRule (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsColumnValueFilterRule = {
@@ -420,25 +420,25 @@ export type CominsColumnValueFilterRule = {
 };
 ```
 
-## CominsColumnValueResolver (comins-table)
+## CominsColumnValueResolver (type, comins-table)
 
 ```ts
 export type CominsColumnValueResolver<TData, TValue> = TValue | ((params: CominsCellFormatParams<TData, TValue>) => TValue);
 ```
 
-## CominsColumnValueResolver (comins-table/core)
+## CominsColumnValueResolver (type, comins-table/core)
 
 ```ts
 export type CominsColumnValueResolver<TData, TValue> = TValue | ((params: CominsCellFormatParams<TData, TValue>) => TValue);
 ```
 
-## CominsComponentAlign (comins-table)
+## CominsComponentAlign (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsComponentAlign = "center" | "end" | "start";
 ```
 
-## CominsComponentColumnPayload (comins-table)
+## CominsComponentColumnPayload (type, comins-table)
 
 ```ts
 export type CominsComponentColumnPayload<TData, TValue = unknown> = {
@@ -450,7 +450,7 @@ export type CominsComponentColumnPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsComponentColumnPayload (comins-table/core)
+## CominsComponentColumnPayload (type, comins-table/core)
 
 ```ts
 export type CominsComponentColumnPayload<TData, TValue = unknown> = {
@@ -462,13 +462,13 @@ export type CominsComponentColumnPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsComponentDirection (comins-table)
+## CominsComponentDirection (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsComponentDirection = "left" | "right";
 ```
 
-## CominsComponentPlacement (comins-table)
+## CominsComponentPlacement (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsComponentPlacement = {
@@ -478,13 +478,13 @@ export type CominsComponentPlacement = {
 };
 ```
 
-## CominsComponentPrimitiveValue (comins-table)
+## CominsComponentPrimitiveValue (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsComponentPrimitiveValue = string | number | boolean;
 ```
 
-## CominsComponentRowPayload (comins-table)
+## CominsComponentRowPayload (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsComponentRowPayload<TData> = {
@@ -497,7 +497,7 @@ export type CominsComponentRowPayload<TData> = {
 };
 ```
 
-## CominsCopiedCell (comins-table)
+## CominsCopiedCell (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsCopiedCell = {
@@ -507,7 +507,7 @@ export type CominsCopiedCell = {
 };
 ```
 
-## CominsCopiedCellRange (comins-table)
+## CominsCopiedCellRange (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsCopiedCellRange = {
@@ -517,7 +517,7 @@ export type CominsCopiedCellRange = {
 };
 ```
 
-## CominsCopiedCellRangeCell (comins-table)
+## CominsCopiedCellRangeCell (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsCopiedCellRangeCell = {
@@ -527,7 +527,7 @@ export type CominsCopiedCellRangeCell = {
 } | null;
 ```
 
-## CominsCopiedRow (comins-table)
+## CominsCopiedRow (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsCopiedRow<TData> = {
@@ -537,13 +537,13 @@ export type CominsCopiedRow<TData> = {
 };
 ```
 
-## CominsCopyTarget (comins-table)
+## CominsCopyTarget (type, comins-table)
 
 ```ts
 export type CominsCopyTarget = "auto" | "cells" | "rows";
 ```
 
-## CominsCsvImportOptions (comins-table)
+## CominsCsvImportOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsCsvImportOptions<TData> = {
@@ -555,7 +555,7 @@ export type CominsCsvImportOptions<TData> = {
 };
 ```
 
-## CominsCsvImportRow (comins-table)
+## CominsCsvImportRow (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsCsvImportRow = {
@@ -565,7 +565,7 @@ export type CominsCsvImportRow = {
 };
 ```
 
-## CominsEventColumn (comins-table)
+## CominsEventColumn (type, comins-table)
 
 ```ts
 export type CominsEventColumn<TData, TValue = unknown> = {
@@ -577,13 +577,13 @@ export type CominsEventColumn<TData, TValue = unknown> = {
 };
 ```
 
-## CominsEventColumn (comins-table/core)
+## CominsEventColumn (type, comins-table/core)
 
 ```ts
 export type CominsEventColumn<TData, TValue = unknown> = CominsComponentColumnPayload<TData, TValue>;
 ```
 
-## CominsEventRow (comins-table)
+## CominsEventRow (type, comins-table)
 
 ```ts
 export type CominsEventRow<TData> = {
@@ -594,7 +594,7 @@ export type CominsEventRow<TData> = {
 };
 ```
 
-## CominsExportColumn (comins-table)
+## CominsExportColumn (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportColumn<TData> = {
@@ -605,13 +605,13 @@ export type CominsExportColumn<TData> = {
 };
 ```
 
-## CominsExportFormat (comins-table)
+## CominsExportFormat (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportFormat = "csv" | "json";
 ```
 
-## CominsExportGroupedOptions (comins-table)
+## CominsExportGroupedOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportGroupedOptions<TData, TGroup> = Omit<CominsExportRowsOptions<TData>, "metadata"> & {
@@ -622,7 +622,7 @@ export type CominsExportGroupedOptions<TData, TGroup> = Omit<CominsExportRowsOpt
 };
 ```
 
-## CominsExportMetadata (comins-table)
+## CominsExportMetadata (type, comins-table, comins-table/core)
 
 ```ts
 /** Export-only management columns. These values are never assigned to application rows. */
@@ -634,7 +634,7 @@ export type CominsExportMetadata<TData> = {
 };
 ```
 
-## CominsExportRowsOptions (comins-table)
+## CominsExportRowsOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportRowsOptions<TData> = {
@@ -647,7 +647,7 @@ export type CominsExportRowsOptions<TData> = {
 };
 ```
 
-## CominsExportTreeOptions (comins-table)
+## CominsExportTreeOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportTreeOptions<TData> = Omit<CominsExportRowsOptions<TData>, "rows" | "metadata"> & {
@@ -656,13 +656,13 @@ export type CominsExportTreeOptions<TData> = Omit<CominsExportRowsOptions<TData>
 };
 ```
 
-## CominsExportValueSource (comins-table)
+## CominsExportValueSource (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsExportValueSource = "formatted" | "raw";
 ```
 
-## CominsFillCellRangeOptions (comins-table)
+## CominsFillCellRangeOptions (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsFillCellRangeOptions = {
@@ -671,7 +671,7 @@ export type CominsFillCellRangeOptions = {
 };
 ```
 
-## CominsFilterBinding (comins-table)
+## CominsFilterBinding (type, comins-table)
 
 ```ts
 export type CominsFilterBinding<TElement extends HTMLElement, TProps> = TProps & {
@@ -679,7 +679,7 @@ export type CominsFilterBinding<TElement extends HTMLElement, TProps> = TProps &
 };
 ```
 
-## CominsFilterButtonGetter (comins-table)
+## CominsFilterButtonGetter (type, comins-table)
 
 ```ts
 export type CominsFilterButtonGetter = {
@@ -688,7 +688,7 @@ export type CominsFilterButtonGetter = {
 };
 ```
 
-## CominsFilterCheckboxGetter (comins-table)
+## CominsFilterCheckboxGetter (type, comins-table)
 
 ```ts
 export type CominsFilterCheckboxGetter = {
@@ -697,7 +697,7 @@ export type CominsFilterCheckboxGetter = {
 };
 ```
 
-## CominsFilterCustomOptions (comins-table)
+## CominsFilterCustomOptions (type, comins-table)
 
 ```ts
 export type CominsFilterCustomOptions<TElement extends HTMLElement> = {
@@ -707,7 +707,7 @@ export type CominsFilterCustomOptions<TElement extends HTMLElement> = {
 };
 ```
 
-## CominsFilterNativeOptions (comins-table)
+## CominsFilterNativeOptions (type, comins-table)
 
 ```ts
 export type CominsFilterNativeOptions<TElement extends HTMLElement, TProps> = {
@@ -822,7 +822,7 @@ type CominsFlatTableBaseProps<TData> = {
 };
 ```
 
-## CominsGroupBetweenTablesInput (comins-table)
+## CominsGroupBetweenTablesInput (type, comins-table)
 
 ```ts
 export type CominsGroupBetweenTablesInput<TData, TGroup> = {
@@ -863,19 +863,19 @@ type CominsGroupedTableProps<TData, TGroup> = CominsGroupedTableBaseProps<TData,
 };
 ```
 
-## CominsHeaderCell (comins-table)
+## CominsHeaderCell (type, comins-table)
 
 ```ts
 export type CominsHeaderCell<TData> = CominsHeaderColumnCell<TData> | CominsHeaderGroupCell;
 ```
 
-## CominsHeaderCell (comins-table/core)
+## CominsHeaderCell (type, comins-table/core)
 
 ```ts
 export type CominsHeaderCell<TData> = CominsHeaderColumnCell<TData> | CominsHeaderGroupCell;
 ```
 
-## CominsHeaderColumnCell (comins-table)
+## CominsHeaderColumnCell (type, comins-table)
 
 ```ts
 export type CominsHeaderColumnCell<TData> = {
@@ -888,7 +888,7 @@ export type CominsHeaderColumnCell<TData> = {
 };
 ```
 
-## CominsHeaderColumnCell (comins-table/core)
+## CominsHeaderColumnCell (type, comins-table/core)
 
 ```ts
 export type CominsHeaderColumnCell<TData> = {
@@ -901,19 +901,19 @@ export type CominsHeaderColumnCell<TData> = {
 };
 ```
 
-## CominsHeaderComponent (comins-table)
+## CominsHeaderComponent (type, comins-table)
 
 ```ts
 export type CominsHeaderComponent<TData, TValue = unknown> = CominsComponentPlacement & CominsHeaderComponentConfig<TData, TValue>;
 ```
 
-## CominsHeaderComponentConfig (comins-table)
+## CominsHeaderComponentConfig (type, comins-table)
 
 ```ts
 export type CominsHeaderComponentConfig<TData, TValue = unknown> = CominsButtonComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsInputComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsCheckboxComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsRadioComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsSelectComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsToggleComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsProgressComponentConfig<CominsHeaderComponentPayload<TData, TValue>> | CominsMenuComponentConfig<CominsHeaderComponentPayload<TData, TValue>>;
 ```
 
-## CominsHeaderComponentPayload (comins-table)
+## CominsHeaderComponentPayload (type, comins-table)
 
 ```ts
 export type CominsHeaderComponentPayload<TData, TValue = unknown> = {
@@ -931,7 +931,7 @@ export type CominsHeaderComponentPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsHeaderComponentPayload (comins-table/core)
+## CominsHeaderComponentPayload (type, comins-table/core)
 
 ```ts
 export type CominsHeaderComponentPayload<TData, TValue = unknown> = {
@@ -949,7 +949,7 @@ export type CominsHeaderComponentPayload<TData, TValue = unknown> = {
 };
 ```
 
-## CominsHeaderGroupCell (comins-table)
+## CominsHeaderGroupCell (type, comins-table)
 
 ```ts
 export type CominsHeaderGroupCell = {
@@ -961,7 +961,7 @@ export type CominsHeaderGroupCell = {
 };
 ```
 
-## CominsHeaderGroupCell (comins-table/core)
+## CominsHeaderGroupCell (type, comins-table/core)
 
 ```ts
 export type CominsHeaderGroupCell = {
@@ -973,13 +973,13 @@ export type CominsHeaderGroupCell = {
 };
 ```
 
-## CominsInputCommitEvent (comins-table)
+## CominsInputCommitEvent (type, comins-table)
 
 ```ts
 export type CominsInputCommitEvent = React.ChangeEvent<HTMLInputElement> | React.FocusEvent<HTMLInputElement> | React.KeyboardEvent<HTMLInputElement>;
 ```
 
-## CominsInputComponentConfig (comins-table)
+## CominsInputComponentConfig (type, comins-table)
 
 ```ts
 export type CominsInputComponentConfig<TPayload> = {
@@ -995,13 +995,13 @@ export type CominsInputComponentConfig<TPayload> = {
 };
 ```
 
-## CominsLazyLoadReason (comins-table)
+## CominsLazyLoadReason (type, comins-table)
 
 ```ts
 export type CominsLazyLoadReason = "initial" | "scroll" | "refresh";
 ```
 
-## CominsLazyLoadRequest (comins-table)
+## CominsLazyLoadRequest (type, comins-table)
 
 ```ts
 export type CominsLazyLoadRequest = {
@@ -1012,7 +1012,7 @@ export type CominsLazyLoadRequest = {
 };
 ```
 
-## CominsMenuComponentConfig (comins-table)
+## CominsMenuComponentConfig (type, comins-table)
 
 ```ts
 export type CominsMenuComponentConfig<TPayload> = {
@@ -1045,7 +1045,7 @@ type CominsNonDraggableRowProps<TData> = Omit<CominsTableRowProps<TData>, "dragg
 };
 ```
 
-## CominsNormalizedColumnFilterRule (comins-table/core)
+## CominsNormalizedColumnFilterRule (type, comins-table/core)
 
 ```ts
 export type CominsNormalizedColumnFilterRule<TData> = {
@@ -1072,7 +1072,7 @@ export type CominsNormalizedColumnFilterRule<TData> = {
 type CominsNormalizedFilterValue = boolean | number | string;
 ```
 
-## CominsPaginationState (comins-table)
+## CominsPaginationState (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsPaginationState = {
@@ -1081,7 +1081,7 @@ export type CominsPaginationState = {
 };
 ```
 
-## CominsPasteRowOptions (comins-table)
+## CominsPasteRowOptions (type, comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 export type CominsPasteRowOptions<TData> = {
@@ -1097,7 +1097,7 @@ export type CominsPasteRowOptions<TData> = {
 };
 ```
 
-## CominsProgressComponentConfig (comins-table)
+## CominsProgressComponentConfig (type, comins-table)
 
 ```ts
 export type CominsProgressComponentConfig<TPayload> = {
@@ -1109,7 +1109,7 @@ export type CominsProgressComponentConfig<TPayload> = {
 };
 ```
 
-## CominsRadioComponentConfig (comins-table)
+## CominsRadioComponentConfig (type, comins-table)
 
 ```ts
 export type CominsRadioComponentConfig<TPayload> = {
@@ -1124,7 +1124,7 @@ export type CominsRadioComponentConfig<TPayload> = {
 };
 ```
 
-## CominsRowBetweenTablesInput (comins-table)
+## CominsRowBetweenTablesInput (type, comins-table)
 
 ```ts
 export type CominsRowBetweenTablesInput<TData, TGroup = never> = {
@@ -1137,13 +1137,13 @@ export type CominsRowBetweenTablesInput<TData, TGroup = never> = {
 };
 ```
 
-## CominsRowDetailHeight (comins-table)
+## CominsRowDetailHeight (type, comins-table)
 
 ```ts
 export type CominsRowDetailHeight = number | "auto";
 ```
 
-## CominsRowDetailParams (comins-table)
+## CominsRowDetailParams (type, comins-table)
 
 ```ts
 export type CominsRowDetailParams<TData> = {
@@ -1151,7 +1151,7 @@ export type CominsRowDetailParams<TData> = {
 };
 ```
 
-## CominsRowDetailProps (comins-table)
+## CominsRowDetailProps (type, comins-table)
 
 ```ts
 export type CominsRowDetailProps<TData> = {
@@ -1168,7 +1168,7 @@ export type CominsRowDetailProps<TData> = {
 };
 ```
 
-## CominsRowDragPayload (comins-table)
+## CominsRowDragPayload (type, comins-table)
 
 ```ts
 export type CominsRowDragPayload<TData> = Omit<CominsBeforeRowDragPayload<TData>, "event"> & {
@@ -1177,19 +1177,19 @@ export type CominsRowDragPayload<TData> = Omit<CominsBeforeRowDragPayload<TData>
 };
 ```
 
-## CominsRowDragReason (comins-table)
+## CominsRowDragReason (type, comins-table)
 
 ```ts
 export type CominsRowDragReason = "blur" | "drop" | "duplicate-id" | "escape" | "invalid-target" | "pointer-cancel" | "stale-target" | "unchanged";
 ```
 
-## CominsRowDragResult (comins-table)
+## CominsRowDragResult (type, comins-table)
 
 ```ts
 export type CominsRowDragResult = "cancelled" | "moved" | "rejected";
 ```
 
-## CominsRowDragTarget (comins-table)
+## CominsRowDragTarget (type, comins-table)
 
 ```ts
 export type CominsRowDragTarget = {
@@ -1204,7 +1204,7 @@ export type CominsRowDragTarget = {
 };
 ```
 
-## CominsRowEventPayload (comins-table)
+## CominsRowEventPayload (type, comins-table)
 
 ```ts
 export type CominsRowEventPayload<TData, TEvent = React.MouseEvent<HTMLTableRowElement>> = {
@@ -1214,13 +1214,13 @@ export type CominsRowEventPayload<TData, TEvent = React.MouseEvent<HTMLTableRowE
 };
 ```
 
-## CominsRowGroupAggregation (comins-table)
+## CominsRowGroupAggregation (type, comins-table)
 
 ```ts
 export type CominsRowGroupAggregation = "avg" | "count" | "max" | "min" | "sum";
 ```
 
-## CominsRowGroupDropPosition (comins-table)
+## CominsRowGroupDropPosition (type, comins-table)
 
 ```ts
 export type CominsRowGroupDropPosition = "after" | "before";
@@ -1232,7 +1232,7 @@ export type CominsRowGroupDropPosition = "after" | "before";
 export type CominsRowGroupDropPosition = "after" | "before";
 ```
 
-## CominsRowGroupMoveDetails (comins-table)
+## CominsRowGroupMoveDetails (type, comins-table)
 
 ```ts
 export type CominsRowGroupMoveDetails = {
@@ -1244,7 +1244,7 @@ export type CominsRowGroupMoveDetails = {
 };
 ```
 
-## CominsRowGroupMoveOptions (comins-table)
+## CominsRowGroupMoveOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsRowGroupMoveOptions<TData> = {
@@ -1261,7 +1261,7 @@ export type CominsRowGroupMoveOptions<TData> = {
 };
 ```
 
-## CominsRowGroupProps (comins-table)
+## CominsRowGroupProps (type, comins-table)
 
 ```ts
 export type CominsRowGroupProps = {
@@ -1270,7 +1270,7 @@ export type CominsRowGroupProps = {
 };
 ```
 
-## CominsRowGroupRenderParams (comins-table)
+## CominsRowGroupRenderParams (type, comins-table)
 
 ```ts
 export type CominsRowGroupRenderParams<TData, TGroup> = {
@@ -1284,7 +1284,7 @@ export type CominsRowGroupRenderParams<TData, TGroup> = {
 };
 ```
 
-## CominsRowGroupingConfig (comins-table)
+## CominsRowGroupingConfig (type, comins-table)
 
 ```ts
 export type CominsRowGroupingConfig<TData, TGroup = unknown> = {
@@ -1311,7 +1311,7 @@ export type CominsRowGroupingConfig<TData, TGroup = unknown> = {
 };
 ```
 
-## CominsRowGroupingSourceRow (comins-table)
+## CominsRowGroupingSourceRow (type, comins-table)
 
 ```ts
 export type CominsRowGroupingSourceRow<TData> = {
@@ -1321,13 +1321,13 @@ export type CominsRowGroupingSourceRow<TData> = {
 };
 ```
 
-## CominsRowHeight (comins-table)
+## CominsRowHeight (type, comins-table)
 
 ```ts
 export type CominsRowHeight = number | "auto";
 ```
 
-## CominsRowHeightParams (comins-table)
+## CominsRowHeightParams (type, comins-table)
 
 ```ts
 export type CominsRowHeightParams<TData> = {
@@ -1335,13 +1335,13 @@ export type CominsRowHeightParams<TData> = {
 };
 ```
 
-## CominsRowId (comins-table)
+## CominsRowId (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsRowId = string | number;
 ```
 
-## CominsRowKeyboardEventPayload (comins-table)
+## CominsRowKeyboardEventPayload (type, comins-table)
 
 ```ts
 export type CominsRowKeyboardEventPayload<TData> = CominsRowEventPayload<TData, React.KeyboardEvent<HTMLTableRowElement>>;
@@ -1353,7 +1353,7 @@ export type CominsRowKeyboardEventPayload<TData> = CominsRowEventPayload<TData, 
 type CominsRowPropValue<TData, TValue> = TValue | ((row: TData, index: number) => TValue);
 ```
 
-## CominsRowSelectionOptions (comins-table)
+## CominsRowSelectionOptions (type, comins-table, comins-table/core, comins-table/selection)
 
 ```ts
 export type CominsRowSelectionOptions = {
@@ -1362,7 +1362,7 @@ export type CominsRowSelectionOptions = {
 };
 ```
 
-## CominsRowUpdate (comins-table)
+## CominsRowUpdate (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsRowUpdate<TData> = {
@@ -1371,7 +1371,7 @@ export type CominsRowUpdate<TData> = {
 };
 ```
 
-## CominsSelectComponentConfig (comins-table)
+## CominsSelectComponentConfig (type, comins-table)
 
 ```ts
 export type CominsSelectComponentConfig<TPayload> = {
@@ -1384,7 +1384,7 @@ export type CominsSelectComponentConfig<TPayload> = {
 };
 ```
 
-## CominsSelectedCell (comins-table)
+## CominsSelectedCell (type, comins-table)
 
 ```ts
 export type CominsSelectedCell = CominsCellAddress & {
@@ -1392,7 +1392,7 @@ export type CominsSelectedCell = CominsCellAddress & {
 };
 ```
 
-## CominsSelectionCopy (comins-table)
+## CominsSelectionCopy (type, comins-table)
 
 ```ts
 export type CominsSelectionCopy = {
@@ -1402,7 +1402,7 @@ export type CominsSelectionCopy = {
 };
 ```
 
-## CominsSelectionState (comins-table)
+## CominsSelectionState (type, comins-table, comins-table/core, comins-table/selection)
 
 ```ts
 export type CominsSelectionState = {
@@ -1413,7 +1413,7 @@ export type CominsSelectionState = {
 };
 ```
 
-## CominsSetRowGroupIdParams (comins-table)
+## CominsSetRowGroupIdParams (type, comins-table)
 
 ```ts
 export type CominsSetRowGroupIdParams<TData> = {
@@ -1424,19 +1424,19 @@ export type CominsSetRowGroupIdParams<TData> = {
 };
 ```
 
-## CominsSortDirection (comins-table)
+## CominsSortDirection (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsSortDirection = "asc" | "desc";
 ```
 
-## CominsSortModel (comins-table)
+## CominsSortModel (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsSortModel = readonly CominsSortState[];
 ```
 
-## CominsSortState (comins-table)
+## CominsSortState (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsSortState = {
@@ -1445,7 +1445,7 @@ export type CominsSortState = {
 };
 ```
 
-## CominsSummaryAggregator (comins-table)
+## CominsSummaryAggregator (type, comins-table)
 
 ```ts
 export type CominsSummaryAggregator<TData> = (input: {
@@ -1455,19 +1455,19 @@ export type CominsSummaryAggregator<TData> = (input: {
 }) => React.ReactNode;
 ```
 
-## CominsSummaryBuiltin (comins-table)
+## CominsSummaryBuiltin (type, comins-table)
 
 ```ts
 export type CominsSummaryBuiltin = "avg" | "count" | "max" | "min" | "sum";
 ```
 
-## CominsSummaryColumn (comins-table)
+## CominsSummaryColumn (type, comins-table)
 
 ```ts
 export type CominsSummaryColumn<TData> = CominsSummaryBuiltin | CominsSummaryAggregator<TData> | CominsSummaryColumnConfig<TData>;
 ```
 
-## CominsSummaryColumnConfig (comins-table)
+## CominsSummaryColumnConfig (type, comins-table)
 
 ```ts
 export type CominsSummaryColumnConfig<TData> = {
@@ -1481,7 +1481,7 @@ export type CominsSummaryColumnConfig<TData> = {
 };
 ```
 
-## CominsSummaryFormatPayload (comins-table)
+## CominsSummaryFormatPayload (type, comins-table)
 
 ```ts
 export type CominsSummaryFormatPayload<TData> = {
@@ -1492,7 +1492,7 @@ export type CominsSummaryFormatPayload<TData> = {
 };
 ```
 
-## CominsSummaryRenderPayload (comins-table)
+## CominsSummaryRenderPayload (type, comins-table)
 
 ```ts
 export type CominsSummaryRenderPayload<TData> = CominsSummaryFormatPayload<TData> & {
@@ -1506,7 +1506,7 @@ export type CominsSummaryRenderPayload<TData> = CominsSummaryFormatPayload<TData
 export declare const CominsTable: <TData, TGroup = unknown>(props: (CominsTableProps<TData, TGroup> | CominsTreeTableProps<TData> | CominsViewportTableProps<TData>) & React.RefAttributes<CominsTableRef<TData>>) => React.ReactElement | null;
 ```
 
-## CominsTableCellConfig (comins-table)
+## CominsTableCellConfig (type, comins-table)
 
 ```ts
 export type CominsTableCellConfig<TData, TValue = unknown> = {
@@ -1531,7 +1531,7 @@ export type CominsTableCellConfig<TData, TValue = unknown> = {
 };
 ```
 
-## CominsTableColumn (comins-table)
+## CominsTableColumn (type, comins-table)
 
 ```ts
 export type CominsTableColumn<TData, TValue = unknown> = {
@@ -1551,7 +1551,7 @@ export type CominsTableColumn<TData, TValue = unknown> = {
 };
 ```
 
-## CominsTableColumn (comins-table/core)
+## CominsTableColumn (type, comins-table/core)
 
 ```ts
 export type CominsTableColumn<TData, TValue = unknown> = {
@@ -1570,7 +1570,7 @@ export type CominsTableColumn<TData, TValue = unknown> = {
 };
 ```
 
-## CominsTableColumnGroup (comins-table)
+## CominsTableColumnGroup (type, comins-table)
 
 ```ts
 export type CominsTableColumnGroup = {
@@ -1583,7 +1583,7 @@ export type CominsTableColumnGroup = {
 };
 ```
 
-## CominsTableColumnGroup (comins-table/core)
+## CominsTableColumnGroup (type, comins-table/core)
 
 ```ts
 export type CominsTableColumnGroup = {
@@ -1596,7 +1596,7 @@ export type CominsTableColumnGroup = {
 };
 ```
 
-## CominsTableComponentOption (comins-table)
+## CominsTableComponentOption (type, comins-table)
 
 ```ts
 export type CominsTableComponentOption = {
@@ -1606,19 +1606,19 @@ export type CominsTableComponentOption = {
 };
 ```
 
-## CominsTableComponentProps (comins-table)
+## CominsTableComponentProps (type, comins-table)
 
 ```ts
 export type CominsTableComponentProps<TPayload, TProps> = TProps | ((payload: TPayload) => TProps);
 ```
 
-## CominsTableDensity (comins-table)
+## CominsTableDensity (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsTableDensity = "comfortable" | "compact" | "spacious";
 ```
 
-## CominsTableGroupTransferDetails (comins-table)
+## CominsTableGroupTransferDetails (type, comins-table)
 
 ```ts
 export type CominsTableGroupTransferDetails<TData, TGroup> = {
@@ -1630,7 +1630,7 @@ export type CominsTableGroupTransferDetails<TData, TGroup> = {
 };
 ```
 
-## CominsTableHeaderConfig (comins-table)
+## CominsTableHeaderConfig (type, comins-table)
 
 ```ts
 export type CominsTableHeaderConfig<TData, TValue = unknown> = {
@@ -1643,7 +1643,7 @@ export type CominsTableHeaderConfig<TData, TValue = unknown> = {
 };
 ```
 
-## CominsTableMenuItem (comins-table)
+## CominsTableMenuItem (type, comins-table)
 
 ```ts
 export type CominsTableMenuItem = {
@@ -1659,25 +1659,25 @@ export type CominsTableMenuItem = {
 };
 ```
 
-## CominsTableMenuItems (comins-table)
+## CominsTableMenuItems (type, comins-table)
 
 ```ts
 export type CominsTableMenuItems<TPayload> = CominsTableMenuItem[] | ((payload: TPayload) => CominsTableMenuItem[]);
 ```
 
-## CominsTableOptions (comins-table)
+## CominsTableOptions (type, comins-table)
 
 ```ts
 export type CominsTableOptions<TPayload> = CominsTableComponentOption[] | ((payload: TPayload) => CominsTableComponentOption[]);
 ```
 
-## CominsTableProps (comins-table)
+## CominsTableProps (type, comins-table)
 
 ```ts
 export type CominsTableProps<TData, TGroup = unknown> = (CominsFilteredGroupedTableProps<TData, TGroup> | CominsFilteredTableProps<TData> | CominsGroupedTableProps<TData, TGroup> | CominsUngroupedTableProps<TData>) & CominsRowDetailProps<TData>;
 ```
 
-## CominsTableRef (comins-table)
+## CominsTableRef (type, comins-table)
 
 ```ts
 export type CominsTableRef<TData = unknown> = {
@@ -1703,7 +1703,7 @@ export type CominsTableRef<TData = unknown> = {
 };
 ```
 
-## CominsTableRowProps (comins-table)
+## CominsTableRowProps (type, comins-table)
 
 ```ts
 export type CominsTableRowProps<TData> = {
@@ -1715,7 +1715,7 @@ export type CominsTableRowProps<TData> = {
 };
 ```
 
-## CominsTableRowTransferDetails (comins-table)
+## CominsTableRowTransferDetails (type, comins-table)
 
 ```ts
 export type CominsTableRowTransferDetails<TData, TGroup> = {
@@ -1727,7 +1727,7 @@ export type CominsTableRowTransferDetails<TData, TGroup> = {
 };
 ```
 
-## CominsTableRuntimeColumn (comins-table)
+## CominsTableRuntimeColumn (type, comins-table)
 
 ```ts
 export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTableColumn<TData, TValue>, "id"> & {
@@ -1735,7 +1735,7 @@ export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTable
 };
 ```
 
-## CominsTableRuntimeColumn (comins-table/core)
+## CominsTableRuntimeColumn (type, comins-table/core)
 
 ```ts
 export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTableColumn<TData, TValue>, "id"> & {
@@ -1743,7 +1743,7 @@ export type CominsTableRuntimeColumn<TData, TValue = unknown> = Omit<CominsTable
 };
 ```
 
-## CominsTableRuntimeColumnGroup (comins-table)
+## CominsTableRuntimeColumnGroup (type, comins-table)
 
 ```ts
 export type CominsTableRuntimeColumnGroup = Omit<CominsTableColumnGroup, "children"> & {
@@ -1751,13 +1751,13 @@ export type CominsTableRuntimeColumnGroup = Omit<CominsTableColumnGroup, "childr
 };
 ```
 
-## CominsTableRuntimeColumnGroup (comins-table/core)
+## CominsTableRuntimeColumnGroup (type, comins-table/core)
 
 ```ts
 export type CominsTableRuntimeColumnGroup = CominsTableColumnGroup;
 ```
 
-## CominsTableState (comins-table)
+## CominsTableState (type, comins-table)
 
 ```ts
 export type CominsTableState<TData> = {
@@ -1778,7 +1778,7 @@ export type CominsTableState<TData> = {
 };
 ```
 
-## CominsTableState (comins-table/core)
+## CominsTableState (type, comins-table/core)
 
 ```ts
 export type CominsTableState<TData> = {
@@ -1798,7 +1798,7 @@ export type CominsTableState<TData> = {
 };
 ```
 
-## CominsTableStateInput (comins-table)
+## CominsTableStateInput (type, comins-table)
 
 ```ts
 export type CominsTableStateInput<TData> = {
@@ -1815,7 +1815,7 @@ export type CominsTableStateInput<TData> = {
 };
 ```
 
-## CominsTableStateInput (comins-table/core)
+## CominsTableStateInput (type, comins-table/core)
 
 ```ts
 export type CominsTableStateInput<TData> = {
@@ -1831,7 +1831,7 @@ export type CominsTableStateInput<TData> = {
 };
 ```
 
-## CominsTableSummaryConfig (comins-table)
+## CominsTableSummaryConfig (type, comins-table)
 
 ```ts
 export type CominsTableSummaryConfig<TData> = {
@@ -1842,7 +1842,7 @@ export type CominsTableSummaryConfig<TData> = {
 };
 ```
 
-## CominsTableTheme (comins-table)
+## CominsTableTheme (type, comins-table)
 
 ```ts
 export type CominsTableTheme = {
@@ -1852,7 +1852,7 @@ export type CominsTableTheme = {
 };
 ```
 
-## CominsTableTransferConfig (comins-table)
+## CominsTableTransferConfig (type, comins-table)
 
 ```ts
 export type CominsTableTransferConfig<TData, TGroup = never> = {
@@ -1865,7 +1865,7 @@ export type CominsTableTransferConfig<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferConflict (comins-table)
+## CominsTableTransferConflict (type, comins-table)
 
 ```ts
 export type CominsTableTransferConflict<TData, TGroup> = {
@@ -1881,19 +1881,19 @@ export type CominsTableTransferConflict<TData, TGroup> = {
 };
 ```
 
-## CominsTableTransferConflictPolicy (comins-table)
+## CominsTableTransferConflictPolicy (type, comins-table)
 
 ```ts
 export type CominsTableTransferConflictPolicy = "overwrite" | "reject";
 ```
 
-## CominsTableTransferConflictResolver (comins-table)
+## CominsTableTransferConflictResolver (type, comins-table)
 
 ```ts
 export type CominsTableTransferConflictResolver<TData, TGroup> = (conflict: CominsTableTransferConflict<TData, TGroup>) => CominsTableTransferConflictPolicy | undefined;
 ```
 
-## CominsTableTransferCoordinator (comins-table)
+## CominsTableTransferCoordinator (type, comins-table)
 
 ```ts
 export type CominsTableTransferCoordinator<TData, TGroup = never> = {
@@ -1901,7 +1901,7 @@ export type CominsTableTransferCoordinator<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferCoordinatorOptions (comins-table)
+## CominsTableTransferCoordinatorOptions (type, comins-table)
 
 ```ts
 export type CominsTableTransferCoordinatorOptions<TData, TGroup = never> = {
@@ -1910,19 +1910,19 @@ export type CominsTableTransferCoordinatorOptions<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferDetails (comins-table)
+## CominsTableTransferDetails (type, comins-table)
 
 ```ts
 export type CominsTableTransferDetails<TData, TGroup> = CominsTableGroupTransferDetails<TData, TGroup> | CominsTableRowTransferDetails<TData, TGroup>;
 ```
 
-## CominsTableTransferDropPosition (comins-table)
+## CominsTableTransferDropPosition (type, comins-table)
 
 ```ts
 export type CominsTableTransferDropPosition = "after" | "append" | "before";
 ```
 
-## CominsTableTransferEndpoint (comins-table)
+## CominsTableTransferEndpoint (type, comins-table)
 
 ```ts
 export type CominsTableTransferEndpoint<TData, TGroup = never> = {
@@ -1941,7 +1941,7 @@ export type CominsTableTransferEndpoint<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferGroupEndpoint (comins-table)
+## CominsTableTransferGroupEndpoint (type, comins-table)
 
 ```ts
 export type CominsTableTransferGroupEndpoint<TData, TGroup> = {
@@ -1953,7 +1953,7 @@ export type CominsTableTransferGroupEndpoint<TData, TGroup> = {
 };
 ```
 
-## CominsTableTransferIntent (comins-table)
+## CominsTableTransferIntent (type, comins-table)
 
 ```ts
 export type CominsTableTransferIntent<TData, TGroup> = {
@@ -1985,7 +1985,7 @@ type CominsTableTransferNextEndpoint<TData, TGroup> = {
 };
 ```
 
-## CominsTableTransferRejection (comins-table)
+## CominsTableTransferRejection (type, comins-table)
 
 ```ts
 export type CominsTableTransferRejection<TData, TGroup = never> = {
@@ -1997,7 +1997,7 @@ export type CominsTableTransferRejection<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferRejectionFeedback (comins-table)
+## CominsTableTransferRejectionFeedback (type, comins-table)
 
 ```ts
 export type CominsTableTransferRejectionFeedback<TData, TGroup = never> = {
@@ -2010,7 +2010,7 @@ export type CominsTableTransferRejectionFeedback<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferResolvedConflict (comins-table)
+## CominsTableTransferResolvedConflict (type, comins-table)
 
 ```ts
 export type CominsTableTransferResolvedConflict<TData, TGroup> = {
@@ -2019,7 +2019,7 @@ export type CominsTableTransferResolvedConflict<TData, TGroup> = {
 };
 ```
 
-## CominsTableTransferResult (comins-table)
+## CominsTableTransferResult (type, comins-table)
 
 ```ts
 export type CominsTableTransferResult<TData, TGroup = never> = {
@@ -2030,7 +2030,7 @@ export type CominsTableTransferResult<TData, TGroup = never> = {
 };
 ```
 
-## CominsTableTransferRowEndpoint (comins-table)
+## CominsTableTransferRowEndpoint (type, comins-table)
 
 ```ts
 export type CominsTableTransferRowEndpoint<TData> = {
@@ -2041,7 +2041,7 @@ export type CominsTableTransferRowEndpoint<TData> = {
 };
 ```
 
-## CominsToggleComponentConfig (comins-table)
+## CominsToggleComponentConfig (type, comins-table)
 
 ```ts
 export type CominsToggleComponentConfig<TPayload> = {
@@ -2075,7 +2075,7 @@ type CominsTransferableUngroupedTableProps<TData> = Omit<CominsFlatTableBaseProp
 };
 ```
 
-## CominsTreeDropContext (comins-table)
+## CominsTreeDropContext (type, comins-table)
 
 ```ts
 export type CominsTreeDropContext<TItem> = {
@@ -2086,13 +2086,13 @@ export type CominsTreeDropContext<TItem> = {
 };
 ```
 
-## CominsTreeDropPosition (comins-table)
+## CominsTreeDropPosition (type, comins-table)
 
 ```ts
 export type CominsTreeDropPosition = "before" | "after" | "inside";
 ```
 
-## CominsTreeExpansionOptions (comins-table)
+## CominsTreeExpansionOptions (type, comins-table)
 
 ```ts
 export type CominsTreeExpansionOptions = {
@@ -2100,7 +2100,7 @@ export type CominsTreeExpansionOptions = {
 };
 ```
 
-## CominsTreeMoveDestination (comins-table)
+## CominsTreeMoveDestination (type, comins-table)
 
 ```ts
 export type CominsTreeMoveDestination = {
@@ -2109,7 +2109,7 @@ export type CominsTreeMoveDestination = {
 };
 ```
 
-## CominsTreeNode (comins-table)
+## CominsTreeNode (type, comins-table)
 
 ```ts
 export type CominsTreeNode<TItem> = {
@@ -2119,7 +2119,7 @@ export type CominsTreeNode<TItem> = {
 };
 ```
 
-## CominsTreeRowDragConfig (comins-table)
+## CominsTreeRowDragConfig (type, comins-table)
 
 ```ts
 export type CominsTreeRowDragConfig<TItem> = {
@@ -2128,7 +2128,7 @@ export type CominsTreeRowDragConfig<TItem> = {
 };
 ```
 
-## CominsTreeRowDragPayload (comins-table)
+## CominsTreeRowDragPayload (type, comins-table)
 
 ```ts
 export type CominsTreeRowDragPayload<T> = {
@@ -2138,7 +2138,7 @@ export type CominsTreeRowDragPayload<T> = {
 };
 ```
 
-## CominsTreeSlotParams (comins-table)
+## CominsTreeSlotParams (type, comins-table)
 
 ```ts
 export type CominsTreeSlotParams<TData> = CominsVisibleTreeRow<TData> & {
@@ -2146,7 +2146,7 @@ export type CominsTreeSlotParams<TData> = CominsVisibleTreeRow<TData> & {
 };
 ```
 
-## CominsTreeSlots (comins-table)
+## CominsTreeSlots (type, comins-table)
 
 ```ts
 export type CominsTreeSlots<TData> = {
@@ -2165,7 +2165,7 @@ export type CominsTreeSlots<TData> = {
 };
 ```
 
-## CominsTreeTableProps (comins-table)
+## CominsTreeTableProps (type, comins-table)
 
 ```ts
 export type CominsTreeTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, "data" | "columnFiltering" | "getRowId" | "hasMoreRows" | "infiniteScroll" | "infiniteScrollThreshold" | "lazyLoad" | "lazyLoadBatchSize" | "lazyLoadMode" | "lazyLoadThreshold" | "loadingMore" | "onChangeData" | "onLazyLoad" | "onLoadMore" | "onAfterDragRow" | "onBeforeRowDrag" | "onRowDrag" | "pagination" | "rowProps" | "rowGrouping" | "tableTransfer" | "estimatedRowDetailHeight" | "expandedRowIds" | "getRowDetailHeight" | "isRowExpandable" | "onChangeExpandedRowIds" | "renderRowDetail" | "rowDetail" | "tree" | "treeSlots"> & {
@@ -2220,7 +2220,7 @@ type CominsUngroupedTableWithoutTransferProps<TData> = CominsFlatTableBaseProps<
 };
 ```
 
-## CominsValueFilterActions (comins-table)
+## CominsValueFilterActions (type, comins-table)
 
 ```ts
 export type CominsValueFilterActions = {
@@ -2232,7 +2232,7 @@ export type CominsValueFilterActions = {
 };
 ```
 
-## CominsValueFilterOptionRenderParams (comins-table)
+## CominsValueFilterOptionRenderParams (type, comins-table)
 
 ```ts
 export type CominsValueFilterOptionRenderParams<TData> = {
@@ -2243,7 +2243,7 @@ export type CominsValueFilterOptionRenderParams<TData> = {
 };
 ```
 
-## CominsValueFilterPanelRenderParams (comins-table)
+## CominsValueFilterPanelRenderParams (type, comins-table)
 
 ```ts
 export type CominsValueFilterPanelRenderParams<TData> = CominsColumnFilterOptionsResult & {
@@ -2266,7 +2266,7 @@ export type CominsValueFilterPanelRenderParams<TData> = CominsColumnFilterOption
 };
 ```
 
-## CominsValueFilterPart (comins-table)
+## CominsValueFilterPart (type, comins-table)
 
 ```ts
 export type CominsValueFilterPart<TParams> = {
@@ -2282,7 +2282,7 @@ export type CominsValueFilterPart<TParams> = {
 };
 ```
 
-## CominsValueFilterTriggerRenderParams (comins-table)
+## CominsValueFilterTriggerRenderParams (type, comins-table)
 
 ```ts
 export type CominsValueFilterTriggerRenderParams<TData> = {
@@ -2297,7 +2297,7 @@ export type CominsValueFilterTriggerRenderParams<TData> = {
 };
 ```
 
-## CominsViewportBlock (comins-table)
+## CominsViewportBlock (type, comins-table)
 
 ```ts
 export type CominsViewportBlock<T> = {
@@ -2308,7 +2308,7 @@ export type CominsViewportBlock<T> = {
 };
 ```
 
-## CominsViewportData (comins-table)
+## CominsViewportData (type, comins-table)
 
 ```ts
 export type CominsViewportData<T> = {
@@ -2325,7 +2325,7 @@ export type CominsViewportData<T> = {
 };
 ```
 
-## CominsViewportDataEvent (comins-table)
+## CominsViewportDataEvent (type, comins-table)
 
 ```ts
 export type CominsViewportDataEvent<T> = BrowserViewportDataEvent<T>;
@@ -2359,7 +2359,7 @@ export type CominsViewportDataEvent<T> = {
 };
 ```
 
-## CominsViewportDataOptions (comins-table)
+## CominsViewportDataOptions (type, comins-table)
 
 ```ts
 export type CominsViewportDataOptions = {
@@ -2370,7 +2370,7 @@ export type CominsViewportDataOptions = {
 };
 ```
 
-## CominsViewportDatasource (comins-table)
+## CominsViewportDatasource (type, comins-table)
 
 ```ts
 export type CominsViewportDatasource = {
@@ -2380,7 +2380,7 @@ export type CominsViewportDatasource = {
 };
 ```
 
-## CominsViewportOptions (comins-table)
+## CominsViewportOptions (type, comins-table)
 
 ```ts
 export type CominsViewportOptions<T> = {
@@ -2395,7 +2395,7 @@ export type CominsViewportOptions<T> = {
 };
 ```
 
-## CominsViewportPatch (comins-table)
+## CominsViewportPatch (type, comins-table)
 
 ```ts
 export type CominsViewportPatch<T> = {
@@ -2404,7 +2404,7 @@ export type CominsViewportPatch<T> = {
 };
 ```
 
-## CominsViewportRange (comins-table)
+## CominsViewportRange (type, comins-table)
 
 ```ts
 export type CominsViewportRange = {
@@ -2413,7 +2413,7 @@ export type CominsViewportRange = {
 };
 ```
 
-## CominsViewportRequest (comins-table)
+## CominsViewportRequest (type, comins-table)
 
 ```ts
 export type CominsViewportRequest = CoreViewportRequest & {
@@ -2421,7 +2421,7 @@ export type CominsViewportRequest = CoreViewportRequest & {
 };
 ```
 
-## CominsViewportRequestState (comins-table)
+## CominsViewportRequestState (type, comins-table)
 
 ```ts
 export type CominsViewportRequestState = CominsViewportRange & {
@@ -2431,13 +2431,13 @@ export type CominsViewportRequestState = CominsViewportRange & {
 };
 ```
 
-## CominsViewportRevision (comins-table)
+## CominsViewportRevision (type, comins-table)
 
 ```ts
 export type CominsViewportRevision = string | number;
 ```
 
-## CominsViewportTableProps (comins-table)
+## CominsViewportTableProps (type, comins-table)
 
 ```ts
 export type CominsViewportTableProps<TData> = Omit<CominsFlatTableBaseProps<TData>, "data" | "getRowId" | "onChangeData" | "viewportDatasource" | "virtualized" | "pagination" | "lazyLoad" | "infiniteScroll" | "hasMoreRows" | "loadingMore" | "onLazyLoad" | "onLoadMore" | "summary" | "onBeforeRowDrag" | "onRowDrag" | "onAfterDragRow"> & {
@@ -2463,7 +2463,7 @@ export type CominsViewportTableProps<TData> = Omit<CominsFlatTableBaseProps<TDat
 };
 ```
 
-## CominsVirtualListComponentConfig (comins-table)
+## CominsVirtualListComponentConfig (type, comins-table)
 
 ```ts
 export type CominsVirtualListComponentConfig<TPayload> = {
@@ -2492,7 +2492,7 @@ export type CominsVirtualListComponentConfig<TPayload> = {
 };
 ```
 
-## CominsVirtualListItem (comins-table)
+## CominsVirtualListItem (type, comins-table)
 
 ```ts
 export type CominsVirtualListItem<TItem = unknown> = {
@@ -2504,13 +2504,13 @@ export type CominsVirtualListItem<TItem = unknown> = {
 };
 ```
 
-## CominsVirtualListItems (comins-table)
+## CominsVirtualListItems (type, comins-table)
 
 ```ts
 export type CominsVirtualListItems<TPayload> = Array<CominsVirtualListItem> | ((payload: TPayload) => Array<CominsVirtualListItem>);
 ```
 
-## CominsVirtualListSearchFilterPayload (comins-table)
+## CominsVirtualListSearchFilterPayload (type, comins-table)
 
 ```ts
 export type CominsVirtualListSearchFilterPayload = {
@@ -2520,7 +2520,7 @@ export type CominsVirtualListSearchFilterPayload = {
 };
 ```
 
-## CominsVirtualRows (comins-table)
+## CominsVirtualRows (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsVirtualRows<TData> = {
@@ -2533,7 +2533,7 @@ export type CominsVirtualRows<TData> = {
 };
 ```
 
-## CominsVirtualRowsOptions (comins-table)
+## CominsVirtualRowsOptions (type, comins-table, comins-table/core)
 
 ```ts
 export type CominsVirtualRowsOptions = {
@@ -2544,7 +2544,7 @@ export type CominsVirtualRowsOptions = {
 };
 ```
 
-## CominsVisibleTreeRow (comins-table)
+## CominsVisibleTreeRow (type, comins-table)
 
 ```ts
 export type CominsVisibleTreeRow<TItem> = {
@@ -2557,7 +2557,7 @@ export type CominsVisibleTreeRow<TItem> = {
 };
 ```
 
-## CominsXlsxCellStyle (comins-table/xlsx)
+## CominsXlsxCellStyle (type, comins-table/xlsx)
 
 ```ts
 /** Framework-neutral XLSX styles; no CSS, HTML, formula or vendor objects. */
@@ -2577,7 +2577,7 @@ export type CominsXlsxCellStyle = {
 };
 ```
 
-## CominsXlsxCellValue (comins-table/xlsx)
+## CominsXlsxCellValue (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxCellValue = string | number | boolean | null;
@@ -2597,13 +2597,13 @@ export declare class CominsXlsxError extends Error {
 }
 ```
 
-## CominsXlsxErrorCode (comins-table/xlsx)
+## CominsXlsxErrorCode (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxErrorCode = "INVALID_OPTIONS" | "UNSUPPORTED_FILE" | "INVALID_WORKBOOK" | "LIMIT_EXCEEDED" | "SHEET_SELECTION_REQUIRED" | "SHEET_NOT_FOUND" | "MERGED_CELLS" | "MISSING_FORMULA_RESULT" | "CELL_ERROR" | "UNSUPPORTED_VALUE";
 ```
 
-## CominsXlsxExportOptions (comins-table/xlsx)
+## CominsXlsxExportOptions (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxExportOptions<TData> = Omit<CominsExportRowsOptions<TData>, "metadata"> & {
@@ -2614,7 +2614,7 @@ export type CominsXlsxExportOptions<TData> = Omit<CominsExportRowsOptions<TData>
 };
 ```
 
-## CominsXlsxExportStyles (comins-table/xlsx)
+## CominsXlsxExportStyles (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxExportStyles = {
@@ -2632,7 +2632,7 @@ export type CominsXlsxExportStyles = {
 };
 ```
 
-## CominsXlsxImportLimits (comins-table/xlsx)
+## CominsXlsxImportLimits (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxImportLimits = {
@@ -2642,7 +2642,7 @@ export type CominsXlsxImportLimits = {
 };
 ```
 
-## CominsXlsxImportOptions (comins-table/xlsx)
+## CominsXlsxImportOptions (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxImportOptions<TData> = {
@@ -2654,7 +2654,7 @@ export type CominsXlsxImportOptions<TData> = {
 };
 ```
 
-## CominsXlsxImportRow (comins-table/xlsx)
+## CominsXlsxImportRow (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxImportRow = {
@@ -2665,13 +2665,13 @@ export type CominsXlsxImportRow = {
 };
 ```
 
-## CominsXlsxInspectOptions (comins-table/xlsx)
+## CominsXlsxInspectOptions (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxInspectOptions = Pick<CominsXlsxImportOptions<unknown>, "bytes" | "limits">;
 ```
 
-## CominsXlsxSheetInfo (comins-table/xlsx)
+## CominsXlsxSheetInfo (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxSheetInfo = {
@@ -2680,7 +2680,7 @@ export type CominsXlsxSheetInfo = {
 };
 ```
 
-## CominsXlsxWorkbookInfo (comins-table/xlsx)
+## CominsXlsxWorkbookInfo (type, comins-table/xlsx)
 
 ```ts
 export type CominsXlsxWorkbookInfo = {
@@ -2779,7 +2779,7 @@ export declare function applyCominsColumnLayout<TData>(state: CominsTableState<T
 };
 ```
 
-## clearCominsCellRange (comins-table)
+## clearCominsCellRange (comins-table, comins-table/selection)
 
 ```ts
 export declare function clearCominsCellRange<TData>(state: CominsTableState<TData>): {
@@ -2830,7 +2830,7 @@ export declare function clearCominsCellRange<TData>(state: CominsTableState<TDat
 };
 ```
 
-## clearCominsSelection (comins-table)
+## clearCominsSelection (comins-table, comins-table/selection)
 
 ```ts
 export declare function clearCominsSelection<TData>(state: CominsTableState<TData>): CominsTableState<TData>;
@@ -2874,7 +2874,7 @@ export declare function clearCominsSortState<TData>(state: CominsTableState<TDat
 export declare const cominsTablePackage = "comins-table";
 ```
 
-## copyCominsCell (comins-table)
+## copyCominsCell (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function copyCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress): CominsCopiedCell | null;
@@ -2886,7 +2886,7 @@ export declare function copyCominsCell<TData>(state: CominsTableState<TData>, { 
 export declare function copyCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress): CominsCopiedCell | null;
 ```
 
-## copyCominsCellRange (comins-table)
+## copyCominsCellRange (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function copyCominsCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCopiedCellRange | null;
@@ -2898,7 +2898,7 @@ export declare function copyCominsCellRange<TData>(state: CominsTableState<TData
 export declare function copyCominsCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCopiedCellRange | null;
 ```
 
-## copyCominsRow (comins-table)
+## copyCominsRow (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function copyCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId): CominsCopiedRow<TData>;
@@ -2910,7 +2910,7 @@ export declare function copyCominsRow<TData>(state: CominsTableState<TData>, row
 export declare function copyCominsRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId): CominsCopiedRow<TData>;
 ```
 
-## createCominsGroupedExportOptions (comins-table)
+## createCominsGroupedExportOptions (comins-table, comins-table/core)
 
 ```ts
 /** Group order follows groups; member order follows the supplied rows. Empty groups add no data row. */
@@ -2935,7 +2935,7 @@ export declare function createCominsTableState<TData>({ columnLayout, columnGrou
 export declare function createCominsTableTransferCoordinator<TData, TGroup = never>(options: CominsTableTransferCoordinatorOptions<TData, TGroup>): CominsTableTransferCoordinator<TData, TGroup>;
 ```
 
-## createCominsTreeExportOptions (comins-table)
+## createCominsTreeExportOptions (comins-table, comins-table/core)
 
 ```ts
 /** Export every supplied node in preorder, independently of disclosure state. */
@@ -2960,13 +2960,13 @@ export declare function deleteCominsRows<TData>(state: CominsTableState<TData>, 
 export declare function deleteCominsRows<TData>(state: CominsTableState<TData>, rowIds: readonly CominsRowId[]): CominsTableState<TData>;
 ```
 
-## exportCominsRowsToCsv (comins-table)
+## exportCominsRowsToCsv (comins-table, comins-table/core)
 
 ```ts
 export declare function exportCominsRowsToCsv<TData>({ columnOrder, columns, headerOverrides, rows, metadata, valueSource, }: CominsExportRowsOptions<TData>): string;
 ```
 
-## exportCominsRowsToJson (comins-table)
+## exportCominsRowsToJson (comins-table, comins-table/core)
 
 ```ts
 export declare function exportCominsRowsToJson<TData>({ columnOrder, columns, headerOverrides, rows, metadata, valueSource, }: CominsExportRowsOptions<TData>): string;
@@ -2978,7 +2978,7 @@ export declare function exportCominsRowsToJson<TData>({ columnOrder, columns, he
 export declare function exportCominsRowsToXlsx<TData>(options: CominsXlsxExportOptions<TData>): Promise<Uint8Array>;
 ```
 
-## fillCominsCellRange (comins-table)
+## fillCominsCellRange (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function fillCominsCellRange<TData>(state: CominsTableState<TData>, { source, target }: CominsFillCellRangeOptions, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;
@@ -3084,7 +3084,7 @@ export declare function getCominsPageRows<TData>(state: CominsTableState<TData>,
 export declare function getCominsPageRows<TData>(state: CominsTableState<TData>, pagination?: Partial<CominsPaginationState>): NonNullable<TData>[];
 ```
 
-## getCominsSelectedCellRange (comins-table)
+## getCominsSelectedCellRange (comins-table, comins-table/selection)
 
 ```ts
 export declare function getCominsSelectedCellRange<TData>(state: CominsTableState<TData>, range?: CominsCellRange | null, rowIds?: readonly CominsRowId[]): CominsCellAddress[];
@@ -3144,7 +3144,7 @@ export declare function getCominsVisibleColumns<TData>(state: CominsTableState<T
 export declare function getCominsVisibleColumns<TData>(state: CominsTableState<TData>): CominsTableRuntimeColumn<TData>[];
 ```
 
-## importCominsRowsFromCsv (comins-table)
+## importCominsRowsFromCsv (comins-table, comins-table/core)
 
 ```ts
 /** Parse and validate the complete CSV before mapping any application-owned rows. */
@@ -3175,7 +3175,7 @@ export declare function isCominsCellDisabled<TData>(state: CominsTableState<TDat
 export declare function isCominsCellDisabled<TData>(state: CominsTableState<TData>, row: TData, rowId: CominsRowId, column: CominsTableRuntimeColumn<TData>): boolean;
 ```
 
-## isCominsCellInSelectedRange (comins-table)
+## isCominsCellInSelectedRange (comins-table, comins-table/selection)
 
 ```ts
 export declare function isCominsCellInSelectedRange<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, rowIds?: readonly CominsRowId[]): boolean;
@@ -3187,7 +3187,7 @@ export declare function isCominsCellInSelectedRange<TData>(state: CominsTableSta
 export declare function isCominsCellInSelectedRange<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, rowIds?: readonly CominsRowId[]): boolean;
 ```
 
-## isCominsCellSelected (comins-table)
+## isCominsCellSelected (comins-table, comins-table/selection)
 
 ```ts
 export declare function isCominsCellSelected<TData>(state: CominsTableState<TData>, cell: CominsCellAddress): boolean;
@@ -3199,7 +3199,7 @@ export declare function isCominsCellSelected<TData>(state: CominsTableState<TDat
 export declare function isCominsCellSelected<TData>(state: Pick<CominsTableState<TData>, "selection">, cell: CominsCellAddress): boolean;
 ```
 
-## isCominsRowSelected (comins-table)
+## isCominsRowSelected (comins-table, comins-table/selection)
 
 ```ts
 export declare function isCominsRowSelected<TData>(state: CominsTableState<TData>, rowId: CominsRowId): boolean;
@@ -3289,14 +3289,14 @@ export declare function normalizeCominsColumnFilterModel<TData>({ columns, model
 }): CominsNormalizedColumnFilterRule<TData>[];
 ```
 
-## parseCominsClipboardText (comins-table)
+## parseCominsClipboardText (comins-table, comins-table/clipboard, comins-table/core)
 
 ```ts
 /** Parse plain-text TSV, including spreadsheet quoted tabs, newlines and quotes. */
 export declare function parseCominsClipboardText(text: string): string[][];
 ```
 
-## pasteCominsCell (comins-table)
+## pasteCominsCell (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function pasteCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress, copied: CominsCopiedCell | null): CominsTableState<TData>;
@@ -3308,7 +3308,7 @@ export declare function pasteCominsCell<TData>(state: CominsTableState<TData>, {
 export declare function pasteCominsCell<TData>(state: CominsTableState<TData>, { columnId, rowId }: CominsCellAddress, copied: CominsCopiedCell | null): CominsTableState<TData>;
 ```
 
-## pasteCominsCellRange (comins-table)
+## pasteCominsCellRange (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function pasteCominsCellRange<TData>(state: CominsTableState<TData>, target: CominsCellAddress, copied: CominsCopiedCellRange | null, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;
@@ -3320,7 +3320,7 @@ export declare function pasteCominsCellRange<TData>(state: CominsTableState<TDat
 export declare function pasteCominsCellRange<TData>(state: CominsTableState<TData>, target: CominsCellAddress, copied: CominsCopiedCellRange | null, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;
 ```
 
-## pasteCominsRow (comins-table)
+## pasteCominsRow (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function pasteCominsRow<TData>(state: CominsTableState<TData>, copied: CominsCopiedRow<TData>, options: CominsPasteRowOptions<TData>): CominsTableState<TData>;
@@ -3332,7 +3332,7 @@ export declare function pasteCominsRow<TData>(state: CominsTableState<TData>, co
 export declare function pasteCominsRow<TData>(state: CominsTableState<TData>, copied: CominsCopiedRow<TData>, options: CominsPasteRowOptions<TData>): CominsTableState<TData>;
 ```
 
-## pasteCominsText (comins-table)
+## pasteCominsText (comins-table, comins-table/clipboard)
 
 ```ts
 export declare function pasteCominsText<TData>(state: CominsTableState<TData>, target: CominsCellAddress, text: string, rowIds?: readonly CominsRowId[]): CominsTableState<TData>;
@@ -3375,7 +3375,7 @@ export declare function replaceCominsRows<TData>(state: CominsTableState<TData>,
 export declare function replaceCominsRows<TData>(state: CominsTableState<TData>, rows: readonly TData[]): CominsTableState<TData>;
 ```
 
-## selectCell (comins-table)
+## selectCell (comins-table, comins-table/selection)
 
 ```ts
 export declare function selectCell<TData>(state: CominsTableState<TData>, cell: CominsCellAddress, options?: CominsCellSelectionOptions): {
@@ -3426,7 +3426,7 @@ export declare function selectCell<TData>(state: CominsTableState<TData>, cell: 
 };
 ```
 
-## selectCellRange (comins-table)
+## selectCellRange (comins-table, comins-table/selection)
 
 ```ts
 export declare function selectCellRange<TData>(state: CominsTableState<TData>, range: CominsCellRange): {
@@ -3477,7 +3477,7 @@ export declare function selectCellRange<TData>(state: CominsTableState<TData>, r
 };
 ```
 
-## selectRow (comins-table)
+## selectRow (comins-table, comins-table/selection)
 
 ```ts
 export declare function selectRow<TData>(state: CominsTableState<TData>, rowId: CominsRowId, options?: CominsRowSelectionOptions): CominsTableState<TData>;

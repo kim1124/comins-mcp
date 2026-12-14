@@ -12,7 +12,7 @@
     "ssr"
   ],
   "files": {
-    "api.json": "a4e839cf19f184edce18b208eb95bfcda2e1b6659195acc53ee3586e12c39aad",
+    "api.json": "24a66f2d6f847fea02af4026241625bcc402df8681108f8bbdd02ccc4fcfb927",
     "docs/01-quick-start.md": "c632a13574253f2a9804dde3f3499e088474afecdc21070b0588cf7b4f99112d",
     "docs/02-data-and-crud.md": "fd1a9534abdbdcf7f730cd07902ce2875dae76656dce0999cec11fdbdb5a3122",
     "docs/03-core-state.md": "1803542a44321a675c5d3cf05fa89532ec80caa68ad590239f9ae47af2afd28b",
@@ -39,7 +39,8 @@
     "docs/25-viewport-datasource.md": "d152b62dd65d3af38f90e5bb3c8a4d1939237684ae7fea2d2023e62b290050e3",
     "docs/26-migration-0.2.0.md": "24aa7cd34f1bf7a44d41b6cb26561347f61838a685e1bb46e4c3d6883b1f62b5",
     "docs/27-migration-0.2.2.md": "c84cef51e1cae48bb1737b780cbfdff62287eed1e63a1435e0c71fefc1a6d1ad",
-    "docs/api.md": "db285d7f5ce95c4397cc66e5aede42832f082feca641c81586aaf8f169a4bd13",
+    "docs/LICENSE": "24f09373e9bf47913dd52969e3b96fb91bc631d3444dfa07e06b38c99ca12b3d",
+    "docs/api.md": "5ae22d1fe07a8a1bd97b6dc7becdbf288945496ab739a9f1f37e1d093ea30512",
     "docs/unsupported.md": "d400881c0775aef54c4d79a71ee411bdb3f976cd185fc3af7ab04348719dcb56",
     "sections.json": "3f4dc5c51926586ec46e31552cf23b57314b76dd5536d169c637977be99ff008"
   }

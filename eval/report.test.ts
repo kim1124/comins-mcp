@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
 
-import { applyReviews, judge, latest } from "./report";
+import { applyReviews, judge as judgeReport, selectRecords, tables } from "./report";
 import type { RunRecord } from "./run";
 
-const TASKS = ["t1", "t2", "t3", "t4", "t5", "t6"];
+const TASKS = ["add-table", "edit-revert", "filter", "group-sum", "no-pivot", "pin-left"];
+const judge = (records: RunRecord[], options?: { wrongVersion: boolean }) => judgeReport(selectRecords(records, TASKS), options);
 
 /** 조건별로 앞에서부터 `passes`개만 성공한 기록을 만든다. */
 function cells(host: "opencode" | "codex", passes: Record<string, number>, extra: (condition: string) => Partial<RunRecord> = () => ({})) {
@@ -12,7 +13,7 @@ function cells(host: "opencode" | "codex", passes: Record<string, number>, extra
     let left = count;
     return Array.from({ length: repeats }, (_, index) => index + 1).flatMap((repeat) =>
       TASKS.map((task) => ({
-        host, condition, task, repeat, outcome: left-- > 0 ? "pass" : "fail", durationMs: 100, inputTokens: 100, outputTokens: 0, failed: [], ...extra(condition),
+        host, condition, task, repeat, outcome: left-- > 0 ? "pass" : "fail", durationMs: 100, inputTokens: 100, outputTokens: 0, failed: [], changedFiles: [], ...extra(condition),
       }) as RunRecord),
     );
   });
@@ -49,7 +50,7 @@ test("env-error와 invalid는 칸을 채우지 않고 재실행 결과를 쓴다
   const broken = { ...records[0]!, outcome: "env-error" } as RunRecord;
   expect(judge([broken, ...records]).rule).toBe("6");
   expect(judge([broken, ...records.slice(1)]).rule).toBe("2");
-  expect(latest([broken, ...records])).toHaveLength(66);
+  expect(selectRecords([broken, ...records], TASKS).records).toHaveLength(66);
 });
 
 test("예정에 없는 칸은 빠진 칸을 채우지 못하고 누락 확인이 먼저다", () => {
@@ -58,16 +59,53 @@ test("예정에 없는 칸은 빠진 칸을 채우지 못하고 누락 확인이
   expect(judge(gemma(5, 5)).rule).toBe("2");
 });
 
+test("총건수가 같아도 예정에 없는 조합으로 누락을 숨길 수 없다", () => {
+  const [first, ...rest] = gemma(9, 11);
+  const [firstCodex, ...restCodex] = codex(5, 5);
+  const result = judge([
+    { ...first!, task: "unknown" }, ...rest,
+    { ...firstCodex!, condition: "package" }, ...restCodex,
+  ]);
+  expect(result.rule).toBe("2");
+  expect(result.conclusion).toContain("opencode/package/add-table/1");
+  expect(result.conclusion).toContain("codex/files/add-table/1");
+});
+
+test("유효한 기록이 두 건이면 누락과 함께 중복 조합을 알린다", () => {
+  const [first, second, ...rest] = gemma(9, 11);
+  const result = judge([second!, { ...second!, outcome: "timeout" }, ...rest, ...codex(5, 5)]);
+  expect(result.rule).toBe("2");
+  expect(result.conclusion).toContain(`누락: ${first!.host}/package/add-table/1`);
+  expect(result.conclusion).toContain("중복: opencode/package/edit-revert/1 (2건)");
+  expect(judge([second!, { ...second!, outcome: "fail" }, first!, ...rest, ...codex(5, 5)]).rule).toBe("2");
+});
+
 test("애매한 답변은 사유와 함께 판정해야 집계된다", () => {
   const [first, ...rest] = gemma(9, 11);
   const unclear = { ...first!, outcome: "fail", failed: ["answer: ambiguous"], startedAt: "s1" } as RunRecord;
   const records = [unclear, ...rest, ...codex(5, 5)];
   expect(judge(records).rule).toBe("2");
+  expect(selectRecords(records, TASKS).pending).toEqual([unclear]);
   const reviewed = applyReviews(records, [{ startedAt: "s1", pass: true, reason: "미지원을 알림" }]);
   expect(reviewed[0]!.outcome).toBe("pass");
   expect(judge(reviewed).rule).toBe("6");
   const other = { ...unclear, failed: ["browser: x", "answer: ambiguous"] };
   expect(applyReviews([other], [{ startedAt: "s1", pass: true, reason: "r" }])[0]!.outcome).toBe("fail");
+});
+
+test("예정 외·중복 조합은 판정, 표, 검토 목록에서 함께 빠진다", () => {
+  const [first, ...rest] = [...gemma(9, 11), ...codex(5, 5)];
+  const unclear = { ...first!, outcome: "fail", failed: ["answer: ambiguous"] } as RunRecord;
+  const extra = { ...unclear, repeat: 4 };
+  const selected = selectRecords([first!, ...rest, extra], TASKS);
+  expect(judgeReport(selected).rule).toBe("6");
+  expect(selected.pending).toEqual([]);
+  expect(tables(selected.records)).toContain("| **성공 합계** | 3/18 | 9/18 | 11/18 |");
+
+  const duplicate = selectRecords([first!, ...rest, unclear, extra], TASKS);
+  expect(judgeReport(duplicate).rule).toBe("2");
+  expect(duplicate.pending).toEqual([]);
+  expect(tables(duplicate.records)).toContain("| **성공 합계** | 2/17 | 9/18 | 11/18 |");
 });
 
 test("다른 버전 안내가 확인되면 무효다", () => {

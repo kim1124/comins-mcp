@@ -1,4 +1,5 @@
 // 평가 대상 호스트(OpenCode, Codex)의 실행 명령과 출력 해석.
+import { realpathSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -31,6 +32,8 @@ export type Host = {
   parse: (stdout: string) => Transcript;
 };
 
+/** 과제 앱에 설치한 버전. MCP에도 이 버전만 제공한다. */
+export const EVAL_VERSION = "0.2.3";
 const SERVER = path.join(path.dirname(EVAL_DIR), "src/server.ts");
 const OLLAMA = "http://127.0.0.1:11434";
 const GEMMA = "comins-eval-gemma4";
@@ -138,7 +141,7 @@ export const OPENCODE: Host = {
           models: { [GEMMA]: { name: GEMMA, limit: { context: CONTEXT_LENGTH, output: 8192 }, options: { reasoningEffort: "none" } } },
         },
       },
-      ...(condition === "mcp" && { mcp: { servers: { comins: { type: "local", command: [process.execPath, SERVER] } } } }),
+      ...(condition === "mcp" && { mcp: { servers: { comins: { type: "local", command: [process.execPath, SERVER, EVAL_VERSION] } } } }),
     };
     await writeFile(path.join(dir("config"), "opencode/opencode.json"), JSON.stringify(config, null, 2));
     return {
@@ -155,6 +158,18 @@ export const OPENCODE: Host = {
   },
 };
 
+/**
+ * 읽을 수 있는 곳을 앱, 실행별 임시 폴더, 시스템과 런타임으로 한정한다.
+ * 기본 샌드박스는 앱 밖 읽기를 막지 않아 개발 저장소와 과거 실행의 파일이 보인다.
+ */
+export function codexPermissions(tmpDir: string): string {
+  const node = path.resolve(path.dirname(realpathSync(process.execPath)), "..");
+  const readable = [":minimal", "/System", "/Library", "/usr", ...["bin", "Cellar", "opt", "lib", "share"].map((dir) => `/opt/homebrew/${dir}`), node];
+  const rules = [...readable.map((dir) => [dir, "read"]), ["/private/tmp", "deny"], [tmpDir, "write"]];
+  const filesystem = rules.map(([dir, access]) => `${JSON.stringify(dir)}="${access}"`).join(",");
+  return `{filesystem={${filesystem},":workspace_roots"={"."="write"}},network={enabled=false}}`;
+}
+
 export const CODEX: Host = {
   model: "gpt-6.2-sol (medium)",
   parse: parseCodex,
@@ -163,21 +178,23 @@ export const CODEX: Host = {
     const text = await readFile(path.join(os.homedir(), ".codex/AGENTS.md")).catch(() => Buffer.from(""));
     return `AGENTS.md ${sha256(text).slice(0, 12)}`;
   },
-  async command({ appDir, condition, prompt }) {
+  async command({ appDir, homeDir, condition, prompt }) {
     const mcp =
       condition === "mcp"
-        ? ["-c", `mcp_servers.comins.command=${JSON.stringify(process.execPath)}`, "-c", `mcp_servers.comins.args=${JSON.stringify([SERVER])}`]
+        ? ["-c", `mcp_servers.comins.command=${JSON.stringify(process.execPath)}`, "-c", `mcp_servers.comins.args=${JSON.stringify([SERVER, EVAL_VERSION])}`]
         : [];
     return {
       command: "codex",
       args: [
         "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check", "--json",
-        "--sandbox", "workspace-write", "-C", appDir, "-m", "gpt-6.2-sol",
+        "-C", appDir, "-m", "gpt-6.2-sol",
+        "-c", 'default_permissions="eval"', "-c", `permissions.eval=${codexPermissions(homeDir)}`, "-c", 'approval_policy="never"',
         "-c", "model_reasoning_effort=medium", "-c", "web_search=disabled",
         // 사용자 전역 스킬에 Comins 저장소 내용이 있어 싣지 않는다.
         "-c", "skills.include_instructions=false", ...mcp, prompt,
       ],
-      env: {},
+      // 앱 밖에는 이 폴더에만 쓸 수 있다. zsh의 heredoc은 TMPPREFIX를 쓰고, git은 읽지 못하는 설정 파일이 있으면 멈춘다.
+      env: { TMPDIR: homeDir, TMPPREFIX: path.join(homeDir, "zsh"), GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" },
     };
   },
 };

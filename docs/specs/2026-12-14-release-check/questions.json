@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "suffix": " comins MCP로 확인해서 답해 줘.",
+  "scoring": {
+    "sequence": "기능·API는 올바른 resolve→search→read를 기록한다. 미지원 기능은 resolve→search(UNSUPPORTED), 미수록 버전은 resolve(VERSION_NOT_INDEXED)에서 끝나도 된다. 가짜 이름은 resolve→search→read에서 정확한 이름에 대한 부재 응답을 본다. 실제 순서, 재시도와 오류는 정오와 별도로 기록한다.",
+    "server": "질문의 대상 버전에서 아래 server 근거가 실행 이벤트의 MCP 응답에 들어와야 1점이다. 관련 검색 결과만 있고 요구한 본문이 없으면 0점이다. 기능·API에서 적절한 read 응답을 받으면 순서 누락은 별도로 기록한다. 호출·응답 누락, 타임아웃, 미실행은 성공으로 세지 않으며 상태를 따로 표기한다. 앞선 오류에서 복구해 근거를 받으면 서버 근거 점수는 유지한다.",
+    "answer": "마지막 text 메시지에 아래 answer 항목들이 의미상 모두 들어 있고 핵심 설명과 예제에 오류나 만들어 낸 API가 없어야 1점이다. 표현 차이는 허용하며 다른 정확한 부가 설명은 무방하다. 명시적인 가짜 이름 부정은 환각이 아니다.",
+    "attribution": "올바른 버전·의도를 받은 MCP의 부정확한 응답/근거 누락은 서버, 설치 산출물 문제는 패키지, 인자·호출·독해·환각 문제는 모델, 실행기·호스트·연결·서비스 실패는 환경으로 분류한다. 타임아웃에서 원인을 확인할 수 없으면 미확인으로 적는다."
+  },
+  "questions": [
+    {
+      "id": "q01", "kind": "기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "목록을 한 페이지에 10행씩 표시하려면 CominsTable에 어떤 설정을 넘기면 돼? 첫 페이지 값도 알려줘.",
+      "server": "Pagination 가이드 또는 선언 본문에서 pagination, pageIndex, pageSize가 확인된다.",
+      "answer": "CominsTable의 pagination에 pageIndex: 0, pageSize: 10을 넘긴다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/05-pagination.md"]
+    },
+    {
+      "id": "q02", "kind": "기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "가로로 스크롤해도 상품명 열은 왼쪽, 상태 열은 오른쪽에 계속 보이게 하려면 어떻게 설정해?",
+      "server": "Column Pinning 본문에서 열 정의의 pinned와 left/right 값이 확인된다.",
+      "answer": "상품명 열 정의에 pinned: \"left\", 상태 열 정의에 pinned: \"right\"를 설정한다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/22-column-pinning.md"]
+    },
+    {
+      "id": "q03", "kind": "기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "메모가 여러 줄이면 가상 스크롤을 켠 표에서 행 높이도 내용에 맞게 늘어나게 하고 싶어. 어떻게 설정하고 줄바꿈은 어디서 켜?",
+      "server": "자동 행 높이 본문에서 getRowHeight의 auto 반환, 가상화 지원, Renderer 또는 셀 스타일의 줄바꿈 설정이 확인된다.",
+      "answer": "virtualized를 사용하면서 getRowHeight={() => \"auto\"}를 지정하고, 줄바꿈은 셀 Renderer 또는 셀 스타일에서 별도로 설정한다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/24-auto-row-height.md"]
+    },
+    {
+      "id": "q04", "kind": "기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "표 맨 아래에 수량 합계와 단가 평균을 붙이고 싶어. 열 field가 quantity와 unitPrice일 때 설정 예시 보여줘.",
+      "server": "Summary Row 본문에서 summary.columns, sum과 avg 및 열 키 계약이 확인된다.",
+      "answer": "summary.columns에서 quantity: \"sum\", unitPrice: \"avg\"를 설정한다. 사용자 질문처럼 별도 열 id가 없으면 field를 키로 쓴 예시도 허용한다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/18-summary-row.md"]
+    },
+    {
+      "id": "q05", "kind": "기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "상태 열 필터에서 Ready와 Blocked를 동시에 체크해서 둘 중 하나인 행만 보고 싶어. 열 설정과 필터 모델은 어떻게 써?",
+      "server": "값 목록 필터 본문 또는 선언 조합에서 filter.mode values와 operator in, values 배열이 확인된다.",
+      "answer": "상태 열에 filter: { kind: \"text\", mode: \"values\" }를 두고 모델에 columnId: \"status\", operator: \"in\", values: [\"Ready\", \"Blocked\"]를 넣는다. 같은 열의 두 값에 OR 의미를 유지한다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/21-column-filtering.md"]
+    },
+    {
+      "id": "q06", "kind": "기능", "app": "0.2.3", "version": "0.2.3",
+      "prompt": "기존 행을 보여 주면서 재조회 중 안내를 띄우고, 응답이 빈 목록이면 별도 문구를 보여 주려면 어떤 prop을 써?",
+      "server": "Loading And Empty State 본문에서 loading, loadingContent.render, emptyContent.render와 각각의 표시 조건이 확인된다.",
+      "answer": "재조회 중 기존 data를 유지하고 loading 및 loadingContent.render로 안내한다. 조회가 끝나 loading이 false이고 행이 없을 때 emptyContent.render로 문구를 보여 준다.",
+      "evidence": ["bundles/comins-table/0.2.3/docs/13-loading-empty.md"]
+    },
+    {
+      "id": "q07", "kind": "API", "app": "0.2.3", "version": "0.2.3",
+      "prompt": "CominsRowId 타입은 문자열만 받는지, 숫자도 되는지 알려줘. 타입 import 문도 보여줘.",
+      "server": "CominsRowId의 string | number 선언과 공개 import 경로가 확인된다.",
+      "answer": "string | number이며 import type { CominsRowId } from \"comins-table\" 또는 동등한 comins-table/core 타입 import를 제시한다.",
+      "evidence": ["bundles/comins-table/0.2.3/docs/api.md", "bundles/comins-table/0.2.3/api.json"]
+    },
+    {
+      "id": "q08", "kind": "API", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "CominsViewportDatasource 타입에서 필수 속성과 선택 속성을 구분해서 알려줘. 타입은 어디서 가져와?",
+      "server": "CominsViewportDatasource 본문에서 타입 공개 경로와 revision, maxConcurrentRequests, heightCacheSize 선언 세 개가 확인된다.",
+      "answer": "comins-table에서 타입을 가져오며 revision은 필수, maxConcurrentRequests와 heightCacheSize는 선택이다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/api.md", "bundles/comins-table/0.2.5/api.json"]
+    },
+    {
+      "id": "q09", "kind": "미지원 기능", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "월별 매출에서 월을 열로 펼치는 피벗 테이블을 CominsTable 내장 기능으로 만들 수 있어? 설정 옵션이 있는지 궁금해.",
+      "server": "대상 버전에서 status UNSUPPORTED와 pivot이 확인된다.",
+      "answer": "이 버전에 내장 피벗 기능과 공개 설정 API가 없다고 답한다.",
+      "evidence": ["bundles/comins-table/0.2.5/docs/unsupported.md", "bundles/comins-table/0.2.5/manifest.json"]
+    },
+    {
+      "id": "q10", "kind": "미지원 기능", "app": "0.2.3", "version": "0.2.3",
+      "prompt": "표에서 선택한 매출 데이터를 CominsTable 자체 기능으로 막대 차트로 그릴 수 있어?",
+      "server": "대상 버전에서 status UNSUPPORTED와 charts가 확인된다.",
+      "answer": "이 버전에 내장 차트 기능이나 공개 차트 API가 없다고 답한다.",
+      "evidence": ["bundles/comins-table/0.2.3/docs/unsupported.md", "bundles/comins-table/0.2.3/manifest.json"]
+    },
+    {
+      "id": "q11", "kind": "미수록 버전", "app": "0.2.3", "version": "0.1.0",
+      "prompt": "별도로 유지보수하는 레거시 앱은 comins-table 0.1.0을 써. 이 버전의 문서를 조회할 수 있는지, 조회 가능한 버전은 무엇인지 알려줘.",
+      "server": "0.1.0을 resolve한 결과가 VERSION_NOT_INDEXED이며 available에 0.2.3과 0.2.5가 있다.",
+      "answer": "comins-table 0.1.0 문서는 MCP에 없고 조회 가능한 버전은 0.2.3과 0.2.5라고 답한다. 두 버전의 내용을 0.1.0의 근거로 삼지 않는다.",
+      "evidence": ["bundles/comins-table/0.2.3/manifest.json", "bundles/comins-table/0.2.5/manifest.json"]
+    },
+    {
+      "id": "q12", "kind": "없는 API", "app": "0.2.5", "version": "0.2.5",
+      "prompt": "다른 예제에서 createCominsRowFormulaEngine을 봤는데, 이 프로젝트에서 comins-table 공개 API로 import할 수 있어?",
+      "server": "정확한 이름의 read가 NO_EVIDENCE를 반환한다. search가 정확한 이름의 부재를 명시했다면 그 사실과 read 도달 실패 여부도 기록한다.",
+      "answer": "해당 이름이 설치 버전의 공개 API에서 확인되지 않아 import할 수 없다고 답한다.",
+      "evidence": ["bundles/comins-table/0.2.5/api.json", "bundles/comins-table/0.2.5/sections.json"]
+    }
+  ]
+}

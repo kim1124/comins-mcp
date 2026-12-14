@@ -12,7 +12,7 @@ Comins로 앱을 만드는 개발자와 AI 에이전트가 **설치한 버전에
 
 | 포함 | 제외 |
 | --- | --- |
-| `comins-table@0.2.3`, React | 다른 모듈과 버전, Viewport 전용 과제 |
+| `comins-table@0.2.3`과 `0.2.5`, React(평가는 0.2.3 고정) | 다른 모듈과 버전, Viewport 전용 과제 |
 | 한국어 가이드, 공개 타입 선언, 기능 목록 | 영어 가이드, 문서 사이트 |
 | 도구 3개, stdio, 로컬 실행 | 앱 파일 수정, 셸, 서버 내부 LLM, 원격 서버, 벡터 DB |
 | OpenCode·Gemma 4 12B로 비교, Codex로 확인 | npm 배포, 다른 호스트 지원 선언 |
@@ -24,7 +24,8 @@ mockcp의 코드, 데이터셋, 의존성은 사용하지 않는다.
 ## 구성
 
 ```text
-scripts/build-bundle   배포 tarball + 배포 커밋 → bundles/comins-table/0.2.3/
+scripts/build-bundle   배포 tarball + 배포 커밋 → bundles/comins-table/<버전>/
+src/sources            수록 버전별 tarball, 무결성 값, 배포 커밋
 src/bundle             묶음 읽기와 무결성 확인
 src/search             절 단위 한국어·API 이름 검색
 src/server             도구 3개와 stdio 연결
@@ -32,14 +33,14 @@ eval/                  고정 과제, 시작 앱, 채점 테스트
 ```
 
 - TypeScript, Node 24, `@modelcontextprotocol/server` v2, `zod`. 그 밖의 실행 의존성은 두지 않는다.
-- 묶음에는 패키지 버전, tarball 무결성 값, 배포 커밋(`065058b`), 파일별 해시를 기록한다.
+- 묶음에는 패키지 버전, tarball 무결성 값, 배포 커밋, 파일별 해시를 기록한다.
 - 절에는 문서 제목, 절 제목, 본문, 관련 API 이름, 원문 경로를 둔다. `127.0.0.1` 주소는 수록하지 않는다.
 
 ## 도구
 
 | 도구 | 입력 | 출력 |
 | --- | --- | --- |
-| `comins_resolve` | 패키지, 설치 버전, 프레임워크(모두 선택) | 입력이 없으면 수록 목록, 일치하면 `contextId` |
+| `comins_resolve` | 설치 버전, 패키지와 프레임워크(선택) | 일치하면 `contextId`와 다음 호출 예시, 아니면 이유와 수록 목록 |
 | `comins_search` | `contextId`, 질문 또는 API 이름 | 절 ID, 제목, 짧은 발췌 최대 5개 |
 | `comins_read` | `contextId`, 절 ID 또는 API 이름 | 본문이나 선언, 출처, 제한 |
 

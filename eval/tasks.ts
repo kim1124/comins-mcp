@@ -55,6 +55,7 @@ export async function taskHashes(): Promise<Record<string, string>> {
       SUPPORT_DIR,
       path.join(EVAL_DIR, "answer.ts"),
       path.join(EVAL_DIR, "grade.ts"),
+      path.join(EVAL_DIR, "env.ts"),
     ]),
   };
   for (const taskId of await listTasks()) hashes[taskId] = await hashPaths([path.join(TASKS_DIR, taskId)]);

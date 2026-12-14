@@ -10,15 +10,7 @@ import { SyntaxKind, type Node } from "typescript/unstable/ast";
 import { API, SymbolFlags, type Symbol as TsSymbol } from "typescript/unstable/sync";
 
 import { sha256, type ApiEntry, type Manifest, type Section } from "../src/bundle";
-
-const SOURCE = {
-  package: "comins-table",
-  version: "0.2.3",
-  framework: "react",
-  commit: "065058b950662b4860fd809f8ad3696d71940aec",
-  tarball: "https://registry.npmjs.org/comins-table/-/comins-table-0.2.3.tgz",
-  integrity: "sha512-n9A+krA+K/+zZL1YIKjplZBJRtjHGIcT7Sy5gBKAlM6KSszTUUZQu4V44Hy9jTfjoBbysoABSvdeKuSd5r5laQ==",
-} as const;
+import { SOURCES, type Source } from "../src/sources";
 
 // 플레이그라운드는 저장소 개발용 예제 앱 안내라 라이브러리 사용 문서에서 뺀다.
 const EXCLUDED_GUIDES = new Set(["docs/ko/README.md", "docs/ko/12-playground.md"]);
@@ -34,6 +26,14 @@ const UNSUPPORTED_LABELS: Record<string, string> = {
 export function verifyIntegrity(data: Uint8Array, integrity: string): void {
   const actual = `sha512-${createHash("sha512").update(data).digest("base64")}`;
   if (actual !== integrity) throw new Error(`tarball 무결성 값이 다릅니다: ${actual}`);
+}
+
+/** 배포물이나 커밋의 package.json이 수록하려는 버전인지 확인한다. */
+export function verifyPackage(text: string, source: Pick<Source, "package" | "version">, where: string): void {
+  const { name, version } = JSON.parse(text) as { name: string; version: string };
+  if (name !== source.package || version !== source.version) {
+    throw new Error(`${where}의 패키지가 다릅니다: ${name}@${version}, 기대 ${source.package}@${source.version}`);
+  }
 }
 
 /** 줄 수를 유지한 채 탐색 링크, 그림, 주석, 로컬 주소를 지운다. */
@@ -74,7 +74,7 @@ export function toGuides(files: { path: string; markdown: string }[]): Guide[] {
 const slug = (text: string) =>
   text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 
-function toSections(guides: Guide[], apiNames: Set<string>): Section[] {
+function toSections(guides: Guide[], apiNames: Set<string>, commit: string): Section[] {
   const used = new Set<string>();
   return guides.flatMap((guide) => {
     const name = path.basename(guide.path, ".md");
@@ -92,20 +92,20 @@ function toSections(guides: Guide[], apiNames: Set<string>): Section[] {
         heading,
         body,
         symbols: [...new Set([...inline, ...known])].sort(),
-        source: { commit: SOURCE.commit, path: guide.path, line },
+        source: { commit, path: guide.path, line },
       };
     });
   });
 }
 
-function collectApi(packageDir: string): ApiEntry[] {
+function collectApi(packageDir: string, packageName: string): ApiEntry[] {
   const root = realpathSync(packageDir);
   const { exports } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as {
     exports: Record<string, string | { types?: string }>;
   };
   const entries = Object.entries(exports).flatMap(([name, target]) =>
     typeof target === "object" && target.types
-      ? [{ entry: path.posix.join(SOURCE.package, name), file: path.join(root, target.types) }]
+      ? [{ entry: path.posix.join(packageName, name), file: path.join(root, target.types) }]
       : [],
   );
   const config = path.join(root, "tsconfig.bundle.json");
@@ -123,11 +123,13 @@ function collectApi(packageDir: string): ApiEntry[] {
     if (!project) throw new Error("타입 선언을 열지 못했습니다.");
     const { checker, program } = project;
     const result: ApiEntry[] = [];
-    const seen = new Set<string>();
+    const seen = new Map<string, ApiEntry>();
+    const publicDeclarations = new Map<string, ApiEntry>();
     const pending: Node[] = [];
+    const unalias = (symbol: TsSymbol) => symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 
-    const add = (symbol: TsSymbol, name: string, entry: string) => {
-      const target = symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    /** `entry`가 없으면 공개 타입이 참조하는 내부 타입이다. */
+    const add = (target: TsSymbol, name: string, entry?: string, alias?: string) => {
       for (const handle of target.declarations) {
         let node = handle.resolve(project);
         if (!node) throw new Error(`${name}: 선언을 읽지 못했습니다.`);
@@ -137,15 +139,26 @@ function collectApi(packageDir: string): ApiEntry[] {
         const relative = path.relative(root, file.fileName);
         if (relative.startsWith("..") || relative.includes("node_modules")) continue;
         const start = node.getStart(file, true);
-        const key = `${relative}:${start}:${name}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        result.push({
+        const location = `${relative}:${start}`;
+        const key = `${location}:${name}`;
+        const known = seen.get(key) ?? (entry ? undefined : publicDeclarations.get(location));
+        if (known) {
+          // 같은 선언을 여러 진입점이 다시 내보낼 수 있다.
+          if (entry && !known.entries.includes(entry)) known.entries.push(entry);
+          if (alias && alias !== known.symbol && !(known.aliases ??= []).includes(alias)) known.aliases.push(alias);
+          continue;
+        }
+        const item: ApiEntry = {
           symbol: name,
-          entry,
+          ...(alias && { aliases: [alias] }),
+          entries: entry ? [entry] : [],
+          typeOnly: !(target.flags & SymbolFlags.Value),
           declaration: file.text.slice(start, node.getEnd()).trim(),
           source: { path: relative, line: file.text.slice(0, start).split("\n").length },
-        });
+        };
+        seen.set(key, item);
+        if (entry && !publicDeclarations.has(location)) publicDeclarations.set(location, item);
+        result.push(item);
         pending.push(node);
       }
     };
@@ -154,27 +167,20 @@ function collectApi(packageDir: string): ApiEntry[] {
       const source = program.getSourceFile(file);
       const module = source && checker.getSymbolAtLocation(source);
       if (!module) throw new Error(`${entry}: 모듈을 읽지 못했습니다.`);
-      for (const symbol of checker.getExportsOfModule(module)) add(symbol, symbol.name, entry);
+      for (const symbol of checker.getExportsOfModule(module)) add(unalias(symbol), symbol.name, entry);
     }
     if (result.length === 0) throw new Error("공개 API를 찾지 못했습니다.");
 
     // 공개 선언이 참조하는 비공개 타입도 모은다. 속성 정의가 그 안에 있는 경우가 많다.
-    const publicKeys = new Set(result.map((item) => `${item.source.path}:${item.source.line}`));
     for (let node = pending.shift(); node; node = pending.shift()) {
       const visit = (child: Node): void => {
         if (child.kind === SyntaxKind.TypeReference || child.kind === SyntaxKind.ExpressionWithTypeArguments) {
           const target = child.kind === SyntaxKind.TypeReference ? (child as unknown as { typeName: Node }).typeName : (child as unknown as { expression: Node }).expression;
           const symbol = checker.getSymbolAtLocation(target);
           if (symbol) {
-            const real = symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+            const real = unalias(symbol);
             if (!(real.flags & SymbolFlags.TypeParameter)) {
-              const before = result.length;
-              add(real, real.name, "internal");
-              // 다른 이름으로 이미 공개된 선언이면 중복해서 싣지 않는다.
-              for (let index = result.length - 1; index >= before; index -= 1) {
-                const item = result[index]!;
-                if (publicKeys.has(`${item.source.path}:${item.source.line}`)) result.splice(index, 1);
-              }
+              add(real, real.name, undefined, symbol.name === real.name ? undefined : symbol.name);
             }
           }
         }
@@ -182,7 +188,7 @@ function collectApi(packageDir: string): ApiEntry[] {
       };
       visit(node);
     }
-    return result.sort((a, b) => compare(a.symbol, b.symbol) || compare(a.entry, b.entry) || compare(a.source.path, b.source.path));
+    return result.sort((a, b) => compare(a.symbol, b.symbol) || compare(a.entries[0] ?? "internal", b.entries[0] ?? "internal") || compare(a.source.path, b.source.path));
   } finally {
     api.close();
   }
@@ -200,70 +206,79 @@ function renderGuide(sections: Section[]): string {
   return `${parts.join("\n\n")}\n`;
 }
 
-function renderApi(api: ApiEntry[]): string {
+function renderApi(source: Source, api: ApiEntry[]): string {
   const parts = [
-    `# ${SOURCE.package} ${SOURCE.version} API 선언`,
-    "`internal`로 표시한 타입은 공개 타입이 참조하지만 앱에서 import할 수 없다.",
+    `# ${source.package} ${source.version} API 선언`,
+    "괄호 안은 import할 수 있는 진입점이다. `type`은 `import type`으로 가져온다. `internal`로 표시한 타입은 공개 타입이 참조하지만 앱에서 import할 수 없다.",
   ];
-  for (const entry of api) parts.push(`## ${entry.symbol} (${entry.entry})`, `\`\`\`ts\n${entry.declaration}\n\`\`\``);
+  const label = ({ entries, typeOnly }: ApiEntry) => (entries.length === 0 ? "internal" : `${typeOnly ? "type, " : ""}${entries.join(", ")}`);
+  for (const entry of api) parts.push(`## ${entry.symbol} (${label(entry)})`, `\`\`\`ts\n${entry.declaration}\n\`\`\``);
   return `${parts.join("\n\n")}\n`;
 }
 
-function renderUnsupported(ids: string[]): string {
+function renderUnsupported(source: Source, ids: string[]): string {
   const items = ids.map((id) => {
     const label = UNSUPPORTED_LABELS[id];
     if (!label) throw new Error(`미지원 기능의 한국어 이름이 없습니다: ${id}`);
     return `- \`${id}\`: ${label}`;
   });
   return [
-    `# ${SOURCE.package} ${SOURCE.version} 미지원 기능`,
+    `# ${source.package} ${source.version} 미지원 기능`,
     `배포 커밋의 \`docs/feature-manifest.json\`에 미지원(\`unsupported\`)으로 적힌 기능이다. 내장 기능과 공개 API가 없으므로 관련 prop이나 import를 만들어 쓰면 안 된다.`,
     items.join("\n"),
   ].join("\n\n") + "\n";
 }
 
-async function main() {
-  const repo = process.env.COMINS_TABLE_REPO ?? path.resolve("../comins/data-table");
-  const outDir = path.resolve("bundles", SOURCE.package, SOURCE.version);
+export async function build(
+  source: Source,
+  repo = process.env.COMINS_TABLE_REPO ?? path.resolve("../comins/data-table"),
+  outDir = path.resolve("bundles", source.package, source.version),
+) {
   const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", maxBuffer: 1 << 26 });
 
-  const response = await fetch(SOURCE.tarball);
+  const response = await fetch(source.tarball);
   if (!response.ok) throw new Error(`tarball을 받지 못했습니다: ${response.status}`);
   const tarball = Buffer.from(await response.arrayBuffer());
-  verifyIntegrity(tarball, SOURCE.integrity);
+  verifyIntegrity(tarball, source.integrity);
+  verifyPackage(git("show", `${source.commit}:package.json`), source, "배포 커밋");
 
   const temp = mkdtempSync(path.join(os.tmpdir(), "comins-package-"));
   try {
     const archive = path.join(temp, "package.tgz");
     writeFileSync(archive, tarball);
     execFileSync("tar", ["-xzf", archive, "-C", temp]);
-    const api = collectApi(path.join(temp, "package"));
+    verifyPackage(readFileSync(path.join(temp, "package/package.json"), "utf8"), source, "tarball");
+    const api = collectApi(path.join(temp, "package"), source.package);
 
     const guides = toGuides(
-      git("ls-tree", "-r", "--name-only", SOURCE.commit, "docs/ko")
+      git("ls-tree", "-r", "--name-only", source.commit, "docs/ko")
         .split("\n")
         .filter((file) => file.endsWith(".md") && !EXCLUDED_GUIDES.has(file))
-        .map((file) => ({ path: file, markdown: git("show", `${SOURCE.commit}:${file}`) })),
+        .map((file) => ({ path: file, markdown: git("show", `${source.commit}:${file}`) })),
     );
-    const sections = toSections(guides, new Set(api.map((entry) => entry.symbol)));
+    const sections = toSections(guides, new Set(api.map((entry) => entry.symbol)), source.commit);
 
-    const { features } = JSON.parse(git("show", `${SOURCE.commit}:docs/feature-manifest.json`)) as {
+    const { features } = JSON.parse(git("show", `${source.commit}:docs/feature-manifest.json`)) as {
       features: { id: string; status: string }[];
     };
-    const unsupported = features.filter((feature) => feature.status === "unsupported").map((feature) => feature.id);
+    const listed = features.filter((feature) => feature.status === "unsupported").map((feature) => feature.id);
+    const { tarball: _tarball, supported = [], ...info } = source;
+    const stale = supported.find((id) => !listed.includes(id));
+    if (stale) throw new Error(`기능 목록에서 이미 미지원이 아닙니다: ${stale}`);
+    const unsupported = listed.filter((id) => !supported.includes(id));
 
     const files = new Map<string, string>([
       ["sections.json", `${JSON.stringify(sections, null, 1)}\n`],
       ["api.json", `${JSON.stringify(api, null, 1)}\n`],
-      ["docs/api.md", renderApi(api)],
-      ["docs/unsupported.md", renderUnsupported(unsupported)],
+      ["docs/LICENSE", git("show", `${source.commit}:LICENSE`)],
+      ["docs/api.md", renderApi(source, api)],
+      ["docs/unsupported.md", renderUnsupported(source, unsupported)],
     ]);
     for (const guide of guides) {
       const own = sections.filter((section) => section.source.path === guide.path);
       files.set(`docs/${path.basename(guide.path)}`, renderGuide(own));
     }
 
-    const { tarball: _tarball, ...info } = SOURCE;
     const manifest: Manifest = {
       ...info,
       unsupported,
@@ -273,10 +288,15 @@ async function main() {
     mkdirSync(path.join(outDir, "docs"), { recursive: true });
     for (const [name, text] of files) writeFileSync(path.join(outDir, name), text);
     writeFileSync(path.join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-    console.log(`절 ${sections.length}개, API 선언 ${api.length}개, 미지원 ${unsupported.length}개`);
+    console.log(`${source.version}: 절 ${sections.length}개, API 선언 ${api.length}개, 미지원 ${unsupported.length}개`);
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const version = process.argv[2];
+  const targets = SOURCES.filter((source) => !version || source.version === version);
+  if (targets.length === 0) throw new Error(`원천 목록에 없는 버전입니다: ${version}`);
+  for (const source of targets) await build(source);
+}

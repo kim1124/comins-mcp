@@ -1,12 +1,37 @@
 {
-  "name": "cominsmcp",
-  "version": "0.0.0",
-  "private": true,
+  "name": "comins-mcp",
+  "version": "0.1.0",
+  "description": "설치한 버전에 맞는 Comins 라이브러리 문서와 API를 AI 코딩 도구에 제공하는 로컬 MCP 서버",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "modelcontextprotocol",
+    "comins",
+    "comins-table",
+    "react",
+    "data-table",
+    "documentation"
+  ],
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "comins-mcp": "dist/server.js"
+  },
+  "files": [
+    "dist",
+    "bundles"
+  ],
   "engines": {
-    "node": ">=24"
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run check:package",
+    "check:package": "tsx scripts/check-package.ts",
     "bundle": "tsx scripts/build-bundle.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

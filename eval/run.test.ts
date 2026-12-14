@@ -1,10 +1,13 @@
-import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { realpathSync } from "node:fs";
+import { appendFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 import { afterEach, beforeEach, expect, test } from "vitest";
 
-import { CODEX, OPENCODE, parseCodex, parseOpenCode, type Host } from "./hosts";
+import { childEnv } from "./env";
+import { EVAL_VERSION, CODEX, OPENCODE, parseCodex, parseOpenCode, type Host } from "./hosts";
 import { order, readRecords, run, runBatch, type RunSpec } from "./run";
 import { TASKS_DIR } from "./tasks";
 
@@ -61,9 +64,13 @@ test("응답 도중 비정상 종료하면 채점하지 않고 env-error로 남�
 test("과제, 묶음, 서버, 모델이 바뀐 기록에는 이어 실행하지 않는다", async () => {
   const cells = order({ host: "opencode", conditions: ["package", "files"], tasks: ["pin-left"], repeats: 1 });
   const record = await run(cells[0]!, { outDir, host: fake(STEP) });
-  for (const change of [{ serverHash: "다름" }, { taskHash: "다름" }, { bundleHash: "다름" }, { model: "다름" }, { environment: "다름" }]) {
+  for (const change of [{ serverHash: "다름" }, { harnessHash: "다름" }, { taskHash: "다름" }, { bundleHash: "다름" }, { model: "다름" }, { environment: "다름" }]) {
     await writeFile(path.join(outDir, "results.jsonl"), `${JSON.stringify({ ...record, ...change })}\n`);
     await expect(runBatch(cells, { outDir, host: fake(STEP) })).rejects.toThrow("새 회차");
+  }
+  for (const other of [{ host: "codex", model: "다른 호스트" }, { outcome: "invalid" }, { outcome: "env-error" }]) {
+    await writeFile(path.join(outDir, "results.jsonl"), `${JSON.stringify({ ...record, ...other, harnessHash: "다름" })}\n`);
+    await expect(runBatch(cells, { outDir, host: fake(STEP) })).rejects.toThrow("harnessHash");
   }
 });
 
@@ -141,6 +148,8 @@ test("mcp 조건에만 서버를 등록하고 앱 밖 접근과 웹을 막는다
   const withMcp = (await CODEX.command({ ...context, condition: "mcp" })).args.join(" ");
   expect(plain).not.toContain("mcp_servers");
   expect(withMcp).toContain("mcp_servers.comins.command");
+  // 과제 앱과 다른 버전의 문서를 주지 않는다.
+  expect(withMcp).toContain(`src/server.ts","${EVAL_VERSION}"]`);
   for (const args of [plain, withMcp]) expect(args).toContain("web_search=disabled");
   const config = async (condition: "files" | "mcp") => {
     const { env } = await OPENCODE.command({ ...context, condition });
@@ -159,3 +168,59 @@ test("Codex에 사용자 전역 스킬을 싣지 않는다", async () => {
   const { args } = await CODEX.command({ appDir: "/app", homeDir: "/home", condition: "package", prompt: "p" });
   expect(args).toContain("skills.include_instructions=false");
 });
+
+test("에이전트에게 저장소 경로와 부모 환경의 인증값을 넘기지 않는다", async () => {
+  const file = path.join(outDir, "env");
+  const repo = path.resolve(TASKS_DIR, "../..");
+  const before = process.env.PATH;
+  process.env.PATH = `${path.join(repo, "node_modules/.bin")}${path.delimiter}${before}`;
+  process.env.INIT_CWD = repo;
+  process.env.EVAL_TEST_TOKEN = "t";
+  try {
+    await run(spec, { outDir, host: fake(`import { writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(file)}, JSON.stringify([Object.keys(process.env), JSON.stringify(process.env).includes("cominsmcp")]));${STEP}`) });
+  } finally {
+    process.env.PATH = before;
+    delete process.env.INIT_CWD;
+    delete process.env.EVAL_TEST_TOKEN;
+  }
+  // 실패해도 실제 환경 변수 값이 출력되지 않게 이름과 포함 여부만 비교한다.
+  const [names, leaksRepo] = JSON.parse(await readFile(file, "utf8")) as [string[], boolean];
+  expect(leaksRepo).toBe(false);
+  expect(names).toContain("PATH");
+  expect(names).not.toContain("EVAL_TEST_TOKEN");
+  expect(names.filter((name) => /^(npm_|CLAUDE|ANTHROPIC|OPENAI)|TOKEN|SECRET|_KEY$/.test(name))).toEqual([]);
+});
+
+test("채점에도 부모 환경의 인증값을 넘기지 않는다", () => {
+  process.env.EVAL_TEST_TOKEN = "t";
+  try {
+    const names = Object.keys(childEnv());
+    expect(names).toContain("PATH");
+    expect(names).not.toContain("EVAL_TEST_TOKEN");
+  } finally {
+    delete process.env.EVAL_TEST_TOKEN;
+  }
+});
+
+const hasCodex = (() => { try { execFileSync("codex", ["--version"], { stdio: "ignore" }); return true; } catch { return false; } })();
+
+test.skipIf(!hasCodex)("Codex는 앱과 실행별 임시 폴더만 쓰고 저장소, 홈, 공용 임시 폴더를 읽지 못한다", async () => {
+  const root = realpathSync(outDir);
+  const [appDir, homeDir] = [path.join(root, "app"), path.join(root, "home")];
+  await mkdir(appDir);
+  await mkdir(homeDir);
+  await writeFile(path.join(root, "outside"), "x");
+  const { args, env } = await CODEX.command({ appDir, homeDir, condition: "files", prompt: "p" });
+  const profile = args.filter((arg, index) => args[index - 1] === "-c" && /^(default_permissions|permissions)/.test(arg)).flatMap((arg) => ["-c", arg]);
+  const allowed = (script: string) => {
+    try {
+      execFileSync("codex", ["sandbox", ...profile, "--", "/bin/zsh", "-c", script], { cwd: appDir, env: { ...process.env, ...env }, stdio: "ignore" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  for (const script of ["echo x > file", 'echo x > "$TMPDIR/file"', "cat <<< x", "node -e 0", "npm --version", "git diff --no-index file file", "rg --version"]) expect([script, allowed(script)]).toEqual([script, true]);
+  for (const dir of [path.resolve(TASKS_DIR, "../.."), os.homedir(), "/private/tmp", "/opt/homebrew/etc", "/opt/homebrew/var", root]) expect([dir, allowed(`ls ${JSON.stringify(dir)}`)]).toEqual([dir, false]);
+  expect(allowed("cat ../outside")).toBe(false);
+}, 60_000);

@@ -4,7 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { cellKey, readRecords, type RunRecord } from "./run";
+import { cellKey, order, readRecords, type RunRecord } from "./run";
+import { listTasks } from "./tasks";
 
 /** 애매한 답변을 사람이 읽고 내린 판정. 조건 이름을 보지 않고 `startedAt`으로만 가리킨다. */
 export type Review = { startedAt: string; pass: boolean; reason: string };
@@ -12,15 +13,8 @@ type Ratio = { pairs: number; median: number | null };
 type Judgement = { rule: string; conclusion: string; efficiency: { tokens: Ratio; time: Ratio } };
 
 const MIN_PAIRS = 5;
+const isValid = (record: RunRecord) => ["pass", "fail", "timeout"].includes(record.outcome);
 
-/** 칸마다 채점까지 끝난 마지막 기록만 남긴다. */
-export function latest(records: RunRecord[]): RunRecord[] {
-  const cells = new Map<string, RunRecord>();
-  for (const record of records) if (["pass", "fail", "timeout"].includes(record.outcome)) cells.set(cellKey(record), record);
-  return [...cells.values()];
-}
-
-const REPEATS: Record<string, number> = { opencode: 3, codex: 1 };
 const AMBIGUOUS = "answer: ambiguous";
 
 export const needsReview = (record: RunRecord) => record.failed.length === 1 && record.failed[0] === AMBIGUOUS;
@@ -52,8 +46,28 @@ function ratio(records: RunRecord[], value: (record: RunRecord) => number | null
 export const totalTokens = ({ inputTokens, outputTokens }: RunRecord) =>
   inputTokens === null || outputTokens === null ? null : inputTokens + outputTokens;
 
-export function judge(all: RunRecord[], { wrongVersion = false } = {}): Judgement {
-  const records = latest(all).filter((item) => item.repeat <= REPEATS[item.host]!);
+/** 예정된 조합에 유효한 기록이 한 건씩 있는 경우에만 집계한다. */
+export function selectRecords(all: RunRecord[], tasks: string[]) {
+  const expected = [
+    ...order({ host: "opencode", conditions: ["package", "files", "mcp"], tasks, repeats: 3 }),
+    ...order({ host: "codex", conditions: ["files", "mcp"], tasks, repeats: 1 }),
+  ];
+  const cells = new Map(expected.map((spec) => [cellKey(spec), [] as RunRecord[]]));
+  for (const record of all) {
+    if (Number.isInteger(record.repeat) && isValid(record)) cells.get(cellKey(record))?.push(record);
+  }
+  const records: RunRecord[] = [];
+  const missing: string[] = [];
+  const duplicate: string[] = [];
+  for (const [key, items] of cells) {
+    if (items.length === 0) missing.push(key);
+    else if (items.length > 1) duplicate.push(`${key} (${items.length}건)`);
+    else records.push(items[0]!);
+  }
+  return { records, missing, duplicate, pending: records.filter(needsReview) };
+}
+
+export function judge({ records, missing, duplicate, pending }: ReturnType<typeof selectRecords>, { wrongVersion = false } = {}): Judgement {
   const gemma = records.filter((item) => item.host === "opencode");
   const codex = records.filter((item) => item.host === "codex");
   const passes = (items: RunRecord[], condition: string) => items.filter((item) => item.condition === condition && item.outcome === "pass").length;
@@ -62,9 +76,14 @@ export function judge(all: RunRecord[], { wrongVersion = false } = {}): Judgemen
   const result = (rule: string, conclusion: string): Judgement => ({ rule, conclusion, efficiency });
 
   if (wrongVersion) return result("1", "무효. 수정 후 새 회차로 다시 실행한다.");
-  if (gemma.length !== 54 || codex.length !== 12) return result("2", `판정 보류. 기록 Gemma ${gemma.length}/54, Codex ${codex.length}/12`);
-  const unclear = records.filter(needsReview).length;
-  if (unclear > 0) return result("2", `판정 보류. 읽고 판정할 답변 ${unclear}건`);
+  if (missing.length > 0 || duplicate.length > 0) {
+    return result("2", [
+      "판정 보류. 각 조합에 유효한 기록이 1건 있어야 한다.",
+      missing.length > 0 && `누락: ${missing.join(", ")}`,
+      duplicate.length > 0 && `중복: ${duplicate.join(", ")}`,
+    ].filter(Boolean).join("\n"));
+  }
+  if (pending.length > 0) return result("2", `판정 보류. 읽고 판정할 답변 ${pending.length}건`);
   const [files, mcp] = [passes(gemma, "files"), passes(gemma, "mcp")];
   if (files < 6 && mcp < 6) return result("3", "판정 보류. 모델이 과제를 수행하기 어렵다.");
   if (!(mcp - files >= 2 || (mcp >= files && efficient))) {
@@ -80,8 +99,7 @@ const median = (values: number[]) => {
   return sorted.length === 0 ? null : (sorted[Math.floor((sorted.length - 1) / 2)]! + sorted[Math.ceil((sorted.length - 1) / 2)]!) / 2;
 };
 
-export function tables(all: RunRecord[]): string {
-  const records = latest(all);
+export function tables(records: RunRecord[]): string {
   const lines: string[] = [];
   for (const host of ["opencode", "codex"] as const) {
     const own = records.filter((item) => item.host === host);
@@ -108,15 +126,17 @@ async function main() {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { "wrong-version": { type: "boolean", default: false } } });
   const dir = path.resolve(`.local/eval/round-${positionals[0] ?? "1"}-main`);
   const reviews = JSON.parse(await readFile(path.join(dir, "reviews.json"), "utf8").catch(() => "[]")) as Review[];
-  const records = applyReviews(await readRecords(dir), reviews);
-  const pending = latest(records).filter(needsReview);
+  const selected = selectRecords(applyReviews(await readRecords(dir), reviews), await listTasks());
+  const { records, pending } = selected;
+  const judgement = judge(selected, { wrongVersion: values["wrong-version"] });
   if (pending.length > 0) {
     console.log("reviews.json에 판정을 적어야 하는 답변(조건 이름은 가림):");
     for (const record of pending) console.log(`\n[${record.startedAt}]\n${record.finalAnswer}`);
+    console.log(JSON.stringify(judgement, null, 2));
     return;
   }
   console.log(tables(records));
-  console.log(JSON.stringify(judge(records, { wrongVersion: values["wrong-version"] }), null, 2));
+  console.log(JSON.stringify(judgement, null, 2));
   for (const record of records.filter((item) => item.outcome !== "pass")) {
     console.log(`${cellKey(record)} ${record.outcome} ${(record.failed[0] ?? record.stopReason).slice(0, 160)}`);
   }

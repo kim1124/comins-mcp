@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 
 import { loadBundle, sha256 } from "../src/bundle";
 import { grade } from "./grade";
-import { HOSTS, type Condition, type Host, type HostName } from "./hosts";
+import { childEnv } from "./env";
+import { EVAL_VERSION, HOSTS, type Condition, type Host, type HostName } from "./hosts";
 import { EVAL_DIR, hashPaths, listFiles, listTasks, LOCK_FILE, TASKS_DIR, taskHashes, TEMPLATE_DIR, writeStartApp } from "./tasks";
 
 export type RunSpec = { host: HostName; condition: Condition; task: string; repeat: number };
@@ -28,12 +29,14 @@ export type RunRecord = RunSpec & {
   sharedHash: string;
   bundleHash: string;
   serverHash: string;
+  /** 실행기와 호스트 설정. 1회차 기록에는 없다. */
+  harnessHash?: string;
   startedAt: string;
 };
 export type RunOptions = { outDir: string; host?: Host; timeoutMs?: number };
 
 const REPO = path.dirname(EVAL_DIR);
-const BUNDLE_DIR = path.join(REPO, "bundles/comins-table/0.2.3");
+const BUNDLE_DIR = path.join(REPO, "bundles/comins-table", EVAL_VERSION);
 const TIMEOUT_MS = 5 * 60_000;
 const execFileAsync = promisify(execFile);
 
@@ -69,12 +72,18 @@ for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]] as const) {
   });
 }
 
+/** `npm run`이 PATH에 넣는 저장소 경로도 뺀다. */
+function agentEnv(): NodeJS.ProcessEnv {
+  const PATH = (process.env.PATH ?? "").split(path.delimiter).filter((dir) => !dir.startsWith(REPO)).join(path.delimiter);
+  return { ...childEnv(), PATH };
+}
+
 type ProcessResult = { stdout: string; stderr: string; code: number | null; timedOut: boolean };
 
 function execute(command: string, args: string[], cwd: string, env: Record<string, string>, timeoutMs: number) {
   return new Promise<ProcessResult>((resolve, reject) => {
     // 새 프로세스 그룹으로 띄워 하위 프로세스까지 함께 끝낸다.
-    const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"], detached: true });
+    const child = spawn(command, args, { cwd, env: { ...agentEnv(), ...env }, stdio: ["ignore", "pipe", "pipe"], detached: true });
     const stop = () => {
       try {
         process.kill(-child.pid!, "SIGKILL");
@@ -131,6 +140,7 @@ async function versions(task: string, host: Host) {
     sharedHash: hashes._shared!,
     bundleHash: sha256(await readFile(path.join(BUNDLE_DIR, "manifest.json"))),
     serverHash: await hashPaths(["bundle.ts", "search.ts", "tools.ts", "server.ts"].map((name) => path.join(REPO, "src", name))),
+    harnessHash: await hashPaths(["run.ts", "hosts.ts", "env.ts"].map((name) => path.join(EVAL_DIR, name))),
   };
 }
 
@@ -227,12 +237,17 @@ export const cellKey = ({ host, condition, task, repeat }: RunSpec) => [host, co
 
 /** 끝나지 않은 칸만 실행한다. 환경 문제가 나면 원인을 고칠 수 있게 멈춘다. */
 export async function runBatch(cells: RunSpec[], options: RunOptions): Promise<void> {
-  const finished = (await readRecords(options.outDir)).filter(isDone).filter((record) => cells.some((cell) => cellKey(cell) === cellKey(record)));
-  if (finished.length > 0) {
-    const host = options.host ?? HOSTS[cells[0]!.host];
+  const records = await readRecords(options.outDir);
+  const finished = records.filter(isDone).filter((record) => cells.some((cell) => cellKey(cell) === cellKey(record)));
+  if (records.length > 0) {
+    const name = cells[0]!.host;
+    const host = options.host ?? HOSTS[name];
     const environment = (await host.prepare()) ?? "";
-    for (const record of finished) {
-      const current = Object.entries({ ...(await versions(record.task, host)), environment });
+    // 다른 호스트나 무효 기록도 같은 회차이므로 함께 비교한다.
+    for (const record of records) {
+      const { model, ...shared } = await versions(record.task, host);
+      const sameHost = record.host === name;
+      const current = Object.entries({ ...shared, ...(sameHost && { model }), ...(sameHost && record.outcome !== "env-error" && { environment }) });
       const changed = current.filter(([key, value]) => record[key as keyof RunRecord] !== value).map(([key]) => key);
       if (changed.length > 0) throw new Error(`기존 기록과 ${changed.join(", ")} 값이 다릅니다. 새 회차로 실행하세요.`);
     }

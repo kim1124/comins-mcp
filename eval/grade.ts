@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { classifyPivotAnswer } from "./answer";
+import { childEnv } from "./env";
 import { EVAL_DIR, SUPPORT_DIR, TEMPLATE_DIR } from "./tasks";
 
 export type GradeInput = { taskId: string; appDir: string; finalAnswer: string };
@@ -12,7 +13,7 @@ export type GradeResult = { pass: boolean; failed: string[] };
 
 function exec(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = {}) {
   return new Promise<{ code: number | null; output: string }>((resolve, reject) => {
-    const child = spawn(command, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(command, args, { cwd, env: { ...childEnv(), ...env }, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout.on("data", (chunk) => (output += chunk));
     child.stderr.on("data", (chunk) => (output += chunk));
