@@ -1,0 +1,318 @@
+[
+ {
+  "package": "comins-sortable",
+  "framework": "react",
+  "query": "아이템을 드래그해서 놓으면 자꾸 원래 위치로 되돌아가면서 state-not-committed 에러가 발생하는데 상태 업데이트를 어떻게 연결해야 하나요?",
+  "sections": [
+   "01-quick-start#빠른-시작",
+   "04-react#react-어댑터"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vue",
+  "query": "@change 리스너 안에서 유효성 검사를 하다가 예외를 던졌는데 드래그가 롤백되지 않고 그냥 적용돼 버립니다. 변경을 막으려면 어디서 검증해야 하나요?",
+  "sections": [
+   "05-vue#vue-이벤트-오류"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "svelte",
+  "query": "서로 다른 두 리스트 사이에서 항목을 옮기고 싶은데 스코프를 어떻게 공유하나요? 리스트 안에 정렬되면 안 되는 고정 요소가 섞여 있을 때 제외하는 방법도 궁금합니다.",
+  "sections": [
+   "06-svelte#svelte-어댑터"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vanilla",
+  "query": "드래그할 때 출발 목록의 원본은 그대로 유지하고 도착 목록에 복제본만 추가하고 싶습니다. 새 DOM 요소를 만들어 넘길 때 지켜야 할 조건이 있나요?",
+  "sections": [
+   "08-copy-clone#복제",
+   "08-copy-clone#전체-예제"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "react",
+  "query": "카드 본문의 텍스트는 마우스로 긁어서 복사할 수 있게 두고, 왼쪽 드래그 아이콘 버튼을 잡았을 때만 순서 변경이 시작되게 하려면 어떻게 설정하나요?",
+  "sections": [
+   "09-handle-acceptance#핸들과-수락-정책",
+   "09-handle-acceptance#전체-예제"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vue",
+  "query": "긴 목록에서 항목을 잡고 아래쪽 경계로 가져가도 자동 스크롤이 동작하지 않습니다. 스크롤 컨테이너에 필요한 조건이나 동작 방식이 있나요?",
+  "sections": [
+   "10-animation-auto-scroll#전체-예제"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "svelte",
+  "query": "계층형 트리 목록에서 상위 폴더를 자기 하위 폴더 안으로 드롭하지 못하게 막고, 이동 결과를 불변 트리 상태에 한 번에 반영하는 방법이 있나요?",
+  "sections": [
+   "12-nested-tree#중첩-목록과-tree",
+   "12-nested-tree#전체-예제"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vanilla",
+  "query": "드래그할 때 마우스를 따라다니는 미리보기나 삽입 위치 표시를 기본 점선 대신 직접 만든 커스텀 DOM으로 렌더링하고 싶은데 메모리 누수 없이 정리하는 법을 알려주세요.",
+  "sections": [
+   "13-placeholder#사용자-콘텐츠-렌더링"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "react",
+  "query": "Ctrl이나 Shift로 여러 카드를 동시에 선택해 한꺼번에 이동시키거나, 그리드에서 주변 항목을 밀어내지 않고 두 카드 자리만 맞바꾸는 기능이 있나요?",
+  "sections": [
+   "16-advanced-sorting#다중-선택과-텍스트-복사",
+   "16-advanced-sorting#삽입과-스왑의-차이"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vue",
+  "query": "How do I render a custom component or semantic ul element as the sortable container while keeping static header and footer items outside the sortable list?",
+  "sections": [
+   "11-hosts-slots#사용자-host와-slot",
+   "11-hosts-slots#전체-예제"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "svelte",
+  "query": "Dropping into an empty list feels hard to target, and I also need to revoke an already accepted drop destination if application state changes before the user releases the pointer.",
+  "sections": [
+   "07-reorder-transfer#전체-예제",
+   "07-reorder-transfer#놓는-시점의-수락-판정"
+  ]
+ },
+ {
+  "package": "comins-sortable",
+  "framework": "vanilla",
+  "query": "How can I block a drag from starting based on runtime conditions, and what happens during rollback if my app deletes or moves an item while a drag is active?",
+  "sections": [
+   "14-lifecycle-errors#전체-예제",
+   "14-lifecycle-errors#0-1-8-변경-사항"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "사용자가 대시보드 위젯을 옮기고 리사이즈한 결과를 서버에 저장했다가 다음에 다시 불러오고 싶습니다. 화면 크기별로 바뀐 컬럼 배치까지 같이 보존하려면 어떤 함수를 쓰나요?",
+  "sections": [
+   "05-persistence#영속화",
+   "05-persistence#컬럼별-캐시와-이전-버전-입력"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "Vue 3에서 대시보드 그리드를 붙였는데 위젯을 드래그해도 상태가 유지되지 않고, 기본 헤더 버튼 대신 커스텀 액션 버튼을 넣고 싶습니다.",
+  "sections": [
+   "15-core-and-vue#vue-설치와-최소-controlled-grid",
+   "15-core-and-vue#react와-vue-대응"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "대시보드에 무거운 차트 위젯이 많아서 스크롤로 화면에 보일 때만 렌더링하고 싶은데, 상단 요약 위젯 하나만 처음부터 바로 그리게 예외 처리할 수 있나요?",
+  "sections": [
+   "09-lazy-rendering#지연-렌더링",
+   "02-controlled-state-and-crud#위젯-모델"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "브라우저 너비에 따라 12컬럼, 6컬럼, 1컬럼으로 자동 전환되게 설정하고 싶은데 컬럼이 바뀔 때 상태와 직렬화 결과가 어긋나지 않게 맞추는 법이 궁금합니다.",
+  "sections": [
+   "06-responsive-layouts#반응형-레이아웃",
+   "06-responsive-layouts#엔진-옵션과-창-너비-breakpoint"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "옆 사이드바 팔레트에서 새 위젯을 끌어다 대시보드에 추가하거나, 두 개의 그리드 사이에서 위젯을 이동·복사하려면 어떤 흐름으로 상태를 반영해야 하나요?",
+  "sections": [
+   "08-palette-and-grid-transfer#팔레트와-그리드-전송",
+   "08-palette-and-grid-transfer#전송과-외부-드롭"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "위젯 크기를 드래그로 조절하는 동안 안에 들어있는 차트나 캔버스가 실제 픽셀 크기에 맞춰 실시간으로 다시 그려지게 하려면 어떤 이벤트를 구독해야 하나요?",
+  "sections": [
+   "10-events-and-content-resize#이벤트와-content-resize"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "특정 위젯만 이동과 리사이즈를 못 하게 잠그고 싶고, 버튼 클릭으로 위젯 크기를 코드에서 조절할 때 예전 최대화 메서드 대신 무엇을 써야 하나요?",
+  "sections": [
+   "03-widget-interactions-and-actions#위젯-조작과-액션",
+   "03-widget-interactions-and-actions#명시적-크기-조절-복원과-제목-더블-클릭"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "셀 높이나 위젯 간격, float 모드, 리사이즈 핸들 방향을 커스터마이징하고 싶은데 실행 중에 바꿔도 그리드가 유지되는 옵션과 재초기화되는 옵션이 따로 있나요?",
+  "sections": [
+   "11-engine-options#엔진-옵션",
+   "11-engine-options#엔��-옵션-갱신"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "한 행에 남은 가로 빈 공간을 위젯 너비로 자동 채우거나, 흐트러진 위젯들을 위에서부터 차례대로 깔끔하게 재정렬하는 명령이 있나요?",
+  "sections": [
+   "04-columns-arrange-and-reset#컬럼-정렬-초기화"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "How can I check if a grid region is empty or fits within maxRow before adding a widget, and how does the grid handle Vue KeepAlive deactivation?",
+  "sections": [
+   "12-advanced-gridstack-access#고급-gridstack-접근",
+   "15-core-and-vue#수명주기와-고급-기능"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "react",
+  "query": "I want to detect when a user drags a widget out of the grid and drops it onto an external trash bin element so I can remove it from my state.",
+  "sections": [
+   "07-external-drop-targets#외부-html-드롭-대상"
+  ]
+ },
+ {
+  "package": "comins-grid-layout",
+  "framework": "vue",
+  "query": "Can I override the grid theme colors and border radius with CSS variables without global resets, and are Shadow DOM external targets supported?",
+  "sections": [
+   "13-styling-accessibility-and-boundaries#스타일-접근성-지원-경계",
+   "13-styling-accessibility-and-boundaries#지원-경계"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vanilla",
+  "query": "특정 HTML 영역을 이미지로 캡처해서 파일 다운로드 링크를 만들려고 합니다. 다운로드용 Blob URL과 내부 캡처 자원은 언제 어떻게 해제해야 안전한가요?",
+  "sections": [
+   "01-quick-start#첫-캡처와-파일-저장",
+   "03-frameworks#vanilla-javascript"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "react",
+  "query": "StrictMode에서 개발 중 effect가 두 번 실행될 때 캡처 세션이 꼬이거나, 컴포넌트가 언마운트된 뒤 늦게 도착한 캡처 결과로 상태가 갱신되는 걸 막으려면 어떻게 구현하나요?",
+  "sections": [
+   "03-frameworks#react"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vue",
+  "query": "Vue 전용 어댑터 패키지가 따로 있는지 궁금하고, 화면 렌더가 끝난 뒤 캡처를 시작하고 컴포넌트가 제거될 때 정리하는 권장 패턴을 알고 싶습니다.",
+  "sections": [
+   "03-frameworks#vue"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "svelte",
+  "query": "Svelte에서 요소 참조를 받아 DOM 업데이트 이후에 안전하게 캡처를 실행하고, 컴포넌트가 파괴될 때 진행 중인 작업을 취소하려면 어떻게 연결하나요?",
+  "sections": [
+   "03-frameworks#svelte"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vanilla",
+  "query": "화면 안의 외부 이미지나 웹 폰트 때문에 캡처가 실패합니다. 특정 도메인 요청만 허용하거나 이미 앱에 캐시해 둔 Blob 데이터를 직접 넘겨줄 수 있나요?",
+  "sections": [
+   "05-resources#네트워크-정책",
+   "05-resources#resolver로-바이트-제공"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "react",
+  "query": "한 번 캡처한 결과로 A4 300 PPI 인쇄용 이미지와 SVG를 둘 다 생성하고 싶습니다. JPEG로 뽑을 때 투명 배경이나 quality 옵션에 주의할 점도 알려주세요.",
+  "sections": [
+   "01-quick-start#출력-크기-변경",
+   "04-output-options#크기-용지",
+   "04-output-options#배치-포맷"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vue",
+  "query": "캡처하려는 영역에 canvas나 iframe, 인라인 SVG가 포함되면 에러가 나는데 어떤 요소까지 지원되고 최대 노드 수나 자원 용량 제한은 얼마인가요?",
+  "sections": [
+   "05-resources#정적-html-범위",
+   "05-resources#자원-출력-한도"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "svelte",
+  "query": "레티나 디스플레이에서 뽑은 PNG 해상도가 생각보다 작고, 캡처 도중 사용자가 화면을 이탈하거나 버튼을 다시 누르면 BUSY 오류가 계속 남아 있습니다.",
+  "sections": [
+   "06-lifecycle-errors#다운로드-배율-파일-형식",
+   "06-lifecycle-errors#취소와-해제"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vanilla",
+  "query": "캡처 진행 중에 화면 DOM이 바뀌어서 SOURCE_CHANGED 오류가 발생하는데, 오류 코드와 단계별로 원인을 분기해서 처리하려면 어떤 값을 확인해야 하나요?",
+  "sections": [
+   "05-resources#캡처-중-상태와-svg-검증",
+   "06-lifecycle-errors#오류별-확인",
+   "09-public-api#captureerror"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "react",
+  "query": "Why do I get an OUTPUT_LIMIT error even when my requested downscaled raster output is small, and what are the exact canvas pixel limits?",
+  "sections": [
+   "04-output-options#한도-소유권"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "vue",
+  "query": "Can I compute A4 or JIS B4 pixel dimensions on the server without a DOM, and is running capture() itself supported during SSR?",
+  "sections": [
+   "01-quick-start#별도-애플리케이션에-설치",
+   "09-public-api#papersize-name-options",
+   "09-public-api#capture-target-options"
+  ]
+ },
+ {
+  "package": "comins-capture",
+  "framework": "svelte",
+  "query": "Does comins-capture support region cropping, tiled output, full-page capture, or Shadow DOM, and what browsers are currently verified?",
+  "sections": [
+   "08-browser-support#제공-범위-0-0-1-0-0-2-공통",
+   "08-browser-support#현재-공개-버전-0-0-2"
+  ]
+ }
+]

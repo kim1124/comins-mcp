@@ -1,8 +1,11 @@
+export type Framework = "react" | "vue" | "svelte" | "vanilla" | "core";
+
 export type Source = {
   package: string;
   version: string;
-  framework: "react";
+  framework: Framework;
   commit: string;
+  guideCommit?: string;
   tarball: string;
   integrity: string;
   /** 기능 목록에는 미지원으로 남아 있지만 같은 커밋의 가이드가 지원한다고 설명하는 기능. */
@@ -29,4 +32,72 @@ export const SOURCES: Source[] = [
     // 01-quick-start.md의 "서버 렌더링과 hydration"과 CHANGELOG 0.2.4가 지원 범위를 설명한다.
     supported: ["ssr"],
   },
+  {
+    package: "comins-table",
+    version: "0.2.6",
+    framework: "react",
+    commit: "067c5a51f1c9bb15ff23ad3289265c5c3084e6c6",
+    tarball: "https://registry.npmjs.org/comins-table/-/comins-table-0.2.6.tgz",
+    integrity: "sha512-T2/+SBKT1W/ZcaZ9DbomkTSPgBMCFR/P93rfjEvuGTZ85gLWIKp09ip2I73t4O8XWG+vuN76bld4zM/l0tdXkA==",
+    // 0.2.5와 같은 이유다. 기능 목록만 미지원으로 남아 있다.
+    supported: ["ssr"],
+  },
+  {
+    package: "comins-grid-layout",
+    version: "0.3.1",
+    framework: "react",
+    commit: "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+    tarball: "https://registry.npmjs.org/comins-grid-layout/-/comins-grid-layout-0.3.1.tgz",
+    integrity: "sha512-No6VYzaymDNb0N+lnBhWHeZG6WTSV3ZY+mugFovQW0KoiN69RAb+8c6vrcrSAupbsRMkvjJqzSAH97cPUWIHnA==",
+  },
+  {
+    package: "comins-sortable",
+    version: "0.1.8",
+    framework: "react",
+    commit: "8614cf34a3404d52af542363e19d3ab4efb301b3",
+    tarball: "https://registry.npmjs.org/comins-sortable/-/comins-sortable-0.1.8.tgz",
+    integrity: "sha512-2u6akDKtQR0vs/1mBs3Ep0CJKFo8XLzNjE+m5cFNAezLV+lWgEedKRfRd75pCLotKwjFBT3lNWc36blz4On5uA==",
+  },
+  {
+    package: "comins-capture",
+    version: "0.0.2",
+    framework: "react",
+    // 배포 직후 설치 예제를 0.0.2로 바로잡은 문서 전용 후속 커밋.
+    guideCommit: "8feb196357d6c49033c748c086e99fec12ea2e48",
+    commit: "79a40ad8384aa6bacfef25ed231051b98a68946d",
+    tarball: "https://registry.npmjs.org/comins-capture/-/comins-capture-0.0.2.tgz",
+    integrity: "sha512-B53in/GfK3me6tJWC4JHQfe2tK7ephWF0VPuB6AHkVgL+IgRRg0/fJhaJgp4QGdoLZahUiNDvCgObld0AzccPA==",
+  },
 ];
+
+// 루트가 가리키는 어댑터는 제품마다 다르다. 목록에 없는 진입점은 해당 문맥에 노출하지 않는다.
+type Profile = {
+  directory: string;
+  entries: Partial<Record<Framework, string[]>>;
+};
+export const PRODUCTS: Record<string, Profile> = {
+  "comins-table": { directory: "data-table", entries: { react: [".", "./core", "./xlsx", "./clipboard", "./selection"] } },
+  "comins-sortable": {
+    directory: "sortable",
+    entries: {
+      react: ["./react", "./core"], vue: ["./vue", "./core"], svelte: ["./svelte", "./core"],
+      vanilla: [".", "./core"], core: ["./core"],
+    },
+  },
+  "comins-grid-layout": {
+    directory: "grid-layout",
+    entries: { react: [".", "./react", "./core"], vue: ["./vue", "./core"], core: ["./core"] },
+  },
+  "comins-capture": {
+    directory: "capture",
+    entries: { react: ["."], vue: ["."], vanilla: ["."], svelte: ["."] },
+  },
+};
+
+export function frameworks(name: string): Framework[] {
+  return Object.keys(PRODUCTS[name]!.entries) as Framework[];
+}
+
+export function apiFile(name: string, framework: Framework): string {
+  return framework === "react" || name === "comins-capture" ? "api.json" : `api-${framework}.json`;
+}

@@ -19,7 +19,20 @@
 
 ## 소개와 요구 사항
 
-comins-mcp는 앱에 설치한 Comins 버전에 맞는 문서와 API 선언을 찾는 로컬 stdio MCP 서버다. React용 `comins-table` **0.2.3**, **0.2.5**의 문서와 선언이 들어 있다. 수록한 가이드 본문은 한국어다.
+comins-mcp는 앱에 설치한 Comins 버전에 맞는 한국어 가이드와 API 선언을 찾는 로컬 stdio MCP 서버다. 아래 표는 서버 0.2.0에 수록한 자료다. 0.1.1까지는 React용 Table만 제공한다.
+
+| npm | version | framework |
+| --- | --- | --- |
+| `comins-table` | `0.2.3`, `0.2.5`, `0.2.6` | `react` |
+| `comins-sortable` | `0.1.8` | `vanilla`, `react`, `vue`, `svelte`, `core` |
+| `comins-grid-layout` | `0.3.1` | `react`, `vue`, `core` |
+| `comins-capture` | `0.0.2` | `vanilla`, `react`, `vue`, `svelte` |
+
+패키지를 생략하면 Table, 프레임워크를 생략하면 React로 조회한다. Capture는 모든 환경에서 같은 루트 API를 사용하며 연동 예제가 다르다. 아래는 Vue에서 Sortable을 조회하는 도구별 입력이다. 실제 호출에는 첫 응답의 `contextId`를 사용한다.
+
+1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.8","framework":"vue"}`
+2. `comins_search` → `{"contextId":"comins-sortable@0.1.8/vue","query":"SortableRoot"}`
+3. `comins_read` → `{"contextId":"comins-sortable@0.1.8/vue","id":"SortableRoot"}`
 
 Node.js 22 이상, `npx`를 포함한 npm, 로컬 stdio MCP 서버를 실행할 수 있는 AI 코딩 호스트가 필요하다.
 
@@ -161,7 +174,7 @@ API를 사용하기 전에 질문에 맞는 절을 읽는다. 검색에는 비�
 
 ## 서버 버전 고정과 업데이트
 
-예시처럼 서버 버전을 생략하면 `npx`가 프로젝트에 이미 설치된 버전을 쓸 수 있다. 최신 릴리스를 쓰려면 `comins-mcp@latest`를, 여러 환경에서 같은 버전을 쓰려면 `comins-mcp@0.1.1`처럼 버전을 적는다. 이 값은 서버 버전이고, `comins_resolve`에 넘기는 버전은 앱에 설치된 라이브러리의 버전이다.
+예시처럼 서버 버전을 생략하면 `npx`가 프로젝트에 이미 설치된 버전을 쓸 수 있다. 최신 릴리스를 쓰려면 `comins-mcp@latest`를, 여러 환경에서 같은 버전을 쓰려면 `comins-mcp@0.2.0`처럼 버전을 적는다. 이 값은 서버 버전이고, `comins_resolve`에 넘기는 버전은 앱에 설치된 라이브러리의 버전이다.
 
 고정한 서버를 업데이트하려면 호스트 설정의 버전을 바꾼다. 호스트를 다시 연 뒤 연결을 확인하고 앱의 버전으로 첫 조회를 다시 실행한다. 문서 묶음은 서버 패키지와 함께 배포된다. npm에는 배포 패키지의 README가 표시되므로 저장소의 README 수정은 다음 배포 때 반영된다. [npm 패키지 README 문서](https://docs.npmjs.com/about-package-readme-files/)
 
@@ -198,6 +211,12 @@ npm run eval:selfcheck
 
 [설계](https://github.com/kim1124/comins-mcp/blob/main/docs/design.md)와 [평가 기록](https://github.com/kim1124/comins-mcp/blob/main/docs/evaluation.md)은 한국어다.
 
+유지보수 시 `npm run check:latest`로 npm에 접속해 각 제품의 최신 버전과 무결성을 확인한다. 묶음을 다시 만들 때는 제품 저장소들이 있는 상위 경로를 지정한다.
+
+```sh
+COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.8
+```
+
 ## 라이선스
 
-[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 수록한 `comins-table` 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [0.2.3 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.3/docs/LICENSE) · [0.2.5 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.5/docs/LICENSE)
+[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 네 제품에서 수록한 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [0.2.3 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.3/docs/LICENSE) · [0.2.5 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.5/docs/LICENSE)

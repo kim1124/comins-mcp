@@ -5,6 +5,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync
 import os from "node:os";
 import path from "node:path";
 
+import { frameworks, SOURCES } from "../src/sources";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
@@ -18,10 +19,10 @@ try {
   run(["pack", "--pack-destination", temp], process.cwd());
   const tarball = path.join(temp, readdirSync(temp).find((name) => name.endsWith(".tgz"))!);
   const files = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" }).trim().split("\n").map((name) => name.replace(/^package\//, ""));
-  const unexpected = files.filter((name) => !/^(package\.json|README\.md|LICENSE|dist\/[\w-]+\.js|bundles\/[\w-]+\/[\d.]+\/(docs\/)?[\w.-]+)$/.test(name));
+  const unexpected = files.filter((name) => !/^(package\.json|README\.md|CHANGELOG\.md|docs\/ko\/README\.md|LICENSE|dist\/[\w-]+\.js|bundles\/[\w-]+\/[\d.]+\/(docs\/)?[\w.-]+)$/.test(name));
   if (unexpected.length > 0) throw new Error(`배포하면 안 되는 파일입니다: ${unexpected.join(", ")}`);
 
-  const missing = ["README.md", "LICENSE", "dist/server.js", ...readdirSync("bundles/comins-table").map((name) => `bundles/comins-table/${name}/docs/LICENSE`)].filter((name) => !files.includes(name));
+  const missing = ["README.md", "docs/ko/README.md", "CHANGELOG.md", "LICENSE", "dist/server.js", ...SOURCES.map(s => `bundles/${s.package}/${s.version}/docs/LICENSE`)].filter((name) => !files.includes(name));
   if (missing.length > 0) throw new Error(`배포 파일에 없습니다: ${missing.join(", ")}`);
 
   writeFileSync(path.join(temp, "package.json"), '{ "private": true }');
@@ -49,11 +50,21 @@ try {
       return data;
     };
     if (client.getServerVersion()?.version !== version) throw new Error("서버가 알리는 버전이 package.json과 다릅니다.");
-    for (const table of readdirSync("bundles/comins-table")) {
-      const { contextId } = await call("comins_resolve", { version: table });
-      const { items } = await call("comins_search", { contextId, query: "컬럼 고정" });
-      await call("comins_read", { contextId, id: items![0]!.id });
+    const defaults = await call("comins_resolve", { version: "0.2.5" });
+    if (defaults.contextId !== "comins-table@0.2.5/react") throw new Error(`생략 시 기본값이 다릅니다: ${defaults.contextId}`);
+    let count = 0;
+    for (const source of SOURCES) {
+      for (const framework of frameworks(source.package)) {
+        const input = { package: source.package, version: source.version, framework };
+        const { contextId } = await call("comins_resolve", input);
+        if (contextId !== `${source.package}@${source.version}/${framework}`) throw new Error("설치본 문맥 불일치");
+        const query = source.package === "comins-table" ? "컬럼 고정" : "빠른 시작";
+        const { items } = await call("comins_search", { contextId, query });
+        await call("comins_read", { contextId, id: items![0]!.id });
+        count++;
+      }
     }
+    console.log(`설치본 조회 확인 완료: ${count}개 조합`);
   } finally {
     await client.close();
   }

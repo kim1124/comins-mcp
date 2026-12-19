@@ -1,0 +1,709 @@
+[
+ {
+  "id": "01-quick-start#시작하기",
+  "title": "시작하기",
+  "heading": "시작하기",
+  "body": "0.0.2의 정적 HTML·단일 출력 계약을 설명합니다. Node.js 24 이상과 npm이 필요합니다. [지원 상태](08-browser-support.md)의 실제 Chrome 검증 범위와 제한을 먼저 확인하십시오.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "01-quick-start#저장소에서-실행",
+  "title": "시작하기",
+  "heading": "저장소에서 실행",
+  "body": "저장소 루트에서 실행합니다.\n\n```sh\nnpm ci --ignore-scripts\nnpm run verify\nnpm run dev\n```\n\n기본 주소는 `로컬 서버`입니다. 다른 포트를 사용하려면 `CAPTURE_PORT=6014 npm run dev`를 실행합니다. 소스 수정 후 다시 빌드해야 하며 현재 서버는 HMR을 제공하지 않습니다.\n\nHTML을 file URL로 직접 여는 대신 개발 서버를 사용합니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 9
+  }
+ },
+ {
+  "id": "01-quick-start#샘플-출력",
+  "title": "시작하기",
+  "heading": "샘플 출력",
+  "body": "1. 파일 형식에서 PNG·JPEG·WebP·SVG를 선택합니다.\n2. 원본·2배·사용자 크기·용지 규격을 선택합니다. 용지는 ISO/JIS와 PPI를 선택할 수 있습니다.\n3. 이미지 만들기를 누르고 출력 크기와 미리보기를 확인합니다.\n4. 파일 저장 링크로 브라우저에서 결과를 저장합니다.\n\n고정 샘플을 공개 capture API로 캡처합니다. 임의 URL·사용자 HTML 입력은 없습니다. 자원 준비·검증 SVG·목표 크기 렌더링·snapshot 해제를 같은 제품 경로로 실행합니다. [Playground 설정 계약](07-playground.md)과 [공개 API](09-public-api.md)를 참고하십시오.\n\n프레임워크 예제는 `npm run test:frameworks`로 실제 tarball 설치본을 구성합니다. [브라우저 소비 재현](03-frameworks.md)의 후속 절차가 필요합니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 23
+  }
+ },
+ {
+  "id": "01-quick-start#별도-애플리케이션에-설치",
+  "title": "시작하기",
+  "heading": "별도 애플리케이션에 설치",
+  "body": "소비 애플리케이션에 공개 registry의 정확한 버전을 설치합니다.\n\n```sh\nnpm install --ignore-scripts comins-capture@0.0.2\n```\n\nESM 패키지의 `comins-capture` 루트에서만 import합니다. 브라우저용 bundler가 이 import를 처리해야 합니다. native script에서 bare import를 바로 사용하지 않으며 저장소 Playground는 자체 import map을 제공합니다. 별도 framework adapter 패키지는 없습니다.\n\n패키지 import와 `paperSize`는 DOM 없이 사용할 수 있습니다. `capture`는 클라이언트에서만 실행하고 대상은 현재 document에 연결된 크기가 있는 HTMLElement여야 합니다.",
+  "symbols": [
+   "capture",
+   "paperSize"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 34
+  }
+ },
+ {
+  "id": "01-quick-start#첫-캡처와-파일-저장",
+  "title": "시작하기",
+  "heading": "첫 캡처와 파일 저장",
+  "body": "아래 HTML과 모듈 코드를 소비 애플리케이션에 배치합니다. 버튼과 다운로드 링크는 캡처 대상 밖에 둡니다.\n\n```html\n<section id=\"card\" style=\"width:320px;padding:24px;background:#fff;color:#123\">\n  <h2>정적 문서</h2>\n  <p>Comins Capture 단일 PNG 예제</p>\n</section>\n<button id=\"capture-button\" type=\"button\">PNG 만들기</button>\n<a id=\"capture-download\" hidden>PNG 저장</a>\n```\n\n```js\nimport {capture, CaptureError} from 'comins-capture';\n\nconst target = document.querySelector('#card');\nconst button = document.querySelector('#capture-button');\nconst download = document.querySelector('#capture-download');\nif (!(target instanceof HTMLElement) || !(button instanceof HTMLButtonElement) ||\n    !(download instanceof HTMLAnchorElement)) {\n  throw new Error('예제 요소를 확인하십시오.');\n}\n\nlet downloadUrl;\nlet pending;\nconst clearDownload = () => {\n  download.hidden = true;\n  download.removeAttribute('href');\n  if (downloadUrl) URL.revokeObjectURL(downloadUrl);\n  downloadUrl = undefined;\n};\n\nconst createPng = async () => {\n  button.disabled = true;\n  clearDownload();\n  const controller = new AbortController();\n  pending = controller;\n  let snapshot;\n  try {\n    snapshot = await capture(target, {\n      signal:controller.signal,\n      ready: async () => { await document.fonts.ready; },\n    });\n    const {value: blob} = await snapshot.toBlob({format:'png', signal:controller.signal});\n    if (controller.signal.aborted) return;\n    downloadUrl = URL.createObjectURL(blob);\n    download.href = downloadUrl;\n    download.download = 'capture.png';\n    download.hidden = false;\n  } catch (error) {\n    if (error instanceof CaptureError) console.error(error.code, error.stage);\n    else console.error('예제 실행에 실패했습니다.');\n  } finally {\n    snapshot?.dispose();\n    pending = undefined;\n    button.disabled = false;\n  }\n};\n\nbutton.addEventListener('click', createPng);\nwindow.addEventListener('pagehide', () => {\n  pending?.abort();\n  clearDownload();\n});\n```\n\n모듈은 위 HTML이 렌더된 뒤 실행합니다. 정적 페이지 예제이며 SPA에서는 컴포넌트 해제 때 진행 중 capture를 AbortController로 취소하고 이벤트·Blob URL도 해제해야 합니다. [프레임워크 예제](03-frameworks.md)는 언마운트 중 결과 반영 방지까지 포함합니다.\n\nsnapshot.dispose는 내부 캡처 자원을 정리하며 소비자가 만든 Blob URL을 대신 해제하지 않습니다. 다운로드가 끝나기 전에 URL을 즉시 해제하지 말고 다음 출력·초기화·화면 해제 때 정리하십시오. `toBlob()` 반환값은 `{value, meta}`입니다.\n\n이미지나 웹 폰트를 추가하면 기본 네트워크 deny가 적용됩니다. 대상이 화면에 보이는 것과 캡처용 바이트 확보는 별개입니다. [입력과 자원](05-resources.md)의 resolver·허용 출처 설정을 사용합니다.",
+  "symbols": [
+   "CaptureError",
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 46
+  }
+ },
+ {
+  "id": "01-quick-start#출력-크기-변경",
+  "title": "시작하기",
+  "heading": "출력 크기 변경",
+  "body": "같은 snapshot으로 출력을 바꿀 수 있으며 호출은 하나씩 await합니다.\n\n```js\nconst scaled = await snapshot.toBlob({format:'png', size:{kind:'scale', value:2}});\nconst custom = await snapshot.toCanvas({size:{kind:'pixels', width:800, height:600}});\nconst paper = await snapshot.toBlob({format:'jpeg', size:{kind:'paper', name:'A4'}});\nconst svg = await snapshot.toSvg({size:{kind:'paper', name:'A4'}});\n```\n\n위 코드는 해제 전 snapshot을 전제로 한 옵션 발췌입니다. 기본 A4 래스터는2480×3508px, SVG는210×297mm입니다. `paperSize`의 `standard:'JIS'`와 출력 size의 `system:'jis'`는 서로 다른 옵션 이름입니다. 세부 배치·단위·한도는 [출력 옵션](04-output-options.md)을 따릅니다.",
+  "symbols": [
+   "paperSize"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 119
+  }
+ },
+ {
+  "id": "01-quick-start#기초-함수-실행",
+  "title": "시작하기",
+  "heading": "기초 함수 실행",
+  "body": "```sh\nnode --input-type=module -e \"import { paperSize } from './dist/index.js'; console.log(paperSize('A4'));\"\n```\n\n예상 결과는 `{ width: 2480, height: 3508 }`입니다.\n\n소비 애플리케이션에서는 `import {paperSize} from 'comins-capture'`를 사용합니다. 캡처 자체의 SSR 실행은 지원하지 않습니다.",
+  "symbols": [
+   "capture",
+   "paperSize"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/01-quick-start.md",
+   "line": 132
+  }
+ },
+ {
+  "id": "02-core-concepts#엔진과-출력-구조",
+  "title": "엔진과 출력 구조",
+  "heading": "엔진과 출력 구조",
+  "body": "0.0.2는 고정 SnapDOM 3.2.0 최소 수정본을 내부 엔진으로 사용합니다. 공개 API는 엔진 타입·캐시·플러그인을 노출하지 않습니다.\n\n`capture → ready → DOM 검사 → 자원 준비 → 엔진 직렬화 → SVG 검증·원본 변경 검사 → snapshot → 단일 출력` 순서입니다.\n\n- `src/core/dom.ts`가 공개 capture의 제한된 정적 DOM 경로를 구성합니다.\n- `src/engine/dom-adapter.ts`는 준비된 노드를 엔진에 전달하고 SVG만 반환합니다. 원본 엔진 raster exporter는 사용하지 않습니다.\n- `src/output/svg-renderer.ts`는 검증된 SVG에 크기·용지·fit·배경을 적용하고 전체 Canvas 또는 SVG를 생성합니다.\n- `src/geometry/layout.ts`의 고정 계획을 모든 출력에 사용합니다.\n- `src/lifecycle`은 취소·timeout·늦은 결과 폐기와 lease 해제를 관리합니다.\n\n엔진은 capture 호출 시점에 literal dynamic import로 로드하므로 패키지 루트는 DOM 없이 import 가능합니다. 빌드는 고정 입력 해시를 확인해 최소 수정본과 원문 LICENSE·provenance를 생성합니다.\n\ncrop·타일, 실험용 원본 SnapDOM 어댑터, Safari 전용 미완성 출력 wrapper, 부분 성공 경로는 제거했습니다. 단일 출력에도 필요한 SVG clipping과 검증·미지원 입력 거부는 유지합니다. 자체 엔진이나 엔진 자동 fallback은 제공하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/02-core-concepts.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "03-frameworks#프레임워크-연동",
+  "title": "프레임워크 연동",
+  "heading": "프레임워크 연동",
+  "body": "`0.0.2`의 공개 `capture()`를 Vanilla·React·Vue·Svelte에서 소비합니다. 프레임워크별 별도 패키지나 hook export는 없으며 Core는 해당 runtime에 의존하지 않습니다.\n\n| 환경 | 예제 | 렌더·정리 계약 |\n|---|---|---|\n| Vanilla | `examples/frameworks/vanilla.mjs` | 연결된 HTMLElement, 반환 cleanup 호출 |\n| React 19.3.0 | `react.jsx` | ref·사용자 이벤트, effect cleanup, StrictMode setup/cleanup/setup마다 새 session |\n| Vue 3.5.43 | `vue.mjs` | ref·nextTick, onUnmounted |\n| Svelte 5.57.2 | `SvelteCapture.svelte` | tick 이후 bind:this 참조 전달, onDestroy |\n\n공통 `session.mjs`는 예제 소유 helper입니다. AbortController, snapshot, Blob URL을 보유하고 재실행·언마운트 때 정리합니다. 완료 전에 언마운트되면 결과를 UI에 반영하지 않습니다. 소비 애플리케이션에서도 같은 소유권을 유지하십시오. 렌더 안정화는 임의 시간 대기 대신 프레임워크 flush 또는 capture의 ready로 연결합니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "03-frameworks#vanilla-javascript",
+  "title": "프레임워크 연동",
+  "heading": "Vanilla JavaScript",
+  "body": "`vanilla.mjs`의 mountExample은 연결된 HTMLElement를 session에 전달하고 cleanup 함수를 반환합니다. 화면 제거 시 cleanup을 호출해 진행 중 작업·snapshot·Blob URL을 정리합니다. 순수 HTML과 공개 capture만으로 시작하려면 [첫 캡처 예제](01-quick-start.md)를 사용합니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 18
+  }
+ },
+ {
+  "id": "03-frameworks#react",
+  "title": "프레임워크 연동",
+  "heading": "React",
+  "body": "`react.jsx`는 ref로 정적 대상을 보유하고 사용자 이벤트에서 실행합니다. effect setup마다 새 session을 만들고 cleanup에서 해제하므로 StrictMode의 setup→cleanup→setup에도 해제된 session을 재사용하지 않습니다. 프레임워크 DOM 렌더가 끝난 뒤 capture에 전달하고, 언마운트된 결과를 setState에 반영하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 22
+  }
+ },
+ {
+  "id": "03-frameworks#vue",
+  "title": "프레임워크 연동",
+  "heading": "Vue",
+  "body": "`vue.mjs`는 ref 대상을 사용하고 ready에서 nextTick을 기다립니다. onUnmounted에서 session을 해제하고 종료된 session의 결과로 반응형 상태를 갱신하지 않습니다. 별도 `comins-capture/vue` import 대신 루트 capture를 사용합니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 26
+  }
+ },
+ {
+  "id": "03-frameworks#svelte",
+  "title": "프레임워크 연동",
+  "heading": "Svelte",
+  "body": "`SvelteCapture.svelte`는 bind:this로 대상을 받고 tick 이후 session.run을 호출합니다. onDestroy에서 취소·자원 정리를 수행하며 종료된 session의 결과는 반영하지 않습니다. Svelte 전용 action export는 제공하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 30
+  }
+ },
+ {
+  "id": "03-frameworks#재현",
+  "title": "프레임워크 연동",
+  "heading": "재현",
+  "body": "```sh\nnpm run test:frameworks\nnode scripts/framework-server.mjs output/framework-consumer/<출력된-실행-ID>\n```\n\n첫 명령은 로컬 tarball을 별도 디렉터리에 설치하고 타입 검사, 브라우저 bundle, DOM 없는 React/Vue/Svelte SSR을 실행합니다. 브라우저 소비 검사는 자동 통과로 간주하지 않습니다. 표시된 로컬 서버에서 실제 Chrome·Safari로 브라우저 버전을 입력하고 검증 버튼을 눌러야 합니다. 결과는 해당 실행 디렉터리의 results에 기록됩니다. 모든 의존성이 캐시에 있으면 `npm_config_offline=true npm run test:frameworks`로 재현할 수 있습니다.\n\n2026-10-13 실행 UA Chrome 154(정확 runtime patch 미확인)·네이티브 Safari 27.0.1에서 네 예제 모두 PNG 240×120, crop 출력 480×240의 픽셀, A5 SVG mm, 6타일, dispose 오류, Blob URL 해제, 진행 중 언마운트 취소와 재마운트를 통과했습니다. React StrictMode cleanup도 확인했습니다. 설치된 Chrome 정보는 155.0.8059.40이나 결과 JSON의 실제 UA는 `Chrome/154.0.0.0`입니다. 설치 버전을 실행 버전으로 보고한 이전 표기를 정정하며 Chrome 155 실행 지원은 확인되지 않았습니다. 원본 JSON은 보존합니다. 근거는 `output/research/release-acceptance-2026-10-13/browser-version-errata.json`입니다. 제한된 작성 fixture의 결과이며 모든 버전·SSR 캡처·모바일 지원을 뜻하지 않습니다.\n\n정적 DOM·자원 제약은 [입력 계약](05-resources.md), 출력은 [옵션 가이드](04-output-options.md)를 따릅니다.\n\n2026-10-15 소비 fixture에서 crop·타일 호출을 제거하고 전체 대상 custom 480×240 출력을 확인하도록 갱신했습니다. 위 2026-10-13 결과는 정리 전 fixture의 역사입니다. 당시 0.0.1 정리 후보는 실제 실행 UA Chrome 154에서 네 예제 모두 통과했습니다. 정확 runtime patch는 UA에서 미확인이며 Safari는 당시 재실행하지 않았습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/03-frameworks.md",
+   "line": 34
+  }
+ },
+ {
+  "id": "04-output-options#단일-출력-옵션",
+  "title": "단일 출력 옵션",
+  "heading": "단일 출력 옵션",
+  "body": "0.0.2 구현 기준입니다. 모든 출력은 같은 검증 SVG에서 생성하며 원본 DOM을 다시 캡처하지 않습니다. crop·타일 API는 없습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "04-output-options#크기-용지",
+  "title": "단일 출력 옵션",
+  "heading": "크기·용지",
+  "body": "| 출력 | size | 기본값 |\n|---|---|---|\n| Canvas·PNG·JPEG·WebP | `{kind:'scale', value:number \\| 'device'}` | CSS 1배, device는 캡처 당시 DPR |\n| 같은 래스터 출력 | `{kind:'pixels', width, height}` | 양의 정수 px |\n| 같은 래스터 출력 | `{kind:'paper', name, system?, orientation?, ppi?, marginMm?}` | ISO·portrait·300 PPI·여백 0 |\n| SVG 문자열·Blob | `{kind:'css', width, height}` | 원본 CSS 크기 |\n| SVG 문자열·Blob | `{kind:'paper', name, system?, orientation?, marginMm?}` | mm 크기·동일 수치 viewBox. PPI 금지 |\n\nname은 A3/A4/A5/B3/B4/B5, system은 iso/jis입니다. marginMm은 top/right/bottom/left 네 값을 모두 받습니다. 래스터는 mm×PPI÷25.4를 반올림하며 A4 300 PPI는 2480×3508 px, 10 mm 여백은 각 118 px입니다. PPI는 픽셀 계산용이며 파일 DPI 메타데이터를 재작성하지 않습니다.\n\n다음은 portrait 기준 mm 치수이며 landscape는 두 변을 바꿉니다. B열은 ISO와 JIS의 치수가 다르므로 system을 구분해야 합니다.\n\n| 이름 | ISO (mm) | JIS (mm) |\n|---|---|---|\n| A3 | 297×420 | 297×420 |\n| A4 | 210×297 | 210×297 |\n| A5 | 148×210 | 148×210 |\n| B3 | 353×500 | 364×515 |\n| B4 | 250×353 | 257×364 |\n| B5 | 176×250 | 182×257 |\n\nJIS 치수는 [TAKEO의 JIS P0138 치수표](https://takeopaper.com/knowledge/specific)와 [후지필름의 용지 치수표](https://www.fujifilm.com/fb/ja/support/colorprint/howto/paper/size)를 교차 확인했습니다. ISO는 [ISO 216:2007 공개 preview](https://preview.sist.si/sist-preview/36631/c0883203ea25445c9992bb09343620c5/ISO-216-2007.pdf)의 기존 대조 결과를 사용합니다. 이 표는 출력 크기 프리셋이며 종이의 물리적 허용차·측정 조건을 포함한 규격 전체 적합성이나 인증을 보증하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 9
+  }
+ },
+ {
+  "id": "04-output-options#배치-포맷",
+  "title": "단일 출력 옵션",
+  "heading": "배치·포맷",
+  "body": "원본 전체 → 출력 크기·용지 여백 → fit·align 순서로 계산합니다. fit 기본 contain, align 기본 `{x:0.5,y:0.5}`입니다. cover는 넘친 부분을 출력 영역에서 자르고 stretch는 축별 배율을 적용합니다. align 값은 0~1입니다.\n\nbackground 기본 투명, JPEG만 기본 흰색입니다. #RGB/#RGBA/#RRGGBB/#RRGGBBAA, 16개 기본 CSS 색상명(소문자), transparent·null을 받습니다. JPEG의 명시적 투명 배경과 임의 CSS 함수·URL은 거부합니다.\n\nJPEG/WebP quality 기본값은 0.92이며 PNG/SVG에는 지정하지 않습니다. 브라우저 네이티브 인코더가 요청 MIME을 생성하지 못하면 FORMAT_UNSUPPORTED입니다. 다른 형식으로 대체하지 않습니다. SVG는 foreignObject를 포함하며 순수 벡터나 디자인 도구 호환을 보증하지 않습니다.\n\n```js\nconst png = await snapshot.toBlob({\n  format:'png',\n  size:{kind:'paper', name:'A4', ppi:300,\n    marginMm:{top:10,right:10,bottom:10,left:10}},\n  background:'#fff',\n});\nconst svg = await snapshot.toSvg({size:{kind:'paper',name:'A4'}});\n```",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 34
+  }
+ },
+ {
+  "id": "04-output-options#한도-소유권",
+  "title": "단일 출력 옵션",
+  "heading": "한도·소유권",
+  "body": "각 Canvas는 한 변 8192 px·면적 32,000,000 px 이내입니다. 초과 시 OUTPUT_LIMIT이며 자동 축소·분할하지 않습니다. 기존 direct foreignObject/XHTML div·CSS zoom 경로에서 두 축 모두 1 이하이며 적어도 한 축이 1 미만인 래스터 출력은 원본을 배율1 Canvas로 확정한 뒤 축소합니다. 이때 원본의 소수 크기를 각각 올림한 중간 Canvas에도 같은 한도를 할당 전에 검사하므로 최종 출력이 작아도 OUTPUT_LIMIT일 수 있습니다. 실제 이 분기에서만 적용하며 capture 입력 전체의 새 제한은 아닙니다. 소수 원본 크기는 최종 source crop에 유지하고 임시 Canvas는 작업별 finally에서 해제합니다. 기존 reciprocal 경로·실효 배율1·확대는 유지합니다. SVG 축소는 아래 제한된 텍스트 보정을 적용하며, 일반 텍스트 전체의 줄 배치 보존을 보증하지 않습니다. 반환 Canvas와 소비자가 생성한 Blob URL은 소비자가 해제합니다.\n\n출력 meta는 캡처 meta에 width/height/unit(px·css-px·mm), mime, contentRect를 추가합니다. sourceRect는 원본 CSS 영역입니다. crop·totalWidth·totalHeight·타일 메타데이터는 제거했습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 52
+  }
+ },
+ {
+  "id": "04-output-options#svg-축소의-제한된-텍스트-보존",
+  "title": "단일 출력 옵션",
+  "heading": "SVG 축소의 제한된 텍스트 보존",
+  "body": "0.0.2는 직접 foreignObject/CSS zoom SVG 경로의 실효 배율이 두 축 모두 1 미만일 때, 적격한 절대 배치 단일 텍스트와 일반 block의 단일 Text 문단을 원본 배율로 처리한 뒤 기하 축소합니다. mm 출력은 CSS px 환산 후 배율을 판정합니다. 컨테이너의 그림자·클리핑 경로는 유지하며 PNG를 내장하거나 글꼴 크기·폭을 변경하거나 nowrap을 강제하지 않습니다.\n\n적격 범위는 패딩·테두리·요소 자식·생성 콘텐츠·텍스트 효과가 없는 단순 LTR·가로쓰기 텍스트입니다. 절대 배치는 원본 한 줄에 한정하며, 일반 block은 static/relative의 단일 Text 노드로 된 한 줄·여러 줄 문단을 허용합니다. 일반 block은 외부 조상까지 보수적인 block 문맥을 요구하며 flex/grid·table·inline·flow-root·float·다단 등은 보정하지 않습니다. 캡처 내부의 float·음수 margin·박스 밖 효과나 비조상 요소와의 겹침 등 페인트 순서가 달라질 수 있는 문맥도 보정하지 않습니다. 이 조건은 일반 CSS의 효과 영역을 계산하는 기능이 아니며 검증한 제한적 block 문맥만 대상으로 합니다. 혼합 인라인·RTL·원본 transform/zoom 등 비적격 구조에도 기존 경로를 유지합니다. 검사 예산을 초과하면 일반 block 보정을 생략하며 기존 capture 입력 제한은 변경하지 않습니다. fallback 경로의 기존 줄 재배치까지 해결하는 것은 아닙니다. 일반 문단은 원본 used 크기를 유지하고, static의 무시되던 inset을 활성화하지 않으며, 캡처 중 전체 줄 rect 변화도 검사합니다. 원본 배치·글꼴 속성은 캡처 시 불변 데이터로 보관하므로 출력 시 원본 DOM을 다시 읽지 않습니다. 기본 SVG·실효 배율 1·확대·기존 reciprocal 경로·래스터 출력은 이 텍스트 보정의 대상이 아닙니다.\n\n배율 문자열의 CSSOM 반올림을 피하되, 브라우저 내부 수치 연산까지 모든 배율에서 정확하게 상쇄된다고 보장하지 않습니다. 이는 일부 텍스트 재배치의 보완이며 일반 HTML 전체의 완전 벡터 변환이 아닙니다. WebKit에서 기존 SVG를 외부에서 다시 확대할 때 발생하는 그림자·clip 문제도 별도로 남습니다. 실제 지원·검증 범위는 [지원 상태](08-browser-support.md)를 따릅니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 58
+  }
+ },
+ {
+  "id": "04-output-options#검증-경계",
+  "title": "단일 출력 옵션",
+  "heading": "검증 경계",
+  "body": "2026-10-15 정리 후 고정 후보를 실제 Chrome 154.0.8037.98에서 검증했습니다. 기본·2배·custom·A4·JIS B4와 SVG의 치수·MIME·decode 및 대표 원본/출력 비교를 확인했습니다. 당시 Safari는 그림자·clip 재현 실패로 정식 지원에서 제외했습니다. 0.0.2의 해당 결함 보완과 native macOS Safari 27.0.1 한정 검증 결과는 [지원 상태](08-browser-support.md)를 따릅니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/04-output-options.md",
+   "line": 66
+  }
+ },
+ {
+  "id": "05-resources#입력과-자원-정책",
+  "title": "입력과 자원 정책",
+  "heading": "입력과 자원 정책",
+  "body": "0.0.2 공개 `capture()`의 정적 HTML 계약입니다. 대상은 현재 document에 연결된 양의 크기를 가진 HTMLElement여야 합니다. body/documentElement 전체·다른 document·분리된 노드는 캡처하지 않습니다. 실제 검증 범위는 [지원 상태](08-browser-support.md)를 따릅니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "05-resources#정적-html-범위",
+  "title": "입력과 자원 정책",
+  "heading": "정적 HTML 범위",
+  "body": "일반 HTML 텍스트·flex·table·IMG·CSS 이미지·장식용 before/after·선언된 웹 폰트를 처리합니다. 모든 CSS나 모든 HTML 요소의 재현을 보증하지 않습니다.\n\n| 입력 | 처리·조건 |\n|---|---|\n| 일반 정적 HTML | 연결·크기·태그·계산 스타일 검사 후 복제 |\n| IMG·CSS/pseudo 이미지 | loaded IMG와 지원 PNG/JPEG/WebP 바이트 필요 |\n| 웹 폰트 | 접근 가능한 stylesheet의 font-face 선언과 해당 파일 바이트 필요 |\n| SVG 이미지 | 직접 정규화 미지원. resolver로 소비자가 검증한 지원 raster Blob을 제공해야 함 |\n| 폼 컨트롤·video·canvas·iframe·인라인 SVG·custom element·열린 Shadow DOM | UNSUPPORTED_CONTENT |\n| fixed/sticky·스크롤 이동·backdrop-filter·실행 중 animation | UNSUPPORTED_CONTENT |\n| 캡처 root의 transform/zoom·세로 쓰기 | UNSUPPORTED_CONTENT |\n| 닫힌 Shadow DOM | 지원 밖. 플랫폼상 존재 감지 보장 불가 |\n\n버튼·입력·저장 링크는 캡처 대상 밖에 둡니다. 레이아웃·이미지 decode·프레임워크 flush를 완료한 후 capture를 호출합니다. 준비 중 자원을 누락하거나 부분 성공을 반환하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 9
+  }
+ },
+ {
+  "id": "05-resources#네트워크-정책",
+  "title": "입력과 자원 정책",
+  "heading": "네트워크 정책",
+  "body": "기본값은 `network:'deny'`, `credentials:'omit'`입니다. 앱이 이미 표시한 이미지·폰트도 캡처 과정에서 바이트 확보가 필요할 수 있습니다. 앱 자체의 요청과 resolver가 직접 수행한 외부 동작까지 이 정책이 통제하지는 않습니다.\n\n신뢰하는 동일 출처 자원을 캡처가 직접 요청하게 할 경우입니다. capture와 target이 준비된 클라이언트 코드에서 실행합니다.\n\n```js\nconst snapshot = await capture(target, {\n  resources: {network:'same-origin'},\n});\ntry {\n  const result = await snapshot.toBlob({format:'png'});\n  // result.value를 사용합니다.\n} finally {\n  snapshot.dispose();\n}\n```\n\n다른 출처를 허용할 때는 origin만 명시합니다. 경로·쿼리·wildcard는 허용 목록 값이 아닙니다. 허용하더라도 CORS·CSP·응답 내용·decode 검사는 계속 적용됩니다.\n\n```js\nconst options = {\n  resources: {\n    network:{origins:['https://assets.example.com']},\n    credentials:'omit',\n  },\n};\n```\n\ncredentials를 same-origin으로 지정해도 교차 출처 요청에는 credentials를 보내지 않습니다. redirect는 거부하며 이미지·폰트 오류가 나면 다른 출처나 포맷으로 자동 대체하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 26
+  }
+ },
+ {
+  "id": "05-resources#resolver로-바이트-제공",
+  "title": "입력과 자원 정책",
+  "heading": "resolver로 바이트 제공",
+  "body": "이미 확보한 Blob을 URL 기준 Map에서 제공할 수 있습니다. 아래 함수의 cache는 애플리케이션이 채운 `Map<string, Blob>`이며 key는 해석된 절대 URL입니다.\n\n```js\nasync function captureWithResources(target, cache) {\n  return capture(target, {\n    resources: {\n      network:'deny',\n      resolve: async ({url, signal}) => {\n        if (signal.aborted) throw signal.reason;\n        return cache.get(url);\n      },\n    },\n  });\n}\n```\n\n호출자는 반환 snapshot을 사용한 뒤 dispose해야 합니다. resolver는 `{resourceRef, kind, url, signal}`을 받고 `Blob | undefined`를 반환합니다. kind는 image/font입니다. undefined는 무시나 성공이 아니라 네트워크 정책 적용으로 이어지므로 deny 상태에서 미해결 자원은 실패합니다. 비동기 fetch를 구현한다면 전달받은 signal을 연결하고 바이트의 MIME·유효성을 확인합니다.\n\n폰트는 읽을 수 있는 stylesheet의 font-face가 필요하며 local() 선언·출처 불명 FontFace·검증할 수 없는 stylesheet는 거부합니다. 여러 src 파일 중 하나만 정상이라고 나머지 손상을 통과시키지 않습니다. 시스템 폰트 및 fallback은 SYSTEM_FONT 진단으로 환경 의존성을 알리며 브라우저 간 같은 글리프를 보증하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 57
+  }
+ },
+ {
+  "id": "05-resources#자원-출력-한도",
+  "title": "입력과 자원 정책",
+  "heading": "자원·출력 한도",
+  "body": "| 항목 | 한도 |\n|---|---|\n| 개별 준비 자원 | 16,000,000 bytes |\n| 준비 자원 합계 | 64,000,000 bytes |\n| 입력 이미지 | 한 변8192px·면적32,000,000px |\n| 검사 대상 HTML 노드 | 10,000개 |\n| 단일 출력 Canvas | 한 변8192px·면적32,000,000px |\n\n숫자 한도 이내라도 브라우저 메모리·decode·지원 입력 검사를 통과해야 합니다. 최대 크기 전체의 성능이나 성공을 실측한 것은 아닙니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 79
+  }
+ },
+ {
+  "id": "05-resources#캡처-중-상태와-svg-검증",
+  "title": "입력과 자원 정책",
+  "heading": "캡처 중 상태와 SVG 검증",
+  "body": "`ready → DOM 검사 → 자원 준비 → 엔진 직렬화 → SVG 검증 → 원본 변경 검사 → snapshot` 순으로 처리합니다. ready는 프레임워크 렌더와 자원 준비를 기다리는 용도이며 전달받은 signal을 존중해야 합니다. 검사 뒤 원본 DOM·계산 스타일·위치·크기가 바뀌면 SOURCE_CHANGED로 종료할 수 있습니다.\n\n생성된 SVG의 요소·속성·CSS URL을 허용 목록으로 검사하고 script·이벤트·외부 자원·DOCTYPE·entity·불확실한 CSS 구문을 거부합니다. 모든 출력은 같은 검증 SVG에서 생성합니다. 임의 SVG 입력을 받는 범용 sanitizer API나 소비 애플리케이션 전체의 네트워크 차단 기능은 아닙니다.\n\n오류는 [문제 해결](06-lifecycle-errors.md), 호출 옵션은 [API](09-public-api.md), 출력 크기·포맷은 [출력 옵션](04-output-options.md)을 참고하십시오.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/05-resources.md",
+   "line": 91
+  }
+ },
+ {
+  "id": "06-lifecycle-errors#문제-해결",
+  "title": "문제 해결",
+  "heading": "문제 해결",
+  "body": "오류는 `CaptureError.code`와 `stage`로 분기합니다. 오류 메시지에 DOM 원문·전체 자원 URL·내부 cause를 포함하지 않습니다. 재현 정보를 공유할 때도 개인정보·인증정보·실제 사용자 데이터는 제거하십시오.",
+  "symbols": [
+   "CaptureError",
+   "stage"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/06-lifecycle-errors.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "06-lifecycle-errors#오류별-확인",
+  "title": "문제 해결",
+  "heading": "오류별 확인",
+  "body": "| code | 먼저 확인할 항목 | 조치 |\n|---|---|---|\n| INVALID_TARGET | null·분리된 노드·0크기·다른 document·body 전체 | 렌더 완료 후 현재 document의 정적 HTMLElement를 전달 |\n| INVALID_OPTIONS | 잘못된 크기·출력 단위·quality·unknown key | [출력 옵션](04-output-options.md)과 [API](09-public-api.md) 대조. SVG에 PPI, PNG에 quality 지정 금지 |\n| UNSUPPORTED_CONTENT | 폼·canvas·iframe·SVG·Shadow DOM·sticky/fixed·animation | [지원 입력](05-resources.md) 범위의 정적 대상을 구성 |\n| UNSUPPORTED_ENVIRONMENT | DOM 없는 실행·브라우저 필수 기능 부재 | import는 SSR 가능하지만 capture는 클라이언트 이벤트에서 실행 |\n| NETWORK_DISABLED | 기본 deny 상태의 미해결 이미지·폰트 | 신뢰 자원을 resolver Blob으로 제공하거나 허용 출처 명시 |\n| RESOURCE_FAILED | 로드/요청/decode·폰트 오류·redirect·resolver 실패 | 자원 준비 완료·유효 바이트·응답·CORS/CSP와 signal 처리 확인 |\n| RESOURCE_UNVERIFIABLE | 읽을 수 없는 stylesheet·local()·불명확한 자원 | 접근 가능한 선언과 검증 가능한 지원 자원 사용 |\n| SOURCE_CHANGED | 준비·캡처 중 DOM/계산 스타일/위치 변경 | 앱 렌더를 안정화하고 캡처 완료까지 대상 변경 방지 |\n| OUTPUT_LIMIT | Canvas 크기·면적·자원·노드 한도 | 요청 크기 또는 입력 규모를 줄임. 자동 축소·타일 분할 없음 |\n| FORMAT_UNSUPPORTED | 요청 MIME을 네이티브 인코더가 지원하지 않음 | 사용자에게 지원되는 출력 형식을 선택하게 함. 자동 대체 없음 |\n| OUTPUT_MISMATCH | 생성된 출력의 치수·MIME·decode 정합성 불충족 | 실패로 처리하고 최소 fixture·실제 브라우저 버전으로 재현 |\n| ABORTED | 호출자 AbortSignal | 정상 취소 흐름으로 처리. 새 요청에 새 AbortController 사용 |\n| TIMEOUT | 준비·자원·출력 처리 지연 | 원인을 먼저 확인하고 필요 시 호출 timeoutMs 조정 |\n| BUSY | 같은 document의 동시 capture 또는 같은 snapshot의 동시 출력 | 각 작업을 await. 취소를 무시한 이전 작업도 완료될 때까지 대기 |\n| DISPOSED | 해제한 snapshot 사용 | 새 capture로 snapshot 생성 |\n| ENGINE_FAILED | 엔진 직렬화 등 내부 실패 | 최소 정적 fixture·브라우저 버전·code/stage를 정리해 저장소 변경 요청 |",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/06-lifecycle-errors.md",
+   "line": 9
+  }
+ },
+ {
+  "id": "06-lifecycle-errors#다운로드-배율-파일-형식",
+  "title": "문제 해결",
+  "heading": "다운로드·배율·파일 형식",
+  "body": "`toBlob()`은 Blob 자체가 아니라 `{value, meta}`를 반환합니다. 다운로드 URL은 value로 만들고 교체·화면 해제 시 URL.revokeObjectURL로 정리합니다. snapshot.dispose는 앱이 만든 URL을 해제하지 않습니다. 전체 예제는 [시작하기](01-quick-start.md)를 따릅니다.\n\nPNG가 예상보다 작으면 scale 기본값이 CSS1배임을 확인합니다. device는 캡처 당시 DPR이며 나중에 브라우저 배율을 바꿔도 기존 snapshot의 capturedDpr은 바뀌지 않습니다. PPI는 용지의 픽셀 계산용으로 파일 DPI 메타데이터를 재작성하지 않습니다.\n\nJPEG는 기본 흰 배경이며 명시적 투명 배경은 거부합니다. WebP가 실패하면 실행 브라우저가 해당 MIME을 생성할 수 있는지 확인합니다. SVG는 foreignObject를 포함하므로 순수 벡터나 디자인 도구 호환을 기대하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/06-lifecycle-errors.md",
+   "line": 30
+  }
+ },
+ {
+  "id": "06-lifecycle-errors#취소와-해제",
+  "title": "문제 해결",
+  "heading": "취소와 해제",
+  "body": "```js\nconst controller = new AbortController();\nlet snapshot;\ntry {\n  snapshot = await capture(target, {\n    signal:controller.signal,\n    ready:async ({signal}) => {\n      if (signal.aborted) throw signal.reason;\n      await document.fonts.ready;\n    },\n  });\n  const result = await snapshot.toBlob({format:'png', signal:controller.signal});\n  // result.value를 사용합니다.\n} finally {\n  snapshot?.dispose();\n}\n// 실제 화면 해제 핸들러에서는 진행 중 controller.abort()도 호출합니다.\n```\n\n이 코드는 수명주기 발췌입니다. 앱은 화면 해제 시 abort를 연결하고, ready/resolver가 수행하는 비동기 작업에도 signal을 전달해야 합니다. 취소를 무시한 작업이 남으면 BUSY가 유지될 수 있습니다. timeout을 늘리거나 반복 재시도하는 것만으로 동시 실행 문제를 해결하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/06-lifecycle-errors.md",
+   "line": 38
+  }
+ },
+ {
+  "id": "06-lifecycle-errors#로컬-실행과-재현-자료",
+  "title": "문제 해결",
+  "heading": "로컬 실행과 재현 자료",
+  "body": "소스를 수정했는데 데모가 같으면 다시 빌드한 뒤 새로고침합니다. 개발 서버는 HMR을 제공하지 않습니다. 포트 충돌은 `CAPTURE_PORT=6014 npm run dev`처럼 사용하지 않는 포트로 실행합니다.\n\n오류를 보고할 때 패키지 버전 또는 tarball 해시, 실제 실행 브라우저 버전·OS·DPR, 개인정보를 제거한 최소 HTML/CSS, API 옵션, 기대 결과와 실제 code/stage를 포함합니다. 로컬·CI·다른 브라우저에서 실행한 결과를 구분하십시오. 현재 확인 범위는 [지원 상태](08-browser-support.md)입니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/06-lifecycle-errors.md",
+   "line": 61
+  }
+ },
+ {
+  "id": "07-playground#playground",
+  "title": "Playground",
+  "heading": "Playground",
+  "body": "0.0.2 저장소 Playground입니다. `npm run dev`로 실행하고 로컬 서버를 엽니다. 공개 `capture()` → 검증 SVG → 출력 경로를 사용합니다. 원본 샘플은 640×420 CSS px입니다.\n\n1. 형식·크기·맞춤을 선택합니다.\n2. 이미지 만들기로 결과와 실제 단위를 확인합니다.\n3. 파일 저장 링크로 내려받습니다. 새 실행·실패·초기화·페이지 종료 시 이전 Blob URL을 해제합니다.\n\n| 설정 | 기본값 | 계약 |\n|---|---|---|\n| 형식 | PNG | JPEG/WebP 인코더 미지원 시 FORMAT_UNSUPPORTED |\n| 크기 | CSS 원본 1배 | 2배, 캡처 당시 DPR, 사용자 크기, 용지 |\n| 사용자 크기 | 800×600 | raster 양의 정수 px; SVG CSS 크기 |\n| 용지 | ISO·세로·300 PPI·여백 0 | A3/A4/A5/B3/B4/B5, ISO/JIS, 가로 방향·여백 |\n| fit·배경 | contain·투명 | cover/stretch, 흰색/짙은 청록. JPEG 기본 흰색 |\n| SVG | CSS 크기 또는 mm | PPI/DPR 사용 안 함. foreignObject 포함 |\n\n목표 크기에서 검증 SVG를 렌더링하며 1배 bitmap을 확대하지 않습니다. PPI는 픽셀 수 계산용이며 파일 DPI 메타데이터를 재작성하지 않습니다. 단일 Canvas는 한 변 8192px·면적 3200만px 이내입니다. 이 화면과 제품 API 모두 단일 출력만 제공합니다.\n\n생성 중 실행·초기화는 비활성화되고 취소가 활성화됩니다. snapshot은 성공·실패 모두 finally에서 dispose합니다. 초기화는 모든 옵션을 기본값으로 되돌리고 결과·다운로드 링크를 지웁니다. 실패하면 오류 코드를 표시하고 이전 성공 이미지를 남기지 않습니다. API·코드 영역은 현재 선택한 실제 옵션을 표시합니다.\n\n소스는 playground/index.html, app.mjs, style.css입니다. 개발 서버는 package root import map을 dist/index.js에 연결합니다. 임의 사이트 URL이나 사용자 HTML 입력은 제공하지 않습니다. 원본 화면 전체 픽셀 일치나 미지원 DOM을 이 데모로 보증하지 않습니다.\n\n정리 이전인 2026-10-13 실제 Chrome·Safari에서 기본 PNG, A4 JPEG, SVG 용지 mm, 당시 crop+800×600, 잘못된 너비, 초기화를 확인했습니다. Chrome WebP는 생성 성공, Safari는 FORMAT_UNSUPPORTED를 표시했습니다. 세부 계약은 [출력 옵션](04-output-options.md), 브라우저 범위는 [지원](08-browser-support.md)을 참고하십시오.\n\n2026-10-15 crop UI와 옵션 전달을 제거했습니다. 과거 UI 성공은 현재 버전의 브라우저 검증을 대신하지 않습니다.\n\n2026-10-15 실제 실행 UA Chrome 154에서 기본·2배·800×600 PNG, A4 JPEG, JIS B4 가로 JPEG·mm SVG를 다시 확인했습니다. crop 컨트롤은 없으며 현재 생성 옵션에도 전달하지 않습니다. Safari는 당시 0.0.1 정리 후보에서 재검증하지 않았습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/07-playground.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "08-browser-support#현재-공개-버전-0-0-2",
+  "title": "지원 범위와 검증 상태",
+  "heading": "현재 공개 버전 0.0.2",
+  "body": "0.0.2는 2026-10-24 npm에 게시한 최신 공개 버전이며 공개 API는 0.0.1과 같습니다. 게시가 모든 브라우저·CSS의 지원을 뜻하지는 않습니다.\n\n- 게시 전 자동 검증은 설치 Chrome 155.0.8059.86 DPR1·DPR2와 WebKit 26.5 DPR2의 기록된 fixture 범위입니다. WebKit은 native Safari를 대신하지 않습니다.\n- 게시 전 2026-10-24 실제 Safari 27.0.1·DPR2에서 작성 fixture 11 suite/175조건 통과를 기록했습니다. 10 suite는 먼저 통과한 결과를 재사용했고, 나머지 1 suite는 테스트 fixture 수정 후 재실행했습니다. 다른 Safari 버전·iOS·임의 CSS의 지원이나 원본 픽셀 동등을 보장하지 않습니다.\n- 일반 HTML 전체의 SVG 축소 fidelity와 WebKit의 전체 SVG 외부 확대 시 그림자·clip 문제는 해결되지 않았습니다.\n- Edge·Firefox·실제 모바일·저사양·장기 heap/native/GPU 메모리는 미검증입니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 7
+  }
+ },
+ {
+  "id": "08-browser-support#게시-전-검증-기록",
+  "title": "지원 범위와 검증 상태",
+  "heading": "게시 전 검증 기록",
+  "body": "아래 항목은 각 당시 소스·환경의 기록입니다. \"최신\", \"현재\", \"미게시\", \"미실행\", `releaseReady=false`와 남은 게시 조건은 **각 당시 리비전의 상태**이며 현재 게시 상태가 아닙니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 16
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-23-최종-css-경계-후보의-제한적-검증",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-23 · 최종 CSS 경계 후보의 제한적 검증",
+  "body": "최신 0.0.2 로컬 미게시 후보는 무관한 문서 전역 vendor scrollbar 계열 CSS가 SVG에 유입되던 문제를 보완했습니다. 원본 inspection 노드와 조상 문맥에서 무관함이 확정된 규칙만 제외합니다. 관련·혼합·판정 불가 규칙은 원문을 유지하므로 관련 `var()`·unknown CSS·지원하지 않는 media 직렬화 등의 strict 거부는 남습니다. 일반 스타일 격리나 모든 CSS 지원을 의미하지 않습니다. 아래 SVG flow 보완과 이전 이력은 각 검증 리비전의 기록입니다.\n\n| 최종 후보의 기록된 검증 | 결과 및 한계 |\n|---|---|\n| `npm run verify` | unit 84/84·consumer 6/6·typecheck/build/licenses/docs PASS |\n| 설치 Chrome 155.0.8059.86 DPR1·DPR2, WebKit 26.5 DPR2 | 영향받는 기존 7개 suite와 신규 CSS 1개 suite를 환경별 실행하여 총 24/24 PASS |\n| 독립 CSS 조건 | 56/56 PASS. capture 단계 unsafe CSS URL 취득 0건. clean/plain/unrelated-var/실제 Table CSS의 PNG는 각 브라우저 안에서 byte 동일 |\n| 사이트 한영 quick-start/single-output UI | 4/4 PASS. 검증 브라우저 응답만 후보 모듈로 대체하고 경로별 실제 후보 JS 20개 SHA 대조·320×240 PNG preview decode·원본 DOM 불변 확인. 설치 0.0.1 교체·사이트 배포는 미실행 |\n| 검증 대상 불변성 | src/dist/scripts/test/package 1,764파일 전후 해시 동일. 사이트 src 373개·설치본 81개·후보 dist 45개도 불변 |\n| 보안 변경분 검토 | scan `143dfad2-6ebd-4819-a7a1-008e6394d2c0` 완료. authoritative source/config/tooling 24개 직접 검토에서 후보·확정 취약점 0건. 전체 저장소·vendor·신규 advisory·런타임 공격 감사 아님 |\n\n위 결과는 기록된 최종 소스·dist에 대한 한정 증거입니다. 문서 후속 정리에서 전체 검사를 새로 실행한 결과는 아닙니다. native Safari는 기존 OS 인증/automation 차단으로 미실행이고 WebKit을 대체 증거로 사용하지 않습니다. 아래 제한적 일반 block SVG 보완은 모든 줄 배치·배율 또는 전체 SVG 외부 재확대 clip/shadow 문제를 해결한 것이 아닙니다. 최종 후보의 대표 native UI 인수·최종 package artifact/provenance/보안 조건·원격 CI·명시적 게시 승인이 남아 `releaseReady=false`를 유지합니다. 0.0.1 게시 이력과 이번 후보의 로컬 검증을 구분합니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 20
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-23-일반-block-텍스트-확장-제한적-수정-검증",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-23 일반 block 텍스트 확장 — 제한적 수정 검증",
+  "body": "원본 단일 Text로 된 일반 block의 한 줄·여러 줄 문단으로 보정 범위를 확장하고, CSSOM 배율 직렬화와 내부 Float32 역배율의 정밀도 문제를 보완한 로컬 후보입니다. 아래 절대 배치 후보의 검증 수치는 이 증분의 전체 gate 결과가 아닙니다. 초기 42개 집중 회귀 이후 독립 검토에서 float 형제의 줄폭 제한 누락과 static 승격의 paint-order 회귀를 재현했습니다. 보수적 제외 조건을 추가한 동결 후보는 Chrome/WebKit 각각 51/51의 새 회귀를 통과했습니다. 기존 텍스트 23/23 및 비대상·기존 단일 단계 출력 9종의 byte/래스터 동일성도 각 브라우저에서 확인했습니다. 동결한 runtime 1,924파일의 검증 전후 해시는 같았습니다. 타입·빌드·unit 73·consumer 6·라이선스를 통과했고, verify의 마지막 문서 단계에서 배포 제외 파일 링크가 실패하여 링크 수정 후 해당 문서 검사를 통과했습니다. 전체 verify 명령을 반복하지 않았습니다. research의 서로 다른 46개는 PASS이며 초기 listen EPERM 1개만 허용 환경에서 재실행했습니다. 설치 Chrome 155.0.8059.86 DPR1·DPR2와 WebKit 26.5 DPR2의 각 10개, 총 30/30 suite를 통과했습니다. 독립 검토는 확정 회귀 2건의 수정과 현재 소스·테스트 해시를 확인했고 추가 actionable 결함을 발견하지 못했습니다.\n\nflex/grid 기준선·table·inline·flow-root·float·다단·패딩/테두리·혼합 인라인·RTL·pseudo 등의 비적격 구조는 기존 경로를 유지합니다. 일반 block은 캡처 내부의 음수 margin·박스 밖 효과·겹침·가시 overflow 위험과 검사 예산 초과도 제외합니다. fallback은 구조·페인트 회귀 방지를 의미하며, 기존 CSS zoom의 줄 재배치를 해결했다는 뜻이 아닙니다. 캡처 바깥 float가 원본 줄폭에 영향을 주는 경우에는 기본 1배 캡처부터 차이가 나는 기존 경계도 확인했습니다. 숫자 보정은 모든 배율의 완전한 상쇄를 보장하지 않습니다. 기존 CSS zoom의 박스 양자화 오차는 새 텍스트 보정이 추가한 배치 변화와 구분하여 기록합니다. PNG 내장·강제 nowrap·폰트 변경은 없으며, native Safari 및 전체 SVG 외부 재확대 clip/shadow 문제는 미해결입니다. 아래 이전 검증과 이번 후보의 검증 범위를 구분합니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 35
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-23-svg-텍스트-부분-보완-후보",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-23 · SVG 텍스트 부분 보완 후보",
+  "body": "적격한 절대 배치 단일 텍스트의 원본 배치·글꼴 속성을 불변 데이터로 보관하고 SVG 축소 시 텍스트와 컨테이너 효과를 분리하는 부분 수정을 진행했습니다. 최종 리비전은 verify(unit 66·consumer 6·타입·빌드·라이선스·문서), research의 서로 다른 46개 검사 및 Chrome DPR1·2/WebKit DPR2의 27개 suite를 통과했습니다. research 중 서버 검사 1개는 listen EPERM 환경 실패 후 해당 항목만 허용 환경에서 재실행했습니다. 신규 SVG 7개와 적격·비적격 텍스트 23개를 각 브라우저 설정에서 확인했으며, 독립 검토의 미해결 actionable finding은 없습니다. 아래 이전 리비전 결과와 구분합니다. 당시 절대 배치 후보에서는 일반 flow·혼합 인라인·여러 줄·RTL·pseudo 등이 보정 대상이 아니었습니다. PNG 내장·폰트 속성 변경·강제 nowrap은 적용하지 않았습니다.\n\n단일 run 실험에서는 라벨 밖 그림자·clip 픽셀이 기존 출력과 같았고, 분리된 텍스트의 4배 확대는 원본 기하 렌더링의 선명도에 가까웠습니다. 이 진단 결과를 전체 SVG의 재확대 품질 보증으로 확대하지 않습니다. WebKit의 기존 외부 확대 shadow/clip 오류와 일반 HTML 전체의 축소 fidelity는 남아 있으며, 새 코드의 native Safari 검증도 아직 수행하지 않았습니다. 최신 SafariDriver 27.0.1의 session 생성 요청은 원격 자동화 비활성화로 거부됐으며 설정을 변경하지 않았습니다. 기술 수용·출시 준비 완료로 판정하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 41
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-21-이전-0-0-2-후보",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-21 · 이전 0.0.2 후보",
+  "body": "현재 direct foreignObject/CSS zoom 래스터 축소 경로는 원본 배율1 Canvas를 확정한 뒤 축소하여 대표 normal text 라벨·그림자·clip을 함께 보존합니다. 새 리비전의 독립 자동 검증은 통과했으나 native Safari는 미실행이며 SVG 축소 줄 배치도 미해결입니다. 후보 수용·출시 준비 완료로 판정하지 않습니다. 아래 수정은 npm의 0.0.1 설치물에 적용된 내용이나 정식 Safari 지원 선언이 아닙니다.\n\n| 이번 동결 후보 검증 | 실제 결과 |\n|---|---|\n| `npm run verify` | typecheck·build·unit 59/59·consumer 6/6·license·docs PASS |\n| `npm run test:research` | 46/46 PASS |\n| 설치 Chrome 155.0.8059.85 headless · DPR1 | engine 6/6·cold image 6/6·resource 15/15·output/lifecycle 7/7·visual automatic 7/7·paper clip 15/15·새 래스터 축소 19/19 PASS |\n| 같은 Chrome · DPR2 | 기존 6개 suite와 새 래스터 경로 회귀 17/17 PASS. 기존 reciprocal 경로 유지 |\n| WebKit 26.5 · DPR2 | 기존 6개 suite와 새 래스터 축소 19/19 PASS. native Safari 대체 증거 아님 |\n| 새 래스터 리비전 native Safari | CUA 화면 경합·SafariDriver 원격 자동화 비활성으로 미실행 |\n| 현재 Chrome UI 원본/출력 CUA 비교·사용자 직접 검수 | 미실행 |\n\n새 회귀는 장식 표식 없는 원본 문자의 Range 줄 분할·실제 글자 잉크와 같은 브라우저 public 1배 출력의 독립 축소를 기준으로 라벨·두 그림자 영역을 정확히 비교합니다. A5 cover의 흰색·투명 clip 밖 53,704픽셀씩을 전수 검사했고 위반은 0개였습니다. 실제 renderer Canvas를 추적하여 성공·그리기 실패·원본 draw 직후 취소·decode 대기 중 취소/timeout/dispose·10회 반복의 해제를 확인했습니다. 10회는 새 중간 Canvas의 제한된 소유권 관찰이며 기존 lifecycle 40회와 구분하고 장기 heap/native/GPU 누수 부재로 해석하지 않습니다.\n\n새 분기는 두 축 모두 1 이하이고 적어도 한 축이 1 미만인 기존 direct foreignObject/XHTML div·CSS zoom 래스터 경로에만 적용합니다. 원본의 소수 크기를 올림한 중간 Canvas와 최종 Canvas는 각각 한 변8192·면적32,000,000 이내인지 할당 전에 검사합니다. 따라서 최종 크기가 작아도 중간 원본이 한도를 넘으면 OUTPUT_LIMIT이며, capture 입력 전체에 새 제한을 추가한 것은 아닙니다. 임시 Canvas는 작업별 finally에서 해제합니다. 1배 bitmap 축소의 샘플링·선명도 차이는 있을 수 있고 전체 원본 픽셀 동등을 보증하지 않습니다.\n\n집중 비교 기록에서 기존 Chrome DPR2 reciprocal 경로의 PNG 7개와 비대상 SVG/1배/확대/혼합 배율 출력 21개는 이전 renderer와 byte가 같았습니다. 독립 검증자는 해당 해시가 일치함을 확인하고 이 집중 비교는 재사용했으며, 새 전체 gate 결과와 구분합니다. SVG 직렬화·공개 mm 치수와 같은 수치 viewBox·보관 SVG·기본 SVG 반환 경로는 유지합니다. SVG 축소의 글자 줄 배치 문제는 남아 있고 PNG를 SVG에 내장하는 변경은 적용하지 않았습니다.\n\n이전94c19 renderer의 실제 native Safari27.0.1·DPR2는 engine6·cold6·resource15·visual automatic7·paper RGB/기하15, 합계49개 그룹을 통과했지만 A4 라벨 두 줄 재배치는 실제로 재현됐습니다. 이는 현재 수정 전의 역사적 증거이며 새 renderer의 native 통과로 재사용하지 않습니다. 그보다 앞선 A4/JIS 중첩 clip 소실·위치 오류는 출력 좌표 HTML clip/position wrapper와 mm reciprocal viewport로 보완했고 기존15회귀로 유지합니다. Chrome DPR2 cover 경계 바로 밖 한 열의 기존18픽셀·최대RGB2/255 관찰도 넓은 내용 유출과 구분하며 과거 기록으로 보존합니다.\n\n이번 전체 gate 동안 1,770개 파일의 변경·추가는 없었습니다. 새 native Safari·Chrome UI·사용자 직접 검수와 SVG 줄 배치가 남아 있으며 최종 pack은 생성하지 않았습니다. releaseReady는 false이고 원격 CI·게시 승인·G1/G2/G3/G4 조건을 닫지 않습니다. iOS·다른 Safari 버전·범용 CSS·장기 메모리·임의 전역 CSS 격리를 보증하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 47
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-19-이전-0-0-2-후보-기록",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-19 · 이전 0.0.2 후보 기록",
+  "body": "추가 엔진 경계 검사에서 Chrome UA154는 6/6, native Safari 27.0.1은 4/6을 통과했습니다. Safari의 1000px PNG/JPEG를 100px 루트 img로 캡처한 두 사례에서 출력 중앙 alpha가 0으로 나타나 실제 이미지가 누락됐습니다. CSS 배경 두 사례와 아이콘 두 사례는 통과했습니다. 이는 해당 fixture 순서에서의 관찰이며 루트 img에만 한정된 결함임을 확정하지 않습니다.\n\n후속 WebKit 26.5 진단에서도 같은 누락이 재현됐습니다. SVG decode 완료 후 내부 XHTML img paint가 준비되기 전에 raster를 읽는 경계이며, 서로 다른 PNG byte를 사용하는 cold 대조에서 내부 img의 `decoding=\"sync\"`만 추가하면 최초 public 출력의 네 RGB 영역이 보존됐습니다. 이 근거로 raster 출력용 검증 SVG 복사본에만 해당 속성을 설정했습니다. 원본 DOM·보관한 검증 SVG·SVG 출력·URL·의존성·대기 시간은 바꾸지 않습니다. 수정 뒤 전체·브라우저 회귀 결과는 worklog의 현재 후보 기록과 구분하여 확인합니다.\n\n후속 native Safari probe는 Mac 잠금으로 실행하지 못했습니다. WebKit 진단과 수정은 native Safari 재검증을 대신하지 않으므로 Safari 호환성과 후보 출시 준비는 계속 차단 상태입니다. 기존 Chrome UA154 resource 검사는 첫 사례 후 iframe timeout으로 완주하지 못했습니다. 설치된 Chrome 155.0.8059.80의 변경 전 재검사는 15/15 PASS였으나 과거 timeout의 원인 해결로 단정하지 않습니다. 아래 그림자·clip 개선과 과거 통과 결과도 현재 후보의 재검증을 대신하지 않습니다.\n\n해제한 snapshot의 검증 SVG·렌더러·정리 콜백 참조 유지와 동기 SVG 출력 중 dispose의 TypeError를 수정했습니다. 강제 GC를 사용한 V8 객체 도달성 회귀는 통과했으며 모든 브라우저 heap·native/GPU 메모리 누수 부재를 보증하지 않습니다.\n\nnative macOS Safari 27.0.1·DPR2에서 SVG 배율로 발생하던 2배 그림자 손상·중첩 clip 내부 소실을 재현하고 HTML zoom을 적용해 보완했습니다. 후보의 출력 크기·포맷·custom contain/cover/stretch·용지·SVG mm·투명도·거부/취소/해제·40회 반복의 제한된 fixture 검사 7/7이 통과했습니다. 대표 명세서의 2배 원본/출력 CUA 비교에서 카드 그림자와 clip 내부 라벨·사선·원 보존을 확인했습니다. 전체 픽셀 exact 동등, iOS Safari 또는 다른 Safari 버전을 보증하지 않습니다.\n\n이번 image decoding 수정 전 동결한 0.0.2 후보의 전체 verify는 type/build·unit 56/56·consumer 6/6·license/docs를 통과했습니다. 공개 타입·DOM 없는 SSR·소비 bundle과 실제 Chrome UA154(정확 patch 미확인)·native Safari 27.0.1의 Vanilla·React StrictMode·Vue·Svelte 소비를 각각 4/4 통과했습니다. 출력·dispose·URL revoke·진행 중 언마운트 취소·재마운트를 포함합니다. 당시 고정한 source/dist/test/scripts/package/fixture 130개 항목의 변경은 없었습니다.\n\n보안 기준 HEAD의 Standard scan은 확정 보고 0건·coverage partial입니다. 변경한 snapshot/renderer는 별도 focused source review에서 추가 확정 결함·보안 회귀를 보고하지 않았습니다. 두 검토를 수정 후보 전체의 완전 보안 감사로 해석하지 않습니다. 원격 CI·npm 게시·배포는 이 후보에서 수행하지 않았습니다. 아래 0.0.1 결과는 해당 시점의 역사이며 수정한 후보 전체의 새 검증을 대신하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 71
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-16-리뷰-수정-후-최신-검증",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-16 리뷰 수정 후 최신 검증",
+  "body": "Material Symbols의 엔진 자체 폰트 로딩을 제거하고 준비 이미지 재압축을 비활성화했습니다. 대용량 Base64의 반복 그룹 검사에서 발생한 Chrome 스택 초과도 수정했습니다. 변경한 런타임에 과거 byte동일 조건의 검증 결과를 재사용하지 않습니다.\n\n실제 Chrome 155.0.8059.80(headless·macOS·DPR2)에서 기능15/15·자원/SVG15/15·엔진 회귀6/6을 새로 통과했습니다. 엔진 회귀는 기본 deny에서 아이콘 폰트 요청0건, 약3.44MB PNG와 축소 PNG/JPEG 이미지·배경을 포함합니다. 반복30회 실패0·PNG 해시1종·미해제 URL0·DOM 증가0이며 전체 verify는 unit54·consumer6·타입·빌드·라이선스·문서 통과입니다.\n\n10표본 capture→PNG의 p50/p95는 단순5노드16.6/18.1ms, 명세서64노드42.2/47.3ms, 표145노드71.0/76.2ms입니다. 단일 기기 headless 측정이며 SLA나 과거 Chrome154 대비 개선율을 뜻하지 않습니다. 원본·기본·2배·custom·A4·JIS B4 화면 대조에서 텍스트·색·그림자·clip의 눈에 띄는 손상은 관찰하지 않았습니다. SVG mm·Canvas/PNG 일관성도 통과했습니다. 아래 항목은 이전 후보의 역사로 보존합니다. Safari·기타 브라우저 지원과 게시 승인은 계속 별도입니다.\n\n동일한 Chrome155에서 Vanilla·React StrictMode·Vue·Svelte의 출력·dispose·URL revoke·진행 중 언마운트 취소·재마운트4/4를 새로 통과했습니다. 별도 공개 타입·DOM 없는 React/Vue/Svelte SSR·소비 bundle 검사도 통과했습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 87
+  }
+ },
+ {
+  "id": "08-browser-support#제공-범위-0-0-1-0-0-2-공통",
+  "title": "지원 범위와 검증 상태",
+  "heading": "제공 범위 (0.0.1·0.0.2 공통)",
+  "body": "연결된 정적 HTMLElement의 단일 PNG/JPEG·Canvas·foreignObject SVG와 네이티브 지원 시 WebP를 제공합니다. 배율·사용자 크기·ISO/JIS 용지·방향·여백·fit·align·배경을 유지합니다. 자원 준비·SVG 검증 불충족은 오류로 종료합니다.\n\ncrop·타일·partial·전체 페이지·Shadow DOM·sticky/fixed·폼/스크롤 상태·PDF·녹화·WebView는 제공하지 않습니다. Edge/Firefox·실제 모바일과 자체 엔진은 후속 검증·개발 범위입니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 97
+  }
+ },
+ {
+  "id": "08-browser-support#과거-증거",
+  "title": "지원 범위와 검증 상태",
+  "heading": "과거 증거",
+  "body": "2026-10-13 기록에는 verify(type/build/unit 48/consumer 4/license), research 41, Vanilla/React/Vue/Svelte의 실제 Chrome 154·native Safari 27.0.1 소비 8조합, 제한된 자원/SVG 기대 계약 30/30 통과가 있습니다. 정상 캡처 8개와 거부·환경·취소 22개를 구분합니다.\n\nChrome 원본/2배 출력의 육안 비교는 통과했으나 crop·타일의 과거 strict 실패는 보존합니다. 당시 Safari는 그림자·clip 재현 실패로 정식 지원에서 제외했습니다. 현재 후보의 한정 검증 상태는 상단 기록을 따릅니다. 설치 Chrome 155 정보는 실제 실행 Chrome 154의 증거를 대신하지 않습니다. 정확 runtime patch는 과거 기록에서 미확인입니다.\n\n과거 성공은 해당 소스·설정·의존성·fixture의 증거입니다. 이번 API·출력 정리 이후의 브라우저 검증이나 일반 보안 감사 완료를 뜻하지 않습니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 103
+  }
+ },
+ {
+  "id": "08-browser-support#당시-후보-수용-기준",
+  "title": "지원 범위와 검증 상태",
+  "heading": "당시 후보 수용 기준",
+  "body": "실제 실행 Chrome 버전을 기록하고 대표 원본·기본·2배·800×600 custom·A4 300 PPI·JIS B4 landscape에서 PNG/JPEG·Canvas·SVG의 치수·내용·그림자·clip을 확인합니다. 전체 형식·브라우저 조합으로 확대하지 않습니다.\n\n코드·타입·패키지 변경 후 verify를 실행합니다. 프레임워크 명령의 타입·SSR·bundle 통과와 실제 브라우저 실행을 구분합니다. 장기 메모리·모바일·범용 CSS·모든 자원 취득 경로는 실행 증거 없이 보증하지 않습니다.\n\n정식 브라우저 지원·최종 패키지 수용·원격 CI 확인과 publish 승인은 별도 출시 조건입니다. 용지 치수는 공개 업체 자료 교차 대조와 mm·방향·픽셀 변환 검증으로 확인하며 JISC 로그인은 필수 조건이 아닙니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 111
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-15-고정-후보-벤치마크",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-15 고정 후보 벤치마크",
+  "body": "정리 후 개발 tarball을 실제 Google Chrome 154.0.8037.98·macOS·DPR2에서 확인했습니다. 대표 정적 fixture의 단일 출력·오류·수명주기15/15, 자원/SVG15/15를 통과했습니다. 단순5노드·명세서64노드·표145노드의 capture→PNG 전체 p50은 각각23.8·183.6·306.7ms, p95는26.2·198.9·438.0ms입니다. 각10표본의 nearest-rank p95로 서비스 트래픽의 백분위를 뜻하지 않습니다.\n\n명세서30회 반복에서 실패0·PNG 해시1종·미해제 Blob URL0·DOM 노드 증가0을 확인했습니다. 강제GC·native/GPU 메모리·장기 누수와 저사양 성능은 확인하지 않았습니다. 기본·2배·custom·A4·JIS B4·SVG의 원본/출력 비교에서 눈에 띄는 레이아웃 손상을 관찰하지 않았으며 전체 픽셀 exact 일치는 보증하지 않습니다.\n\n0.0.1 로컬 후보는 이 개발 후보의 런타임을 유지합니다. 기존 framework4종·SSR/type 결과는 dist43파일의 byte동일 범위만 재사용합니다. npm 런타임 감사의 알려진 취약점은0건이며 범용 보안 감사 완료를 뜻하지 않습니다. ISO6개 치수의 기존 원문 대조 값을 재사용하고, 2026-10-16 TAKEO·후지필름의 공개 표에서 JIS6개 치수 일치를 확인했습니다. 리코 표도 A3/A4/A5/B4/B5를 동일하게 제시합니다. ISO/JIS·방향별24조합의 mm·300PPI px 및 실제 raster/SVG 배치 검증을 통과하여 용지 확인 항목은 완료했습니다. JIS 원문은 직접 열람하지 않았으며 규격 전체 적합성이나 인증을 의미하지 않습니다. 공개 출처는 [출력 옵션](04-output-options.md)을 따릅니다. Chrome 한정 기술 품질 조건부 합격이며 최종 artifact·소스 고정·원격 CI·게시 승인은 남아 있습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 119
+  }
+ },
+ {
+  "id": "08-browser-support#2026-10-15-정리-검증",
+  "title": "지원 범위와 검증 상태",
+  "heading": "2026-10-15 정리 검증",
+  "body": "최종 코드의 verify는 unit 48/48·consumer 5/5·타입·빌드·라이선스 통과입니다. 보존된 연구 도구 41/41도 통과했습니다. 최종 tarball의 타입·DOM 없는 React/Vue/Svelte SSR·소비 번들을 검사했고 실제 실행 UA Chrome 154에서 네 프레임워크 모두 custom 480×240·SVG·dispose·URL revoke·언마운트 취소·재마운트, React StrictMode를 통과했습니다. 정확 runtime patch는 UA에서 확인하지 못했습니다.\n\n같은 Chrome에서 Playground 기본 640×420·2배 1280×840·custom 800×600 PNG, A4 2480×3508 JPEG, JIS B4 가로 4299×3035 JPEG·364×257 mm SVG를 확인했습니다. 정적 명세서의 노드 대응·PNG/Canvas 기본/2배 일관성·원본 보존·미지원 상태 거부 7개도 통과했습니다. 원본/2배 화면의 육안 비교에서 눈에 띄는 손상은 관찰하지 않았습니다. 원본 전체 픽셀 exact 일치는 판정하지 않습니다.\n\n이 결과는 정리 범위의 회귀 확인이며 Safari·전체 브라우저·최종 출시 수용 선언은 아닙니다. 최종 증거와 적용 범위는 저장소의 2026-10-15 정리 worklog에 기록합니다.",
+  "symbols": [],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/08-browser-support.md",
+   "line": 127
+  }
+ },
+ {
+  "id": "09-public-api#api",
+  "title": "API",
+  "heading": "API",
+  "body": "0.0.2 공개 API 계약입니다. 패키지 루트 `comins-capture`만 공개하며 deep import는 지원하지 않습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/09-public-api.md",
+   "line": 5
+  }
+ },
+ {
+  "id": "09-public-api#capture-target-options",
+  "title": "API",
+  "heading": "capture(target, options?)",
+  "body": "```ts\ncapture(target: HTMLElement, options?: CaptureOptions): Promise<CaptureSnapshot>\n```\n\n연결된 정적 HTMLElement를 준비·직렬화·검증하여 snapshot을 반환합니다. 렌더·자원 준비가 끝난 클라이언트에서 호출합니다. DOM 없는 import·프레임워크 SSR은 가능하지만 SSR 캡처는 제공하지 않습니다.\n\n| 옵션 | 기본값 | 계약 |\n|---|---|---|\n| signal | 없음 | AbortSignal, 취소 시 ABORTED |\n| timeoutMs | 30000 | 양수, 최대 2147483647 ms |\n| ready | 없음 | `async ({signal}) => {}`로 앱 렌더·자원 준비 대기 |\n| resources.network | deny | deny, same-origin 또는 `{origins: ['https://example.com']}` |\n| resources.credentials | omit | omit 또는 same-origin |\n| resources.resolve | 없음 | `async ({resourceRef,kind,url,signal}) => Blob \\| undefined`; undefined면 네트워크 정책 적용 |\n\n자원 kind는 image/font이며 CSS 이미지도 image로 준비합니다. 독립 CSS/SVG 자원 취득은 제공하지 않습니다.\n\n부분 성공과 `failure` 옵션은 없습니다. 준비·검증 불충족은 오류입니다. 한 Document의 capture는 동시에 하나만 실행합니다. 취소를 무시한 작업이 남으면 완료될 때까지 BUSY를 유지하므로 ready/resolver는 signal을 존중해야 합니다. 기본 deny는 앱 자체 요청이나 resolver의 외부 동작을 통제하지 않습니다.",
+  "symbols": [
+   "CaptureOptions",
+   "CaptureSnapshot",
+   "capture",
+   "failure"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/09-public-api.md",
+   "line": 9
+  }
+ },
+ {
+  "id": "09-public-api#capturesnapshot",
+  "title": "API",
+  "heading": "CaptureSnapshot",
+  "body": "| 멤버 | 역할 |\n|---|---|\n| meta | snapshotId, capturedDpr, sourceRect, startedAt/completedAt, status:'complete', diagnostics |\n| toSvg(options?) | `Promise<CaptureOutput<string>>` |\n| toCanvas(options?) | `Promise<CaptureOutput<HTMLCanvasElement>>` |\n| toBlob(options?) | `Promise<CaptureOutput<Blob>>`. 기본 PNG, JPEG/WebP/SVG 선택 |\n| dispose() | 내부 자원 해제·출력 취소. 반복 호출 가능 |\n\n결과는 `{value, meta}`이며 출력 meta에는 width/height/unit, mime, contentRect가 추가됩니다. 캡처 당시 검증 SVG를 재사용합니다. crop·타일 및 전용 메타데이터는 없습니다.\n\n출력은 snapshot마다 순차 실행합니다. 중첩 호출은 BUSY, dispose 이후에는 DISPOSED입니다. 출력별 signal/timeoutMs를 받습니다. 반환 Canvas와 생성한 Blob URL은 소비자가 해제합니다.\n\ndispose는 진행 중인 SVG·SVG Blob 출력도 DISPOSED로 취소하며 반복 호출할 수 있습니다. 취소를 무시하는 렌더·인코딩 작업이 남아 있으면 종료 후 내부 소유권을 해제합니다. 해제된 snapshot 객체를 보관해도 내부 SVG·렌더러·정리 콜백의 참조를 유지하지 않습니다. 이미 반환한 출력값과 meta는 유지합니다.\n\n```js\nimport {capture, CaptureError} from 'comins-capture';\nlet snapshot;\ntry {\n  snapshot = await capture(element, {ready: async () => { await document.fonts.ready; }});\n  const {value: blob, meta} = await snapshot.toBlob({format: 'png'});\n} catch (error) {\n  if (error instanceof CaptureError) console.error(error.code, error.stage);\n  else throw error;\n} finally {\n  snapshot?.dispose();\n}\n```\n\n옵션은 [출력 계약](04-output-options.md)을 따릅니다. 루트에서 CaptureTarget, CaptureOptions, CaptureSnapshot, SnapshotMeta, OutputMeta, CaptureOutput, RasterOptions, SvgOptions, BlobOptions, RasterSize, SvgSize, Margins, ResourceOptions, ResourceKind, Size, Rect, PaperName, PaperOptions, NetworkPolicy, Diagnostic, CaptureErrorCode, CaptureStage 타입을 가져올 수 있습니다. 엔진 타입·캐시·플러그인은 노출하지 않습니다.",
+  "symbols": [
+   "BlobOptions",
+   "CaptureError",
+   "CaptureErrorCode",
+   "CaptureOptions",
+   "CaptureOutput",
+   "CaptureSnapshot",
+   "CaptureStage",
+   "CaptureTarget",
+   "Diagnostic",
+   "Margins",
+   "NetworkPolicy",
+   "OutputMeta",
+   "PaperName",
+   "PaperOptions",
+   "RasterOptions",
+   "RasterSize",
+   "Rect",
+   "ResourceKind",
+   "ResourceOptions",
+   "Size",
+   "SnapshotMeta",
+   "SvgOptions",
+   "SvgSize",
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/09-public-api.md",
+   "line": 30
+  }
+ },
+ {
+  "id": "09-public-api#papersize-name-options",
+  "title": "API",
+  "heading": "paperSize(name, options?)",
+  "body": "```ts\npaperSize(name: PaperName, options?: PaperOptions): Size\n```\n\n동기·순수 계산이며 DOM이 필요 없습니다. 이름은 A3/A4/A5/B3/B4/B5입니다. standard 기본 ISO(또는 JIS), orientation 기본 portrait(또는 landscape), ppi 기본 300입니다. mm÷25.4×PPI를 정수로 반올림합니다.\n\n```js\npaperSize('A4'); // {width: 2480, height: 3508}\npaperSize('B4', {standard:'JIS', ppi:254}); // {width:2570, height:3640}\n```\n\n잘못된 입력은 RangeError입니다. 실제 출력 가능 크기나 인쇄 품질을 보증하지 않습니다. 용지 치수는 공개 자료 교차 대조와 출력 기하 검증으로 확인했습니다. 근거와 ISO/JIS 차이는 [출력 옵션](04-output-options.md)을 따릅니다.",
+  "symbols": [
+   "PaperName",
+   "PaperOptions",
+   "Size",
+   "paperSize"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/09-public-api.md",
+   "line": 62
+  }
+ },
+ {
+  "id": "09-public-api#captureerror",
+  "title": "API",
+  "heading": "CaptureError",
+  "body": "code와 stage(prepare/capture/output)로 분기합니다. 원본 DOM·전체 URL·내부 cause는 오류 메시지에 노출하지 않습니다.\n\n- 입력: INVALID_TARGET, INVALID_OPTIONS\n- 지원: UNSUPPORTED_CONTENT, UNSUPPORTED_ENVIRONMENT, FORMAT_UNSUPPORTED\n- 자원·원본: NETWORK_DISABLED, RESOURCE_FAILED, RESOURCE_UNVERIFIABLE, SOURCE_CHANGED\n- 출력: OUTPUT_LIMIT, OUTPUT_MISMATCH\n- 수명주기: ABORTED, TIMEOUT, DISPOSED, BUSY\n- 엔진: ENGINE_FAILED\n\n오류별 원인과 조치는 [문제 해결](06-lifecycle-errors.md)을 따릅니다. 첫 캡처·다운로드·Blob URL 해제 예제는 [시작하기](01-quick-start.md), 이미지·폰트 허용 및 resolver는 [입력과 자원](05-resources.md)에 있습니다.",
+  "symbols": [
+   "capture"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/09-public-api.md",
+   "line": 77
+  }
+ },
+ {
+  "id": "10-site-integration#comins-사이트-연동",
+  "title": "Comins 사이트 연동",
+  "heading": "Comins 사이트 연동",
+  "body": "[Comins 웹사이트](https://comins-website.vercel.app/ko/) · [Capture 소개](https://comins-website.vercel.app/ko/capture/) · [웹사이트 Capture 개요](https://comins-website.vercel.app/ko/docs/capture/overview/)\n\n문서 원본은 이 저장소의 `docs/guide`입니다. 별도 website 저장소의 한·영 가이드와 배포 패키지 기반 예제는 이 계약에 맞춰 동기화해야 합니다. 2026-12-13 공개 사이트의 Capture 소개와 개요가 comins-capture@0.0.2를 공개 npm 패키지로 표시하는 것을 확인했습니다. 이는 표시 버전의 확인이며 사이트와 이 저장소 문서 전체의 동기화를 뜻하지 않습니다.\n\n2026-10-15 공개 링크 확인에서 홈페이지·브랜드 심벌·Capture 소개·Capture 개요가 HTTP200으로 응답했습니다. 당시 Capture 소개의 제목은 Coming Soon이었으며 정식 출시나 최신 저장소 문서 동기화를 뜻하지 않았습니다. 웹사이트 설명보다 현재 저장소의 [API](09-public-api.md)·[지원 상태](08-browser-support.md)를 구현 기준으로 사용합니다.\n\n- 게시하지 않은 버전은 npm 설치 가능한 버전으로 표시하지 않습니다.\n- 공개 예제는 패키지 루트의 capture·CaptureError·paperSize만 사용합니다.\n- crop·타일·partial과 내부 adapter deep import를 공식 기능으로 안내하지 않습니다.\n- 실제 배포 artifact·버전·소스 commit 확보 후 module catalog·source snapshot·guide sync와 데모 버전을 일치시킵니다.\n- 생성된 동기화 파일은 직접 수정하지 않습니다. 사이트 배포는 별도 승인·실행 단계입니다.",
+  "symbols": [
+   "CaptureError",
+   "capture",
+   "paperSize"
+  ],
+  "source": {
+   "commit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+   "path": "docs/ko/10-site-integration.md",
+   "line": 5
+  }
+ }
+]
