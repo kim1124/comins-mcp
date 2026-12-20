@@ -108,22 +108,22 @@ opencode mcp list
 npm ls comins-table
 ```
 
-이 예시는 **0.2.3**을 조회한다. 구현 방법을 물을 때는 앱에 설치한 버전을 사용한다. 조회를 시험하려면 호스트에 아래 메시지를 보낸다.
+이 예시는 **0.2.6**을 조회한다. 구현 방법을 물을 때는 앱에 설치한 버전을 사용한다. 조회를 시험하려면 호스트에 아래 메시지를 보낸다.
 
-> comins MCP 서버로 React용 comins-table 0.2.3을 확인해 줘. “컬럼 왼쪽 고정”을 검색하고 관련 절을 읽어서 왼쪽에 고정하는 방법을 알려 줘. 출처도 알려 주고 파일은 수정하지 마.
+> comins MCP 서버로 React용 comins-table 0.2.6을 확인해 줘. “컬럼 왼쪽 고정”을 검색하고 관련 절을 읽어서 왼쪽에 고정하는 방법을 알려 줘. 출처도 알려 주고 파일은 수정하지 마.
 
 아래는 로컬 stdio 서버를 실제로 호출해 받은 구조화 응답을 줄인 것이다. 호스트에 따라 텍스트로 보일 수 있다.
 
-1. `comins_resolve`를 `{"version":"0.2.3"}`으로 호출한다. 응답에서 `contextId` 문자열을 가져온다.
+1. `comins_resolve`를 `{"version":"0.2.6"}`으로 호출한다. 응답에서 `contextId` 문자열을 가져온다.
 
    ```json
    {
      "status": "OK",
-     "contextId": "comins-table@0.2.3/react"
+     "contextId": "comins-table@0.2.6/react"
    }
    ```
 
-2. `comins_search`를 `{"contextId":"comins-table@0.2.3/react","query":"컬럼 왼쪽 고정"}`으로 호출한다. 질문에 맞는 절의 `id`를 가져온다.
+2. `comins_search`를 `{"contextId":"comins-table@0.2.6/react","query":"컬럼 왼쪽 고정"}`으로 호출한다. 질문에 맞는 절의 `id`를 가져온다.
 
    ```json
    {
@@ -137,18 +137,18 @@ npm ls comins-table
    }
    ```
 
-3. `comins_read`를 `{"contextId":"comins-table@0.2.3/react","id":"22-column-pinning#column-pinning"}`으로 호출한다. 가이드는 컬럼 정의에 `pinned: "left"`를 지정하는 방법을 안내한다.
+3. `comins_read`를 `{"contextId":"comins-table@0.2.6/react","id":"22-column-pinning#column-pinning"}`으로 호출한다. 가이드는 컬럼 정의에 `pinned: "left"`를 지정하는 방법을 안내한다.
 
    ```json
    {
      "status": "OK",
-     "version": "comins-table@0.2.3",
-     "source": "docs/ko/22-column-pinning.md:1 (커밋 065058b)",
+     "version": "comins-table@0.2.6",
+     "source": "docs/ko/22-column-pinning.md:1 (커밋 067c5a5)",
      "body": "# Column Pinning > Column Pinning\n\nColumn Pinning은 Body, Header와 Summary가 수평 Scroll될 때 configured Column을 계속 표시합니다. Column 또는 2단계 Header Group에 `pinned: \"left\"` 또는 `pinned: \"right\"`를 지정합니다."
    }
    ```
 
-`source` 경로는 표시된 커밋의 comins-table 저장소 기준이다. [0.2.3 원본 가이드](https://github.com/kim1124/comins-table/blob/065058b950662b4860fd809f8ad3696d71940aec/docs/ko/22-column-pinning.md)
+`source` 경로는 표시된 커밋의 comins-table 저장소 기준이다. [0.2.6 원본 가이드](https://github.com/kim1124/comins-table/blob/067c5a51f1c9bb15ff23ad3289265c5c3084e6c6/docs/ko/22-column-pinning.md)
 
 ## 도구 입력·응답·제한
 
@@ -158,7 +158,7 @@ npm ls comins-table
 | `comins_search` | `contextId`(최대 200자), `query`(1~500자)가 필요하다. 하려는 일, 증상, API 이름으로 검색한다. | `status`와 최대 5개 결과를 반환한다. 각 결과에는 `id`, `title`, `excerpt`가 있다. |
 | `comins_read` | `contextId`(최대 200자), `id`(1~300자)가 필요하다. 검색 결과의 ID, API 이름, prop 이름을 쓴다. | `status`와 성공 시 절이나 선언을 담은 `body`를 반환한다. 가이드 절에는 `source`가 있고, 선언은 본문에 파일명과 줄 번호가 나온다. |
 
-`0.2.3`처럼 정확한 설치 버전을 넘긴다. 버전 범위, 태그, 경로로는 문서 묶음을 고를 수 없다. 다음 도구에는 `comins_resolve`가 준 `contextId` 문자열만 그대로 넘긴다.
+`0.2.6`처럼 정확한 설치 버전을 넘긴다. 버전 범위, 태그, 경로로는 문서 묶음을 고를 수 없다. 다음 도구에는 `comins_resolve`가 준 `contextId` 문자열만 그대로 넘긴다.
 
 API를 사용하기 전에 질문에 맞는 절을 읽는다. 검색에는 비슷한 결과가 나올 수 있고, 읽기 응답은 필수 설정이 담긴 다른 절을 안내할 수 있다. 텍스트 응답과 구조화 데이터를 JSON으로 바꾼 값은 각각 20,000자 한도가 있다. 본문이 잘렸으면 범위를 좁혀 다시 검색한다.
 
@@ -213,10 +213,16 @@ npm run eval:selfcheck
 
 유지보수 시 `npm run check:latest`로 npm에 접속해 각 제품의 최신 버전과 무결성을 확인한다. 묶음을 다시 만들 때는 제품 저장소들이 있는 상위 경로를 지정한다.
 
+로컬 LLM 점검은 Ollama의 `comins-eval-gemma4` 모델에 네 제품 질문 12개를 묻는다. 답변 원문은 `.local/eval/products.json`에 저장된다. 정규식 판정은 1차 확인이므로 답변을 직접 읽는다.
+
+```sh
+npm run eval:products
+```
+
 ```sh
 COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.8
 ```
 
 ## 라이선스
 
-[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 네 제품에서 수록한 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [0.2.3 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.3/docs/LICENSE) · [0.2.5 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.5/docs/LICENSE)
+[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 네 제품에서 수록한 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [comins-table 0.2.6 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE) · [comins-grid-layout 0.3.1 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)

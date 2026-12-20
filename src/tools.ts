@@ -251,7 +251,7 @@ export function createTools(bundles: Bundle[]) {
       }
       // 비슷한 결과를 그 이름이 있다는 뜻으로 읽지 않게 한다.
       const names = (query.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((word) => /[a-z\d][A-Z]/.test(word) && (word === query.trim() || /comins/i.test(word)));
-      const known = names.length ? new Set(JSON.stringify([bundle.api, bundle.sections]).match(/[A-Za-z_$][\w$]*/g)) : new Set<string>();
+      const known = names.length ? new Set(JSON.stringify([bundle.api, bundle.sections]).replace(/\\[nrt]/g, " ").match(/[A-Za-z_$][\w$]*/g)) : new Set<string>();
       const unknown = [...new Set(names)].filter((name) => !known.has(name)).map((name) => `"${name.slice(0, 100)}"`).join(", ");
       return respond({
         status: "OK",
@@ -266,7 +266,8 @@ export function createTools(bundles: Bundle[]) {
       const version = `${bundle.package}@${bundle.version}`;
       if (bundle.unsupported.includes(id)) return unsupported(bundle, [id]);
 
-      const section = bundle.sections.find((item) => item.id === id);
+      const section = bundle.sections.find((item) => item.id === id)
+        ?? (id.includes("#") ? bundle.sections.find((item) => item.id.toLowerCase() === id.toLowerCase()) : undefined);
       if (section) {
         const source = `${section.source.path}:${section.source.line} (커밋 ${section.source.commit.slice(0, 7)})`;
         // 개요 절만 읽고 필수 설정이나 예제를 놓치지 않게 같은 문서의 나머지 절을 알린다.

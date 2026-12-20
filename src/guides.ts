@@ -34,11 +34,14 @@ function visibleSection(pkg: string, framework: Framework, section: Section): bo
       return framework !== "core" || heading.startsWith("Core") || heading === "소유권과 진입점";
     }
     if (framework !== "react") {
-      if (id.startsWith("02-")) return heading === "위젯 모델" || heading.endsWith("배치 검증");
-      if (id.startsWith("03-")) return heading.startsWith("명시적 크기");
+      const vue = framework === "vue";
+      if (id.startsWith("02-")) return heading === "위젯 모델" || heading.endsWith("배치 검증") || (vue && /^`?(?:DashboardGrid|useDashboardGrid)`? /.test(heading));
+      if (id.startsWith("03-")) return heading.startsWith("명시적 크기") || (vue && heading === "위젯 조작과 액션");
+      // 마지막 예제 절은 React 코드뿐이고, Core에는 전송 함수의 계약만 해당한다.
+      if (id.startsWith("08-")) return vue ? !heading.endsWith("예제") : heading === "팔레트와 그리드 전송";
       if (id.startsWith("05-")) return true;
       if (heading.startsWith("엔진 옵션과 창 너비")) return false;
-      return framework === "vue" && /^(?:04|06|07|09|10|11|13|14)-/.test(id);
+      return vue && /^(?:04|06|07|09|10|11|12|13|14)-/.test(id);
     }
   }
   if (pkg === "comins-capture" && id.startsWith("03-frameworks#")) {
@@ -61,48 +64,62 @@ export function introduction(pkg: string, framework: Framework): string | undefi
     if (framework === "core") return "15-core-and-vue#소유권과-진입점";
     return "01-quick-start#설치와-import";
   }
-  if (pkg === "comins-capture") return "01-quick-start#별도-애플리케이션에-설치";
+  if (pkg === "comins-capture") return "01-quick-start#첫-캡처와-파일-저장";
+}
+
+/** 설명 속 JSX 속성을 Vue 템플릿 표기로 바꾼다. */
+function vueAttribute(name: string, value: string): string {
+  const kebab = name.replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase());
+  return `\`${/^on[A-Z]/.test(name) ? "@" + kebab.slice(3) : ":" + kebab}="${value.replace(/^dashboard\./, "")}"\``;
 }
 
 // 어댑터와 무관한 설명만 남긴다. 코드 블록을 먼저 걷어내야 블록 내부의 빈 줄을 문단으로 오인하지 않는다.
 function sharedLayoutText(section: Section, framework: Framework): string {
-  const reactOnly = /\brenderWidget|React DOM|from ["']comins-grid-layout(?:\/react)?["']|\w=\{/;
+  const reactOnly = /\brenderWidget\b|ReactNode|`className`|React DOM|Next\.js|from ["']comins-grid-layout(?:\/react)?["']|\w=\{/;
   const blocks: string[] = [];
   const prose = section.body.replace(/^```(\w*)\n[\s\S]*?^```$/gm, (block, language: string) => {
     if (/^(?:tsx|jsx)$/.test(language) || reactOnly.test(block) || (framework === "core" && block.includes("dashboard."))) return "";
     return `@@${blocks.push(block) - 1}@@`;
   });
-  const text = prose.replace(/위 예제는 [^.]*\. /g, "").split(/\n{2,}/)
-    .filter((part) => !reactOnly.test(part) && !/위 코드|아래 (?:코드|버튼)|다음 예제는|^Playground:/.test(part))
+  const text = prose.replace(/위 예제는 [^.]*\. /g, "").replace(/위 예제의 |위 코드처럼 /g, "")
+    .replace("두 CSS를 한 번씩", "`gridstack/dist/gridstack.min.css`와 `comins-grid-layout/styles.css`를 한 번씩")
+    .replace(/`(\w+)=\{([^}`]+)\}`/g, (jsx, name: string, value: string) => framework === "vue" ? vueAttribute(name, value) : jsx)
+    .split(/\n{2,}/)
+    // 목록과 표는 해당하는 줄만 뺀다.
+    .map((part) => /^(?:- |\| )/.test(part) ? part.split("\n").filter((line) => !reactOnly.test(line)).join("\n") : part)
+    .filter((part) => part && !reactOnly.test(part) && !/아래 (?:코드|버튼)|다음 예제는|^Playground:|^React\/Vue 예제의|^외부 DOM 드롭 대상에서/.test(part))
+    .filter((part) => framework !== "core" || !section.id.startsWith("08-") || /`transferDashboardWidget`|^거부 사유/.test(part))
     .join("\n\n").replace(/@@(\d+)@@/g, (_, index: string) => blocks[Number(index)]!).trim();
-  if (framework === "vue" && /React|\bon[A-Z]\w+/.test(text)) {
-    return `${note("React 기준으로 쓴 문서입니다. Vue의 이벤트와 슬롯 이름은 `15-core-and-vue#react와-vue-대응`을 따르세요.")}\n\n${text}`;
+  if (!text) return "";
+  const entry = `import는 \`comins-grid-layout/${framework}\`에서 합니다.`;
+  if (framework === "vue") {
+    const react = /React|\bon[A-Z]\w+/.test(text) ? " React 기준으로 쓴 문서이니 Vue의 이벤트와 슬롯 이름은 `15-core-and-vue#react와-vue-대응`을 따르세요." : "";
+    return `${note(entry + react)}\n\n${text}`;
   }
-  if (framework === "core" && /`(?:serializeState|serializeLayout|restoreLayout)`/.test(text)) {
-    return `${note("`serializeState`, `serializeLayout`, `restoreLayout`은 React·Vue 어댑터의 명령입니다. Core에서는 `serializeDashboardState`와 `createDashboardLayoutState`를 쓰세요.")}\n\n${text}`;
-  }
-  return text;
+  const commands = /`(?:serializeState|serializeLayout|restoreLayout)`/.test(text)
+    ? " `serializeState`, `serializeLayout`, `restoreLayout`은 React·Vue 어댑터의 명령입니다. Core에서는 `serializeDashboardState`와 `createDashboardLayoutState`를 쓰세요." : "";
+  return `${note(entry + commands)}\n\n${text}`;
 }
 
 // 설치 명령과 공통 계약만 남긴다. 원문 구성이 바뀌면 잘못된 안내를 싣지 않도록 멈춘다.
 function sortableQuickStart(body: string, framework: Framework): string {
-  const peer = framework === "vanilla" || framework === "core" ? "" : " " + framework;
+  const peer = { vanilla: "", core: "", react: " react react-dom", vue: " vue", svelte: " svelte" }[framework];
   const command = "npm install comins-sortable" + peer;
   if (!body.split("\n").includes(command)) throw new Error(`설치 명령이 없습니다: ${command}`);
   const end = body.indexOf("Git 저장소의 Playground");
   if (end < 0) throw new Error("빠른 시작의 저장소 실행 안내를 찾지 못했습니다.");
   return body.slice(0, end)
     .replace(/^```sh\n[\s\S]*?^```$/m, ["```sh", command, "```"].join("\n"))
-    .replace("import { SortableArea, SortableRoot } from 'comins-sortable/react';\n", "")
+    .replace("import { SortableArea, SortableRoot } from 'comins-sortable/react';\n", (line) => framework === "react" ? line : "")
     .replace("아래 저장소 Playground에서 정렬 기능을 확인할 수 있습니다.\n", "").trim();
 }
 
 export function guideSections(pkg: string, framework: Framework, sections: Section[]): Section[] {
   return sections.filter(section => visibleSection(pkg, framework, section)).map(section => {
-    if (framework === "react") return section;
+    if (framework === "react" && pkg !== "comins-sortable") return section;
     let { heading, body } = section;
     if (pkg === "comins-sortable" && section.id.startsWith("01-quick-start#")) body = sortableQuickStart(body, framework);
-    else if (pkg === "comins-sortable" && body.includes("```tsx")) {
+    else if (pkg === "comins-sortable" && framework !== "react" && body.includes("```tsx")) {
       body = body.replace(REACT_CODE, note(`React 예제 코드는 뺐습니다. \`${introduction(pkg, framework)}\`의 예제에 아래 옵션을 적용하세요.`));
       // 코드가 없는 절이 예제를 찾는 질문에 먼저 나오지 않게 한다.
       if (heading === "전체 예제") heading = "옵션과 동작 설명";

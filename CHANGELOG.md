@@ -4,6 +4,8 @@
 
 - Add guides and API declarations for comins-sortable 0.1.8, comins-grid-layout 0.3.1 and comins-capture 0.0.2. Add comins-table 0.2.6 and keep 0.2.3 and 0.2.5 for React.
 - Keep shared behavior notes for Vue, Svelte, Vanilla and Core when a guide section also contains React code. Leave out repository setup instructions and past validation records.
+- State the import entry point in shared Grid Layout sections for Vue and Core, and include the props, commands, transfer and handle contracts that apply to them.
+- Route install and general example questions to the quick start of the selected framework. Questions that name a feature keep their matching section first.
 - Point an invalid `contextId` back to `comins_resolve` with the package, version and framework instead of the Table defaults.
 - Scope search, imports and declarations to the selected framework. Capture uses a shared API with framework-specific examples.
 - Include the Korean README and changelog in the npm package. Check all 15 package, version and framework combinations on installation in the package test.
