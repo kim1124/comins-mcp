@@ -1,3 +1,4 @@
+import { introduction } from "./guides.ts";
 import type { Bundle } from "./bundle.ts";
 
 export type SearchItem = { id: string; title: string; excerpt: string };
@@ -45,6 +46,44 @@ const ALIASES: [RegExp, string, RegExp?][] = [
   [/빈\s*화면|로딩|데이터가?\s*없|\bno (data|rows|results)\b/i, "loading empty"],
 ];
 
+const PRODUCT_ALIASES: Record<string, typeof ALIASES> = {
+  "comins-table": ALIASES,
+  "comins-sortable": [
+    [/복사|복제|clone/i, "복제 copy"],
+    [/손잡이|핸들|\bhandles?\b|\bgrip\b/i, "핸들 handle"],
+    [/돌아가|돌아와|원복|되돌|\b(revert|snaps? back|jumps? back|rollback)/i, "제어 rollback state-not-committed onItemsChange"],
+    [/(다른|두|여러)\s*(목록|리스트|영역|컬럼)|\b(between|another|across|multiple)\b.*\b(lists?|columns?|areas?)\b/i, "정렬과 이동 transaction"],
+    [/(?<![가-힣])막(?!대)|금지|못\s|거부|허용|\b(prevent|disallow|reject)/i, "수락 accept disabled"],
+    [/\b(disable|allow|block)/i, "수락 accept disabled", /\b(drag|drop|items?|mov|sort|list|area)/i],
+    [/여러\s*(개|항목)|다중|한꺼번에|한 번에|\b(multiple|multi)/i, "다중 선택 multiDrag", /^(?!.*(?:다중|\bmultiple)\s*(?:목록|리스트|영역|컬럼|lists?\b|columns?\b|areas?\b))/i],
+    [/맞바꾸|교환|스왑|\bswap/i, "교환 스왑 swap"],
+    [/트리|중첩|계층|하위|\b(nested|tree|hierarch)/i, "중첩 tree"],
+    [/스크롤|\bscroll/i, "자동 스크롤 autoScroll"],
+    [/놓을\s*(자리|위치)|삽입\s*(위치|표시)|\b(placeholder|drop indicator)/i, "placeholder"],
+    [/오류|에러|실패|취소|\b(errors?|fail|cancel)/i, "lifecycle onError onAfterDrag"],
+  ],
+  "comins-grid-layout": [
+    [/저장|복원|영속|persist|serialize|\b(save|restore)/i, "영속화 스냅샷 serializeDashboardState"],
+    [/중복|무한대|(?<![가-힣])유한|Infinity|\bNaN\b|RangeError/i, "배치 검증 RangeError"],
+    [/고정|잠그|잠금|못\s*움직|이동.*막|\b(lock|pin|freeze)/i, "locked movable resizable"],
+    [/반응형|좁아|모바일|화면\s*(폭|너비|크기)|\b(responsive|breakpoints?|mobile|narrow)/i, "반응형 responsive"],
+    [/위젯.*(추가|삭제)|(추가|삭제).*위젯|\b(add|remove|delete)\b.*\bwidgets?\b/i, "CRUD addWidget removeWidget"],
+    [/휴지통|바깥(?!\s*여백)|외부|\b(trash|outside|external)/i, "외부 드롭"],
+    [/팔레트|다른\s*(그리드|대시보드)|\bpalette|another (grid|dashboard)/i, "팔레트 전송 transfer"],
+    [/느리|늦게|지연|\b(lazy|slow)/i, "지연 렌더링 lazy"],
+  ],
+  "comins-capture": [
+    [/저장|다운로드|download/i, "첫 캡처와 파일 저장", /^(?!.*(?:배경|투명|pdf|용지|해상도|선명|화질|배율))/i],
+    [/해상도|선명|흐릿|흐리|화질|배율|\b(resolution|blurry|sharp|retina|scale|dpi)/i, "출력 크기 변경 배율 scale"],
+    [/배경|투명|\b(background|transparent)/i, "배경 background"],
+    [/(이미지|그림|사진|글꼴|폰트)\S*\s+(안\s|빠[져졌지진]|깨|없(?!이)|못)|\bcors\b|\b(images?|fonts?)\b.*\b(missing|blank|fail|not)/i, "자원 네트워크 resolver"],
+    [/용지|인쇄|\bA[34]\b|\b(paper|print)/i, "용지 paperSize"],
+    [/취소|중단|해제|메모리|\b(cancel|abort|dispose|memory)/i, "취소와 해제 dispose"],
+    [/에러|\b(errors?|fail)/i, "오류"],
+    [/지원|가능해|\bpdf\b|전체\s*페이지|사파리|\b(safari|firefox|support)/i, "제공 범위 지원"],
+  ],
+};
+
 // 거의 모든 문서에 나와 무엇을 찾는지 알려 주지 않는 말이다.
 const COMMON = new Set(
   ("a an and are at be can do does for from how i in is it my of on or the to use used using want what when where which with " +
@@ -60,6 +99,16 @@ const BASIC_WORDS = new Set(
   ("basic simple first start started starting new setup structure example sample usage data " +
     "render show display screen get make create build").split(" ").map(stem),
 );
+const INSTALL = /^(?:설치(?:는|은|를|법|하려면|하는|하기|하고|해)?|install(?:ation|ing)?)$/i;
+const INSTALL_FILLER =
+  /^(?:어떻게|방법[은이을]?|해요?|하나요|하려면|하는|하고|싶\S*|명령어?|패키지|알려\S*|주세요|줘|npm|how|to|do|i|the|package|command|comins|sortable|grid|layout|capture|react|vue|svelte|vanilla|core)$/i;
+/** 제품이 하는 일 자체를 가리켜 기능을 구별해 주지 않는 말이다. */
+const PRODUCT_NOUN =
+  /^(?:(?:드래그|정렬|목록|리스트|대시보드|그리드|위젯|캡처|캡쳐)(?:를|을|이|가|의|로|에|은|는|하는|하기|할|해|되는)?|최소|최소한의|또는|(?:drag|sort|sortable|list|dashboard|grid|widget|capture|minimal|definition|vue|svelte|vanilla|core)s?)$/i;
+/** 기본 사용법을 묻는 말과 앞부분만 같은 다른 말이다. */
+const NOT_BASIC = /^(?:그리드.|사용자|화면[가-힣]{2})/;
+/** 거의 모든 질문에 함께 나오므로 이름만으로 선언을 앞세우지 않는다. */
+const MAIN_COMPONENTS = new Set(["CominsTable", "SortableArea", "SortableRoot", "createSortable", "DashboardGrid"]);
 const QUICK_START = "quick start";
 /** 질문이 이름 전체를 말하지 않은 타입 선언은 같은 주제의 가이드보다 뒤에 둔다. */
 const PARTIAL_API_WEIGHT = 0.4;
@@ -150,10 +199,10 @@ function spellsOut(symbol: string, asked: Set<string>, specific: string[]): numb
 }
 
 /** 특정 기능 없이 처음 쓰는 방법을 묻는 질문인가. */
-function asksBasics(query: string, specific: string[]): boolean {
+function asksBasics(query: string, specific: string[], table: boolean): boolean {
   if (!/[가-힣]/.test(query)) return specific.every((term) => BASIC_WORDS.has(term) || COMMON.has(term));
   const korean = query.match(/[가-힣]+/g)!;
-  return SHOW_AS_TABLE.test(query) || (korean.every((word) => BASIC_KOREAN.test(word)) && specific.every((term) => /[가-힣]/.test(term) || BASIC_WORDS.has(term)));
+  return (table && SHOW_AS_TABLE.test(query)) || (korean.every((word) => BASIC_KOREAN.test(word) && (table || !NOT_BASIC.test(word))) && specific.every((term) => /[가-힣]/.test(term) || BASIC_WORDS.has(term)));
 }
 
 /** 절과 API 선언을 BM25로 찾는다. `id`는 그대로 `comins_read`에 넘길 수 있다. */
@@ -162,11 +211,13 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
   if (!index) indexes.set(bundle, (index = buildIndex(bundle)));
   const { docs, frequency, averageLength } = index;
 
-  const aliases = ALIASES.filter(([pattern, , context]) => pattern.test(query) && (context?.test(query) ?? true)).map(([, words]) => words);
+  const aliases = (PRODUCT_ALIASES[bundle.package] ?? [])
+    .filter(([pattern, , context]) => pattern.test(query) && (context?.test(query) ?? true)).map(([, words]) => words);
   const asked = new Set(tokenize(query.replace(/[가-힣]+/g, (word) => (COMMON_KOREAN.test(word) ? " " : word))));
   // 한 단어만 물으면 `components` 같은 prop 이름일 수 있으므로 흔한 말도 남긴다.
   const specific = [...asked].filter((term) => asked.size === 1 || !COMMON.has(term));
-  if (asked.size > 0 && asksBasics(query, specific)) aliases.push(QUICK_START);
+  const basic = asked.size > 0 && (bundle.package === "comins-table" || aliases.length === 0) && asksBasics(query, specific, bundle.package === "comins-table");
+  if (basic) aliases.push(QUICK_START);
   // 별칭은 질문의 기능을 짚은 말이라 낱말 조각보다 무겁게 본다. 표 어디에나 있는 말은 그대로 둔다.
   const terms = new Map(specific.map((term) => [term, 1]));
   for (const words of aliases) {
@@ -174,13 +225,22 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
     for (const term of tokenize(words)) terms.set(term, (terms.get(term) ?? 0) + weight);
   }
   const exact = query.trim();
+  const words = query.match(/[가-힣]+|[A-Za-z_$][\w$]*/g) ?? [];
+  const asksInstall = words.some((word) => INSTALL.test(word)) && words.every((word) => INSTALL.test(word) || INSTALL_FILLER.test(word));
+  const install = asksInstall && bundle.package !== "comins-table"
+    ? bundle.sections.find((section) => new RegExp(`npm install .*${bundle.package}`).test(section.body))?.id : undefined;
+  // 다른 기능을 짚지 않고 예제를 달라는 말은 시작 문서의 코드를 찾는 질문이다. Table은 QUICK_START가 맡는다.
+  const asksExample = aliases.length === 0 && /예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query)
+    && words.every((word) => PRODUCT_NOUN.test(word) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
+  const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
+    ? introduction(bundle.package, bundle.framework) : undefined);
   // 이름 하나만 물으면 선언을 찾는 질문이다.
   const lookup = /^[A-Za-z_$][\w$]*$/.test(exact) && nameParts(exact).length > 1;
   // 문장 안에 API 이름이 그대로 있으면 그 선언을 먼저 준다.
-  const named = new Set(query.match(/[A-Za-z_$][\w$]*/g)?.filter((word) => word !== "CominsTable" && nameParts(word).length > 1));
+  const named = new Set(query.match(/[A-Za-z_$][\w$]*/g)?.filter((word) => !MAIN_COMPONENTS.has(word) && nameParts(word).length > 1));
   return docs
     .map((doc) => {
-      let score = doc.id === exact ? Number.MAX_SAFE_INTEGER : doc.api ? NAMED * (named.has(doc.id) ? 1 : spellsOut(doc.id, asked, specific)) : 0;
+      let score = doc.id === exact || doc.id === first ? Number.MAX_SAFE_INTEGER : doc.api ? NAMED * (named.has(doc.id) ? 1 : spellsOut(doc.id, asked, specific)) : 0;
       for (const [term, weight] of terms) {
         const count = doc.counts.get(term);
         if (!count) continue;

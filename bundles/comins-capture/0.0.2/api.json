@@ -1,0 +1,365 @@
+[
+ {
+  "symbol": "BlobOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type BlobOptions = (SvgOptions & {\n    format: 'svg';\n    quality?: never;\n}) | (RasterOptions & ({\n    format?: 'png';\n    quality?: never;\n} | {\n    format: 'jpeg' | 'webp';\n    quality?: number;\n}));",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 29
+  }
+ },
+ {
+  "symbol": "CaptureError",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": false,
+  "declaration": "/** Public typed failure. Never retains a cause or source content. */\nexport declare class CaptureError extends Error {\n    readonly code: CaptureErrorCode;\n    readonly stage: CaptureStage;\n    readonly diagnostics: readonly Diagnostic[];\n    constructor(code: CaptureErrorCode, stage: CaptureStage);\n}",
+  "source": {
+   "path": "dist/errors.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "CaptureErrorCode",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type CaptureErrorCode = 'INVALID_TARGET' | 'INVALID_OPTIONS' | 'UNSUPPORTED_ENVIRONMENT' | 'UNSUPPORTED_CONTENT' | 'NETWORK_DISABLED' | 'RESOURCE_FAILED' | 'RESOURCE_UNVERIFIABLE' | 'OUTPUT_LIMIT' | 'FORMAT_UNSUPPORTED' | 'OUTPUT_MISMATCH' | 'SOURCE_CHANGED' | 'ABORTED' | 'TIMEOUT' | 'DISPOSED' | 'BUSY' | 'ENGINE_FAILED';",
+  "source": {
+   "path": "dist/errors.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "CaptureOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type CaptureOptions = PipelineOptions;",
+  "source": {
+   "path": "dist/capture.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "CaptureOptions",
+  "aliases": [
+   "PipelineOptions"
+  ],
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "export interface CaptureOptions extends OperationOptions {\n    ready?: (context: {\n        signal: AbortSignal;\n    }) => Promise<void>;\n    resources?: ResourceOptions;\n}",
+  "source": {
+   "path": "dist/core/capture.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "CaptureOutput",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface CaptureOutput<T> {\n    readonly value: T;\n    readonly meta: OutputMeta;\n}",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 23
+  }
+ },
+ {
+  "symbol": "CaptureSnapshot",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type CaptureSnapshot = InternalSnapshot;",
+  "source": {
+   "path": "dist/capture.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "CaptureStage",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type CaptureStage = Diagnostic['stage'];",
+  "source": {
+   "path": "dist/errors.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "CaptureTarget",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "/** Initial public surface: a connected static HTML subtree, with fail-closed preparation. */\nexport type CaptureTarget = HTMLElement;",
+  "source": {
+   "path": "dist/capture.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "Diagnostic",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface Diagnostic {\n    code: string;\n    stage: 'prepare' | 'capture' | 'output';\n    message: string;\n}",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "InternalSnapshot",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "export interface InternalSnapshot {\n    readonly meta: SnapshotMeta;\n    toSvg(options?: SvgOptions): Promise<CaptureOutput<string>>;\n    toCanvas(options?: RasterOptions): Promise<CaptureOutput<HTMLCanvasElement>>;\n    toBlob(options?: BlobOptions): Promise<CaptureOutput<Blob>>;\n    dispose(): void;\n}",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 39
+  }
+ },
+ {
+  "symbol": "LayoutOptions",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "export interface LayoutOptions<S = RasterSize | SvgSize> {\n    size?: S;\n    fit?: 'contain' | 'cover' | 'stretch';\n    align?: {\n        x: number;\n        y: number;\n    };\n    background?: string | null;\n}",
+  "source": {
+   "path": "dist/geometry/layout.d.ts",
+   "line": 30
+  }
+ },
+ {
+  "symbol": "Margins",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface Margins {\n    top: number;\n    right: number;\n    bottom: number;\n    left: number;\n}",
+  "source": {
+   "path": "dist/geometry/layout.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "NetworkPolicy",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type NetworkPolicy = 'deny' | 'same-origin' | {\n    origins: readonly string[];\n};",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "OperationOptions",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "export interface OperationOptions {\n    signal?: AbortSignal;\n    timeoutMs?: number;\n}",
+  "source": {
+   "path": "dist/lifecycle/operation.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "OutputMeta",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface OutputMeta extends SnapshotMeta {\n    readonly width: number;\n    readonly height: number;\n    readonly unit: 'px' | 'css-px' | 'mm';\n    readonly mime: string | null;\n    readonly contentRect: Readonly<Rect>;\n}",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "PaperName",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type PaperName = 'A3' | 'A4' | 'A5' | 'B3' | 'B4' | 'B5';",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "PaperOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface PaperOptions {\n    standard?: 'ISO' | 'JIS';\n    orientation?: 'portrait' | 'landscape';\n    ppi?: number;\n}",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "PaperSize",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "interface PaperSize {\n    kind: 'paper';\n    name: PaperName;\n    system?: 'iso' | 'jis';\n    orientation?: 'portrait' | 'landscape';\n    marginMm?: Margins;\n}",
+  "source": {
+   "path": "dist/geometry/layout.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "RasterOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type RasterOptions = OperationOptions & LayoutOptions<RasterSize>;",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 27
+  }
+ },
+ {
+  "symbol": "RasterSize",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type RasterSize = {\n    kind: 'scale';\n    value: number | 'device';\n} | {\n    kind: 'pixels';\n    width: number;\n    height: number;\n} | (PaperSize & {\n    ppi?: number;\n});",
+  "source": {
+   "path": "dist/geometry/layout.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "Rect",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface Rect extends Size {\n    x: number;\n    y: number;\n}",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "ResourceKind",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type ResourceKind = 'image' | 'font';",
+  "source": {
+   "path": "dist/resources/resolve.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "ResourceOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface ResourceOptions {\n    network?: NetworkPolicy;\n    credentials?: 'omit' | 'same-origin';\n    resolve?: (request: {\n        resourceRef: string;\n        kind: ResourceKind;\n        url: string;\n        signal: AbortSignal;\n    }) => Promise<Blob | undefined>;\n}",
+  "source": {
+   "path": "dist/resources/resolve.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "Size",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "/** Engine-independent public geometry and resource policy types. */\nexport interface Size {\n    width: number;\n    height: number;\n}",
+  "source": {
+   "path": "dist/types.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "SnapshotMeta",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SnapshotMeta extends Verification {\n    readonly snapshotId: string;\n    readonly capturedDpr: number;\n    readonly sourceRect: Readonly<Rect>;\n    readonly startedAt: number;\n    readonly completedAt: number;\n}",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "SvgOptions",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SvgOptions = OperationOptions & LayoutOptions<SvgSize>;",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "SvgSize",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SvgSize = {\n    kind: 'css';\n    width: number;\n    height: number;\n} | PaperSize;",
+  "source": {
+   "path": "dist/geometry/layout.d.ts",
+   "line": 25
+  }
+ },
+ {
+  "symbol": "Verification",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "export interface Verification {\n    status: 'complete';\n    diagnostics: readonly Diagnostic[];\n}",
+  "source": {
+   "path": "dist/core/snapshot.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "capture",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": false,
+  "declaration": "/** Import-safe in SSR; DOM inspection and the engine load only when called. */\nexport declare function capture(target: CaptureTarget, options?: CaptureOptions): Promise<CaptureSnapshot>;",
+  "source": {
+   "path": "dist/capture.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "paperSize",
+  "entries": [
+   "comins-capture"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function paperSize(name: PaperName, options?: PaperOptions): Size;",
+  "source": {
+   "path": "dist/geometry/paper.d.ts",
+   "line": 3
+  }
+ }
+]

@@ -139,7 +139,7 @@ async function versions(task: string, host: Host) {
     taskHash: hashes[task]!,
     sharedHash: hashes._shared!,
     bundleHash: sha256(await readFile(path.join(BUNDLE_DIR, "manifest.json"))),
-    serverHash: await hashPaths(["bundle.ts", "search.ts", "tools.ts", "server.ts"].map((name) => path.join(REPO, "src", name))),
+    serverHash: await hashPaths(["bundle.ts", "guides.ts", "search.ts", "sources.ts", "tools.ts", "server.ts"].map((name) => path.join(REPO, "src", name))),
     harnessHash: await hashPaths(["run.ts", "hosts.ts", "env.ts"].map((name) => path.join(EVAL_DIR, name))),
   };
 }

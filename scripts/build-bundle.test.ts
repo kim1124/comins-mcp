@@ -165,10 +165,15 @@ test("폴더와 기록된 버전이 다르면 읽지 않는다", async () => {
 });
 
 test("수록한 묶음은 원천 목록과 같다", async () => {
-  const root = path.resolve("bundles/comins-table");
-  expect((await readdir(root)).sort()).toEqual(SOURCES.map((source) => source.version).sort());
-  for (const { version, commit, integrity } of SOURCES) {
-    expect(loadBundle(path.join(root, version))).toMatchObject({ version, commit, integrity });
+  const root = path.resolve("bundles");
+  const packages = [...new Set(SOURCES.map(s => s.package))].sort();
+  expect((await readdir(root)).sort()).toEqual(packages);
+  for (const pkg of packages) {
+    const versions = SOURCES.filter(s => s.package === pkg).map(s => s.version);
+    expect((await readdir(path.join(root, pkg))).sort()).toEqual(versions.sort());
+  }
+  for (const { package: pkg, version, commit, integrity } of SOURCES) {
+    expect(loadBundle(path.join(root, pkg, version))).toMatchObject({ package: pkg, version, commit, integrity });
   }
 });
 

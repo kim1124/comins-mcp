@@ -1,0 +1,25 @@
+{
+  "package": "comins-capture",
+  "version": "0.0.2",
+  "framework": "react",
+  "guideCommit": "8feb196357d6c49033c748c086e99fec12ea2e48",
+  "commit": "79a40ad8384aa6bacfef25ed231051b98a68946d",
+  "integrity": "sha512-B53in/GfK3me6tJWC4JHQfe2tK7ephWF0VPuB6AHkVgL+IgRRg0/fJhaJgp4QGdoLZahUiNDvCgObld0AzccPA==",
+  "unsupported": [],
+  "files": {
+    "api.json": "a6858493a4f5eee02051bbf6c8b7b43f0a95460429318e02fab8f77d7503d254",
+    "docs/01-quick-start.md": "19d8fe745a8a678dff3c1917f64ed486b8f4eb56e99a32402f8bcbf942c6c668",
+    "docs/02-core-concepts.md": "b25df558451dd1a7acb67eab6393a9dcb2ad41a948adce0f954ddafa8d113bed",
+    "docs/03-frameworks.md": "0e935cbcb5d5f5a6c429866c27dfc3e80df6a8e0dba17e93f54f1dece4c6e8eb",
+    "docs/04-output-options.md": "21113b3066d6cfafc05506e0ca9065704792fc3434674a340bfb6b90b2332cb5",
+    "docs/05-resources.md": "09a8a2bc6f48ce50ba03c80ac1826ebc7b44f1f96bb6c946de0345e2a6bbdbd2",
+    "docs/06-lifecycle-errors.md": "e5d746bd8029d426f0f5205cd91c4b5052e81494049dcc819b0d0686fb187c20",
+    "docs/07-playground.md": "f3915f7a2c33d3de9bbdfb8138bf9435d8ee4d0c3a8b6a8d003c9c818da24405",
+    "docs/08-browser-support.md": "af4aa54807b92c53e196e60b4ace0633562142139680cdf87098a7269fdf07fe",
+    "docs/09-public-api.md": "1ea31735e09144fc9ade080199bd185004e6d06986e40a0b2e78cc741e5fe4b7",
+    "docs/10-site-integration.md": "f2d3fa27eeffb4832f9e20721a87f4a02a586785b61665474b5548061b768d13",
+    "docs/LICENSE": "c2bc49154882be5c4bfdb7b1a132acfbace09a17a5654d36f65cfebae2b56161",
+    "docs/api.md": "a2af8f9f16cd78fd077d49572a218e7c5e7c252747654abe2c3e9a788cd79697",
+    "sections.json": "98c4e51df8128ae7bddb6d585143f7c02b95dc49e83c98c66c7ca13312e72a1a"
+  }
+}

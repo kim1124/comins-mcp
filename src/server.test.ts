@@ -42,6 +42,30 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
     for (const word of ["comins_resolve", "comins_search", "comins_read", "UNSUPPORTED"]) expect(head).toContain(word);
   });
 
+  test.each([
+    ["comins-sortable", "0.1.8", "react", "SortableRoot", "comins-sortable/react"],
+    ["comins-sortable", "0.1.8", "vue", "SortableRoot", "comins-sortable/vue"],
+    ["comins-sortable", "0.1.8", "vanilla", "createSortable", "comins-sortable"],
+    ["comins-sortable", "0.1.8", "svelte", "createSortableScope", "comins-sortable/svelte"],
+    ["comins-sortable", "0.1.8", "core", "createSortableTree", "comins-sortable/core"],
+    ["comins-grid-layout", "0.3.1", "vue", "DashboardGrid", "comins-grid-layout/vue"],
+    ["comins-grid-layout", "0.3.1", "react", "DashboardGrid", "comins-grid-layout/react"],
+    ["comins-grid-layout", "0.3.1", "core", "createDashboardLayoutState", "comins-grid-layout/core"],
+    ...["react", "vue", "vanilla", "svelte"].map(f => ["comins-capture", "0.0.2", f, "capture", "comins-capture"]),
+  ])("%s@%s/%s에서 %s의 실제 진입점을 찾는다", async (pkg, version, framework, id, entry) => {
+    const { data } = await call("comins_resolve", { package: pkg, version, framework });
+    const contextId = `${pkg}@${version}/${framework}`;
+    expect(data).toMatchObject({ status: "OK", contextId });
+    const found = await call("comins_search", { contextId, query: id });
+    expect(found.data?.items[0].id).toBe(id);
+    const read = await call("comins_read", { contextId, id });
+    expect(read.data?.status).toBe("OK");
+    expect(read.text).toContain(entry);
+    expect(read.text).not.toContain("comins-table/styles.css");
+    if (framework === "vue") expect(read.text).not.toContain(`${pkg}/react`);
+    if (framework === "react") expect(read.text).not.toContain(`${pkg}/vue`);
+  });
+
   test("버전 확인, 검색, 읽기가 이어진다", async () => {
     const resolved = await call("comins_resolve", { package: "comins-table", version: "0.2.3", framework: "react" });
     expect(resolved.text).toContain("status: OK");
@@ -76,7 +100,7 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
   test("수록 목록을 contextId로 쓰면 버전 확인으로 돌려보낸다", async () => {
     for (const contextId of ["comins-table@0.2.3", "comins-table@0.2.3 (react)"]) {
       const result = await call("comins_search", { contextId, query: "필터" });
-      expect(result).toMatchObject({ isError: true, text: expect.stringContaining("comins_resolve({ version") });
+      expect(result).toMatchObject({ isError: true, text: expect.stringContaining("comins_resolve({ package") });
     }
   });
 

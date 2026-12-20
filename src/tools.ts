@@ -76,7 +76,12 @@ function describeApi(bundle: Bundle, entry: ApiEntry): string {
       ? "// 공개 타입이 참조하는 내부 타입입니다. 앱에서 import할 수 없습니다."
       : `import ${entry.typeOnly ? "type " : ""}{ ${entry.symbol} } from "${main}";` +
         (others.length === 0 ? "" : `\n// 같은 선언을 ${others.map((name) => `"${name}"`).join(", ")}에서도 가져올 수 있습니다.`);
-  return `${usage}\n// ${bundle.package}/${entry.source.path}:${entry.source.line}\n${entry.declaration}`;
+  // Vue SFC의 기본 export는 typeof __VLS_export만 담으므로 동일 파일의 선언을 함께 보여 준다.
+  const related = entry.source.path.endsWith(".vue.d.ts") && entry.entries.length
+    ? bundle.api.filter(item => item.source.path === entry.source.path && !item.entries.length) : [];
+  const declarations = [entry, ...related].map(item =>
+    `// ${bundle.package}/${item.source.path}:${item.source.line}\n${item.declaration}`);
+  return [usage, ...declarations].join("\n");
 }
 
 type DeclarationToken = { text: string; start: number; end: number; children?: DeclarationToken[] };
@@ -184,7 +189,7 @@ export function createTools(bundles: Bundle[]) {
 
   const open = (contextId: string): Bundle => {
     const bundle = bundles.find((item) => contextIdOf(item) === contextId);
-    if (!bundle) throw new Error(`알 수 없는 contextId입니다: ${contextId.slice(0, 100)}. 앱에 설치된 버전으로 comins_resolve({ version: "설치된 버전" })를 호출하고, 응답의 contextId 값을 그대로 넘기세요.`);
+    if (!bundle) throw new Error(`알 수 없는 contextId입니다: ${contextId.slice(0, 100)}. 앱에 설치된 패키지와 버전으로 comins_resolve({ package: "패키지 이름", version: "설치된 버전", framework: "프레임워크" })를 호출하고, 응답의 contextId 값을 그대로 넘기세요.`);
     return bundle;
   };
 
@@ -202,7 +207,7 @@ export function createTools(bundles: Bundle[]) {
 
   return {
     resolve(input: ResolveInput): Reply {
-      const name = input.package ?? bundles[0]!.package;
+      const name = input.package ?? "comins-table";
       const framework = (input.framework ?? "react").toLowerCase();
       const candidates = bundles.filter((bundle) => bundle.package === name && bundle.framework === framework);
       if (candidates.length === 0) {
@@ -212,7 +217,7 @@ export function createTools(bundles: Bundle[]) {
         return respond({
           status: "NEEDS_VERSION",
           available,
-          message: `앱의 node_modules/${name}/package.json에서 "version" 값을 읽어 comins_resolve({ version: "읽은 값" })로 다시 호출하세요. 파일 경로, 범위(^, ~), 태그는 쓸 수 없습니다.`,
+          message: `앱의 node_modules/${name}/package.json에서 "version" 값을 읽어 comins_resolve({ version: "읽은 값", package: "${name}", framework: "${framework}" })로 다시 호출하세요. 파일 경로, 범위(^, ~), 태그는 쓸 수 없습니다.`,
         });
       }
       const bundle = candidates.find((item) => item.version === input.version);
@@ -245,9 +250,9 @@ export function createTools(bundles: Bundle[]) {
         return respond({ status: "NO_EVIDENCE", version, message: note + "근거를 찾지 못했습니다. 다른 표현이나 API 이름으로 다시 찾으세요." });
       }
       // 비슷한 결과를 그 이름이 있다는 뜻으로 읽지 않게 한다.
-      const known = JSON.stringify([bundle.api, bundle.sections]);
       const names = (query.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((word) => /[a-z\d][A-Z]/.test(word) && (word === query.trim() || /comins/i.test(word)));
-      const unknown = [...new Set(names)].filter((name) => !known.includes(name)).map((name) => `"${name.slice(0, 100)}"`).join(", ");
+      const known = names.length ? new Set(JSON.stringify([bundle.api, bundle.sections]).replace(/\\[nrt]/g, " ").match(/[A-Za-z_$][\w$]*/g)) : new Set<string>();
+      const unknown = [...new Set(names)].filter((name) => !known.has(name)).map((name) => `"${name.slice(0, 100)}"`).join(", ");
       return respond({
         status: "OK",
         version,
@@ -261,14 +266,15 @@ export function createTools(bundles: Bundle[]) {
       const version = `${bundle.package}@${bundle.version}`;
       if (bundle.unsupported.includes(id)) return unsupported(bundle, [id]);
 
-      const section = bundle.sections.find((item) => item.id === id);
+      const section = bundle.sections.find((item) => item.id === id)
+        ?? (id.includes("#") ? bundle.sections.find((item) => item.id.toLowerCase() === id.toLowerCase()) : undefined);
       if (section) {
         const source = `${section.source.path}:${section.source.line} (커밋 ${section.source.commit.slice(0, 7)})`;
         // 개요 절만 읽고 필수 설정이나 예제를 놓치지 않게 같은 문서의 나머지 절을 알린다.
         const others = bundle.sections.filter((item) => item !== section && item.source.path === section.source.path);
         const list = others.map((item) => `${item.id}${item.body.includes("```") ? " (예제 코드)" : ""}`).join(", ");
         // 0.2.3의 시작 예제에는 스타일 import가 없어 그대로 쓰면 표가 꾸며지지 않는다.
-        const styles = section.source.path.includes("quick-start") && !others.concat(section).some((item) => item.body.includes(STYLES))
+        const styles = bundle.package === "comins-table" && section.source.path.includes("quick-start") && !others.concat(section).some((item) => item.body.includes(STYLES))
           ? `이 예제에는 빠져 있지만 앱 진입점에서 스타일을 한 번 불러와야 합니다: import "${STYLES}";\n` : "";
         const message = list === "" ? styles || undefined : `${styles}같은 문서의 다른 절입니다. 구현에 필요한 설정이 나뉘어 있을 수 있으니 관련된 절도 읽으세요: ${list}`;
         return respond({ status: "OK", version, source, ...(message && { message }), body: `# ${section.title} > ${section.heading}\n\n${section.body}` });

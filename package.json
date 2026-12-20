@@ -1,6 +1,6 @@
 {
   "name": "comins-mcp",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "설치한 버전에 맞는 Comins 라이브러리 문서와 API를 AI 코딩 도구에 제공하는 로컬 MCP 서버",
   "keywords": [
     "mcp",
@@ -10,7 +10,12 @@
     "comins-table",
     "react",
     "data-table",
-    "documentation"
+    "documentation",
+    "comins-sortable",
+    "comins-grid-layout",
+    "comins-capture",
+    "vue",
+    "svelte"
   ],
   "license": "MIT",
   "repository": {
@@ -27,7 +32,9 @@
   },
   "files": [
     "dist",
-    "bundles"
+    "bundles",
+    "CHANGELOG.md",
+    "docs/ko/README.md"
   ],
   "engines": {
     "node": ">=22"
@@ -39,6 +46,7 @@
     "build": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "prepublishOnly": "npm run typecheck && npm test && npm run check:package",
+    "check:latest": "tsx scripts/check-latest.ts",
     "check:package": "tsx scripts/check-package.ts",
     "bundle": "tsx scripts/build-bundle.ts",
     "typecheck": "tsc --noEmit",
@@ -46,7 +54,8 @@
     "eval": "tsx eval/run.ts",
     "eval:report": "tsx eval/report.ts",
     "eval:selfcheck": "tsx eval/selfcheck.ts",
-    "eval:lock": "tsx eval/lock.ts"
+    "eval:lock": "tsx eval/lock.ts",
+    "eval:products": "tsx eval/products.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",

@@ -19,7 +19,20 @@
 
 ## Overview and requirements
 
-comins-mcp is a local stdio MCP server for looking up documentation and API declarations for the Comins version installed in your app. It bundles React documentation and declarations for `comins-table` **0.2.3** and **0.2.5**. The bundled guides are in Korean.
+comins-mcp is a local stdio MCP server for looking up Korean guides and API declarations for the Comins version installed in your app. The table lists what 0.2.0 bundles. Versions up to 0.1.1 include only Table for React.
+
+| npm | version | framework |
+| --- | --- | --- |
+| `comins-table` | `0.2.3`, `0.2.5`, `0.2.6` | `react` |
+| `comins-sortable` | `0.1.8` | `vanilla`, `react`, `vue`, `svelte`, `core` |
+| `comins-grid-layout` | `0.3.1` | `react`, `vue`, `core` |
+| `comins-capture` | `0.0.2` | `vanilla`, `react`, `vue`, `svelte` |
+
+The defaults are Table and React. Capture shares one root API across frameworks with different integration examples. For Sortable in Vue, pass these inputs to the three tools, using the context ID returned by the first call.
+
+1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.8","framework":"vue"}`
+2. `comins_search` → `{"contextId":"comins-sortable@0.1.8/vue","query":"SortableRoot"}`
+3. `comins_read` → `{"contextId":"comins-sortable@0.1.8/vue","id":"SortableRoot"}`
 
 You need Node.js 22 or later, npm with `npx`, and an AI coding host that can launch a local stdio MCP server.
 
@@ -95,22 +108,22 @@ In your app, check the installed version of `comins-table`. Read the `version` i
 npm ls comins-table
 ```
 
-This example looks up **0.2.3**. Use the version installed in your app when asking for implementation advice. To try a lookup, send this message in the host:
+This example looks up **0.2.6**. Use the version installed in your app when asking for implementation advice. To try a lookup, send this message in the host:
 
-> Use the comins MCP server to look up comins-table 0.2.3 for React. Search for “컬럼 왼쪽 고정”, read the matching section, and tell me how to pin a column on the left. Include the source. Do not edit any files.
+> Use the comins MCP server to look up comins-table 0.2.6 for React. Search for “컬럼 왼쪽 고정”, read the matching section, and tell me how to pin a column on the left. Include the source. Do not edit any files.
 
 The following structured responses are shortened from calls to the local stdio server. Your host may display them as text.
 
-1. Call `comins_resolve` with `{"version":"0.2.3"}`. Copy the returned `contextId` string.
+1. Call `comins_resolve` with `{"version":"0.2.6"}`. Copy the returned `contextId` string.
 
    ```json
    {
      "status": "OK",
-     "contextId": "comins-table@0.2.3/react"
+     "contextId": "comins-table@0.2.6/react"
    }
    ```
 
-2. Call `comins_search` with `{"contextId":"comins-table@0.2.3/react","query":"컬럼 왼쪽 고정"}`. Take the `id` of the matching section.
+2. Call `comins_search` with `{"contextId":"comins-table@0.2.6/react","query":"컬럼 왼쪽 고정"}`. Take the `id` of the matching section.
 
    ```json
    {
@@ -124,18 +137,18 @@ The following structured responses are shortened from calls to the local stdio s
    }
    ```
 
-3. Call `comins_read` with `{"contextId":"comins-table@0.2.3/react","id":"22-column-pinning#column-pinning"}`. The guide shows that you can set `pinned: "left"` on the column definition.
+3. Call `comins_read` with `{"contextId":"comins-table@0.2.6/react","id":"22-column-pinning#column-pinning"}`. The guide shows that you can set `pinned: "left"` on the column definition.
 
    ```json
    {
      "status": "OK",
-     "version": "comins-table@0.2.3",
-     "source": "docs/ko/22-column-pinning.md:1 (커밋 065058b)",
+     "version": "comins-table@0.2.6",
+     "source": "docs/ko/22-column-pinning.md:1 (커밋 067c5a5)",
      "body": "# Column Pinning > Column Pinning\n\nColumn Pinning은 Body, Header와 Summary가 수평 Scroll될 때 configured Column을 계속 표시합니다. Column 또는 2단계 Header Group에 `pinned: \"left\"` 또는 `pinned: \"right\"`를 지정합니다."
    }
    ```
 
-The `source` path is relative to the comins-table repository at that commit. See the [original 0.2.3 guide](https://github.com/kim1124/comins-table/blob/065058b950662b4860fd809f8ad3696d71940aec/docs/ko/22-column-pinning.md).
+The `source` path is relative to the comins-table repository at that commit. See the [original 0.2.6 guide](https://github.com/kim1124/comins-table/blob/067c5a51f1c9bb15ff23ad3289265c5c3084e6c6/docs/ko/22-column-pinning.md).
 
 ## Tool inputs, responses, and limits
 
@@ -145,7 +158,7 @@ The `source` path is relative to the comins-table repository at that commit. See
 | `comins_search` | Required `contextId` (up to 200 characters) and `query` (1–500 characters). Use a task, symptom, or API name as the query. | `status` and up to five matches with `id`, `title`, and `excerpt`. |
 | `comins_read` | Required `contextId` (up to 200 characters) and `id` (1–300 characters). Use a search result ID, API name, or prop name. | `status` and, on success, `body` with the section or declaration. Guide sections include `source`. Declarations include the file and line in the body. |
 
-Pass the exact installed version, such as `0.2.3`. Ranges, tags, and paths cannot select a documentation bundle. Pass only the `contextId` string returned by `comins_resolve` to the next tool.
+Pass the exact installed version, such as `0.2.6`. Ranges, tags, and paths cannot select a documentation bundle. Pass only the `contextId` string returned by `comins_resolve` to the next tool.
 
 Read the matching section before using an API. Search results can include similar matches, and the read response can point to other sections with required setup. Long bodies are cut to keep each rendered text response and serialized structured payload within 20,000 characters. If a response is cut, search for a narrower topic.
 
@@ -161,7 +174,7 @@ Read the matching section before using an API. Search results can include simila
 
 ## Pin and update the server version
 
-The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.1.1` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
+The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.2.0` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
 
 To update a pinned server, change that version in the host configuration. Restart the host, check the connection, and repeat the first lookup for your app's version. The documentation bundles ship with the server package. npm shows the README from the published package, so repository README edits reach npm with a new release. [npm package README docs](https://docs.npmjs.com/about-package-readme-files/)
 
@@ -198,6 +211,18 @@ npm run eval:selfcheck
 
 The [design](https://github.com/kim1124/comins-mcp/blob/main/docs/design.md) and [evaluation record](https://github.com/kim1124/comins-mcp/blob/main/docs/evaluation.md) are in Korean.
 
+For maintainers, `npm run check:latest` contacts npm to compare versions and integrity values for all four products. To rebuild a bundle, point to the directory containing the product repositories.
+
+The local LLM check asks the `comins-eval-gemma4` model in Ollama 12 questions across the four products. It saves the full answers to `.local/eval/products.json`. The pattern match is only a first pass, so read the answers.
+
+```sh
+npm run eval:products
+```
+
+```sh
+COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.8
+```
+
 ## License
 
-[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). The bundled `comins-table` documentation and declarations are also MIT licensed. The notices are in each bundle's `docs/LICENSE` file. [0.2.3 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.3/docs/LICENSE) · [0.2.5 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.5/docs/LICENSE)
+[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). The bundled documentation for all four packages and declarations are also MIT licensed. The notices are in each bundle's `docs/LICENSE` file. [comins-table 0.2.6 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE) · [comins-grid-layout 0.3.1 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)
