@@ -368,6 +368,19 @@ test("Vue composable 옵션을 이벤트로 바꿔 쓰라고 안내하지 않는
   expect(section.body).not.toContain("React 기준으로 쓴 문서");
 });
 
+test("그리드 정렬만 물으면 모든 환경에서 그리드를 설명하는 절을 먼저 준다", () => {
+  for (const version of ["0.1.8", "0.1.9"]) for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const contextId = `comins-sortable@${version}/${framework}`;
+    const top = (query: string) => tools.search({ contextId, query }).data.items![0]!.id;
+    for (const query of ["그리드 정렬 예제", "그리드 드래그 정렬", "격자 정렬", "drag and drop grid", "grid sort example"]) {
+      expect(top(query), `${contextId} ${query}`).toBe(`16-advanced-sorting#${framework === "react" ? "전체-예제" : "삽입과-스왑의-차이"}`);
+    }
+    // 다른 기능을 함께 물으면 그 기능의 가이드가 먼저다.
+    expect(top("그리드 복제")).toMatch(/^08-copy-clone#/);
+    expect(top("그리드 스크롤")).toMatch(/^10-animation-auto-scroll#/);
+  }
+});
+
 test("Sortable Core에는 없는 예제 대신 진입 함수를 안내한다", () => {
   for (const version of ["0.1.8", "0.1.9"]) {
     const contextId = `comins-sortable@${version}/core`;

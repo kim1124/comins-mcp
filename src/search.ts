@@ -234,10 +234,14 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
     ? bundle.sections.find((section) => new RegExp(`npm install .*${bundle.package}`).test(section.body))?.id : undefined;
   // 다른 기능을 짚지 않고 예제를 달라는 말은 시작 문서의 코드를 찾는 질문이다. Table은 QUICK_START가 맡는다.
   const sorting = bundle.package === "comins-sortable";
-  const asksExample = aliases.length === 0
-    && (/예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && !/그리드|격자|\bgrids?\b/i.test(query) && words.filter((word) => SORT_TASK.test(word)).length > 1))
-    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
-  const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
+  const generic = aliases.length === 0 && words.length > 0
+    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (sorting && /^격자/.test(word)) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
+  const grid = generic && sorting && /그리드|격자|\bgrids?\b/i.test(query);
+  const asksExample = generic && !grid
+    && (/예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && words.filter((word) => SORT_TASK.test(word)).length > 1));
+  // 그리드 정렬만 묻는 말에는 그 예제를, 예제가 빠진 환경에서는 설명을 준다.
+  const gridSection = grid ? ["전체-예제", "삽입과-스왑의-차이"].map((name) => `16-advanced-sorting#${name}`).find((id) => docs.some((doc) => doc.id === id)) : undefined;
+  const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? gridSection ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
     // Sortable Core 가이드에는 시작 예제가 없으므로 정렬을 만드는 질문에는 진입 함수의 선언을 준다.
     ? (sorting && bundle.framework === "core" && asksExample ? "createSortableScope" : introduction(bundle.package, bundle.framework)) : undefined);
   // 이름 하나만 물으면 선언을 찾는 질문이다.
