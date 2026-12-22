@@ -39,9 +39,9 @@ function visibleSection(pkg: string, framework: Framework, section: Section): bo
       if (id.startsWith("03-")) return heading.startsWith("명시적 크기") || (vue && heading === "위젯 조작과 액션");
       // 마지막 예제 절은 React 코드뿐이고, Core에는 전송 함수의 계약만 해당한다.
       if (id.startsWith("08-")) return vue ? !heading.endsWith("예제") : heading === "팔레트와 그리드 전송";
-      if (id.startsWith("05-")) return true;
+      if (id.startsWith("04-") || id.startsWith("05-")) return true;
       if (heading.startsWith("엔진 옵션과 창 너비")) return false;
-      return vue && /^(?:04|06|07|09|10|11|12|13|14)-/.test(id);
+      return vue && /^(?:06|07|09|10|11|12|13|14)-/.test(id);
     }
   }
   if (pkg === "comins-capture" && id.startsWith("03-frameworks#")) {
@@ -79,6 +79,9 @@ const CORE_FUNCTIONS: [RegExp, string][] = [
   [/\b(add|remove|update|resize|restore|maximize|minimize)Widget\b/g, "$1DashboardWidget"],
   [/\bserialize(State|Layout)\b/g, "serializeDashboard$1"],
   [/\brestoreLayout\b/g, "createDashboardLayoutState"],
+  [/\bsetColumns\b/g, "setDashboardColumns"],
+  [/\bautoArrangeWidgets\b/g, "autoArrangeDashboardWidgets"],
+  [/\bfitWidget(s?)ToColumns\b/g, "fitDashboardWidget$1ToColumns"],
 ];
 
 // 렌더러가 하는 일은 Core 사용자가 쓸 수 없으므로 문단, 목록 줄, 문장 순으로 좁혀 뺀다.
@@ -87,6 +90,10 @@ function coreText(text: string): string {
     .replace(/ 충돌 시 엔진이 [^\n]*/g, "")
     .replace(/ 승인 결과의 양쪽 상태를 [^.]*\./g, "")
     .replace(/ `resetLayout\(snapshot\)`은 [^.]*\./g, "")
+    .replace(/^- `resetLayout\(\)`: .*$/m, "- 초기화: Core에는 초기화 함수가 없습니다. 최초 snapshot을 보관했다가 `createDashboardLayoutState(snapshot)`으로 상태를 다시 만듭니다.\n- `setDashboardColumns`와 위 배치 함수 세 개는 현재 state를 첫 인자로 받아 다음 state를 반환합니다. 받은 state는 바뀌지 않으므로 반환값을 저장합니다. `setDashboardColumns`는 보정한 컬럼 수가 지금과 같을 때, `fitDashboardWidgetToColumns`는 대상이 없거나 빈 공간이 없을 때 받은 state를 그대로 반환합니다.")
+    // 전체 맞춤과 달리 이 함수는 maxW를 지킨다. 지금 너비가 maxW보다 크면 줄어든다.
+    .replace("해당 위젯의 너비에 더합니다.", "해당 위젯의 너비에 더합니다. 빈 공간이 없으면 그대로 두고, 있으면 `maxW`를 넘지 않게 맞추므로 지금 너비가 `maxW`보다 크면 오히려 줄어듭니다.")
+    .replace(/\n- 반응형 설정에서는 `onColumnsChange`를 [^\n]*/g, "")
     .split(/\n{2,}/)
     .filter((part) => !/^엔진에는 |^`DashboardWidget\.lazyLoad`|^Vue도 |^예제: /.test(part))
     .map((part) => part.startsWith("- ") ? part.split("\n").filter((line) => !/^- (?:제목 더블 클릭|기본 확장은)/.test(line)).join("\n") : part)

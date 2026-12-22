@@ -107,7 +107,17 @@ const PRODUCT_NOUN =
   /^(?:(?:드래그|정렬|목록|리스트|대시보드|그리드|위젯|캡처|캡쳐)(?:를|을|이|가|의|로|에|은|는|하는|하기|하려면|하려고|할|해|되는)?|최소|최소한의|또는|(?:drag|sort|sortable|list|dashboard|grid|widget|capture|minimal|definition|vue|svelte|vanilla|core)s?)$/i;
 /** Sortable이 하는 일 자체를 말하는 단어다. 둘 이상이 다른 기능 없이 나오면 처음 만드는 방법을 묻는 질문이다. */
 const SORT_TASK = /^(?:(?:드래그|드롭|정렬|목록|리스트)[가-힣]*|drag(?:ging)?|drop|sort(?:able|ing)?|lists?)$/i;
-const SORT_FILLER = /^(?:구현(?!원리)[가-힣]*|앤|드롭(?:으로|을|하는|하기|하려면|해서)?|드래그해서|정렬하고|dragging|sorting|by|implement|build)$/i;
+const SORT_FILLER = /^(?:구현(?!원리)[가-힣]*|만드는|법|(?:목록|리스트)에서|앤|드롭(?:으로|을|하는|하기|하려면|해서)?|드래그해서|정렬하고|dragging|sorting|by|implement|build)$/i;
+/** Grid Layout Core에는 반응형 가이드가 없어 컬럼 수를 묻는 말을 컬럼 가이드로 잇는다. */
+const COLUMN_COUNT = /(?:컬럼|칼럼|(?<![가-힣])열)(?:의)?\s*(?:개수|수[를는가의만도에와로]?(?![가-힣]))|\b(?:columns? count|number of columns)\b/i;
+/** Sortable에서 그리드는 배치 방식의 이름이므로 "그리다"의 활용형과 구별한다. */
+const GRID_WORD = /^(?:그리드|격자)(?:[를을이가의로은는만]|에서?)?$/;
+const GRID = /그리드|격자|\bgrids?\b/i;
+/** 그리드를 빼 달라는 말이다. 남은 말로 찾는다. "말고도"는 그리드도 함께 찾는 말이라 넣지 않는다. */
+const WITHOUT_GRID = /(?:그리드|격자|\bgrids?)[가-힣]?\s*(?:말고는?|없이도?|빼고는?|대신에?|아닌|아니라|아니고|제외(?:하고|한)?)(?![가-힣])|\b(?:without|not|no)\s+(?:an?\s+)?grids?\b|\bnon[- ]?grids?\b/gi;
+/** 만들어진 원리를 묻는 말이다. 기능 이름이 함께 있으면 그 기능을 묻는 질문이다. */
+const PRINCIPLE = /^(?:구현|동작|작동)?원리[가-힣]?$/;
+const PRINCIPLE_FILLER = /^(?:구현|동작|작동|궁금[가-힣]*|설명[가-힣]*)$/;
 /** 기본 사용법을 묻는 말과 앞부분만 같은 다른 말이다. */
 const NOT_BASIC = /^(?:그리드.|사용자|화면[가-힣]{2})/;
 /** 거의 모든 질문에 함께 나오므로 이름만으로 선언을 앞세우지 않는다. */
@@ -209,17 +219,24 @@ function asksBasics(query: string, specific: string[], table: boolean): boolean 
 }
 
 /** 절과 API 선언을 BM25로 찾는다. `id`는 그대로 `comins_read`에 넘길 수 있다. */
-export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
+export function search(bundle: Bundle, question: string, limit = 5): SearchItem[] {
+  const sorting = bundle.package === "comins-sortable";
+  // 뺀 뒤에도 그리드가 남으면 둘 다 찾는 질문이므로 원문을 쓴다.
+  const rest = sorting ? question.replace(WITHOUT_GRID, " ") : question;
+  const excluded = rest !== question && !GRID.test(rest);
+  const bare = excluded && !/[\p{L}\p{N}]/u.test(rest);
+  const query = excluded && !bare ? rest : question;
   let index = indexes.get(bundle);
   if (!index) indexes.set(bundle, (index = buildIndex(bundle)));
   const { docs, frequency, averageLength } = index;
 
   const aliases = (PRODUCT_ALIASES[bundle.package] ?? [])
     .filter(([pattern, , context]) => pattern.test(query) && (context?.test(query) ?? true)).map(([, words]) => words);
+  if (bundle.package === "comins-grid-layout" && bundle.framework === "core" && COLUMN_COUNT.test(query)) aliases.push("컬럼 정렬 초기화 setDashboardColumns");
   const asked = new Set(tokenize(query.replace(/[가-힣]+/g, (word) => (COMMON_KOREAN.test(word) ? " " : word))));
   // 한 단어만 물으면 `components` 같은 prop 이름일 수 있으므로 흔한 말도 남긴다.
   const specific = [...asked].filter((term) => asked.size === 1 || !COMMON.has(term));
-  const basic = asked.size > 0 && (bundle.package === "comins-table" || aliases.length === 0) && asksBasics(query, specific, bundle.package === "comins-table");
+  const basic = asked.size > 0 && !excluded && !(sorting && GRID.test(query)) && (bundle.package === "comins-table" || aliases.length === 0) && asksBasics(query, specific, bundle.package === "comins-table");
   if (basic) aliases.push(QUICK_START);
   // 별칭은 질문의 기능을 짚은 말이라 낱말 조각보다 무겁게 본다. 표 어디에나 있는 말은 그대로 둔다.
   const terms = new Map(specific.map((term) => [term, 1]));
@@ -233,16 +250,16 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
   const install = asksInstall && bundle.package !== "comins-table"
     ? bundle.sections.find((section) => new RegExp(`npm install .*${bundle.package}`).test(section.body))?.id : undefined;
   // 다른 기능을 짚지 않고 예제를 달라는 말은 시작 문서의 코드를 찾는 질문이다. Table은 QUICK_START가 맡는다.
-  const sorting = bundle.package === "comins-sortable";
+  const principle = sorting && words.some((word) => PRINCIPLE.test(word));
   const generic = aliases.length === 0 && words.length > 0
-    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (sorting && /^격자[를을이가의로에은는]?$/.test(word)) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
+    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (sorting && GRID_WORD.test(word)) || (principle && (PRINCIPLE.test(word) || PRINCIPLE_FILLER.test(word))) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
   // 그리드를 빼 달라는 말은 그리드를 묻는 질문이 아니다.
-  const grid = generic && sorting && /그리드|격자|\bgrids?\b/i.test(query) && !/없|말고|아닌|아니|제외|빼|\b(without|no|not|non)\b/i.test(query);
-  const asksExample = generic && !grid
-    && (/예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && words.filter((word) => SORT_TASK.test(word)).length > 1));
+  const grid = generic && sorting && !excluded && GRID.test(query) && !/없|말고|아닌|아니|제외|빼|\b(without|no|not|non)\b/i.test(query);
+  const asksExample = bare || generic && !grid && !principle
+    && (excluded || /예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && words.filter((word) => SORT_TASK.test(word)).length > 1));
   // 그리드 정렬만 묻는 말에는 그 예제를, 예제가 빠진 환경에서는 설명을 준다.
-  const gridSection = grid ? ["전체-예제", "삽입과-스왑의-차이"].map((name) => `16-advanced-sorting#${name}`).find((id) => docs.some((doc) => doc.id === id)) : undefined;
-  const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? gridSection ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
+  const gridSection = grid ? [...(principle ? [] : ["전체-예제"]), "삽입과-스왑의-차이"].map((name) => `16-advanced-sorting#${name}`).find((id) => docs.some((doc) => doc.id === id)) : undefined;
+  const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? gridSection ?? (principle && generic ? "02-core-concepts#핵심-개념" : undefined) ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
     // Sortable Core 가이드에는 시작 예제가 없으므로 정렬을 만드는 질문에는 진입 함수의 선언을 준다.
     ? (sorting && bundle.framework === "core" && asksExample ? "createSortableScope" : introduction(bundle.package, bundle.framework)) : undefined);
   // 이름 하나만 물으면 선언을 찾는 질문이다.

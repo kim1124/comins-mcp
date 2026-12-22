@@ -52,8 +52,11 @@ transaction은 Root `onChange` 전에 source에서 item을 제거하고 destinat
 `accept(context)`는 pointer frame마다 destination에 대해 한 번 평가됩니다.
 `false` 반환, `disabled`, 영역 밖 drop 또는 제어 commit 실패는 원본 순서를
 유지합니다. 단, 하나의 tree를 여러 영역이 나눠 쓰면 제어 commit 실패 시 원본 순서가 보장되지 않습니다.
-영역별로 갱신하면 항목을 잃을 수 있고, `applyChange`로 한 번에 갱신하면 앱이 tree를 직접 복원해야 합니다.
-방법은 `12-nested-tree` 가이드를 따릅니다.
+영역 간 이동을 source와 destination 갱신으로
+나누면, 되돌리기 전에 앱이 관련 영역이나 그 부모, 이동한 item의 하위를
+다시 바꿨을 때 그 변경이나 item을 잃을 수 있습니다.
+`applyChange`로 한 번에 갱신했다면, 변경을 반영한 뒤 `onAfterDrag`의 `status`가 `dropped`가 아닐 때
+앱이 tree를 직접 복원해야 합니다. 방법은 `12-nested-tree` 가이드를 따릅니다.
 
 Playground:
 
