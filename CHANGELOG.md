@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 (Unreleased)
+## 0.2.2 (2026-12-23)
 
 - Narrow the item loss warning for shared trees in comins-sortable 0.1.9 to the case that still applies: the application changes the related areas, their parents or the moved item's descendants before a rollback. The 0.1.8 warning is unchanged.
 - Add the column, arrange, fit and reset guide to Grid Layout Core with Core function names. State that Core has no reset function, how to rebuild the initial state, and that fitting one widget caps its width at `maxW` when the row has free space.
