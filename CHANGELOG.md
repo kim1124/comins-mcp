@@ -3,7 +3,7 @@
 ## 0.2.2 (Unreleased)
 
 - Narrow the item loss warning for shared trees in comins-sortable 0.1.9 to the case that still applies: the application changes the related areas, their parents or the moved item's descendants before a rollback. The 0.1.8 warning is unchanged.
-- Add the column, arrange, fit and reset guide to Grid Layout Core with Core function names. State that Core has no reset function, how to rebuild the initial state, and that fitting one widget stops at its `maxW`.
+- Add the column, arrange, fit and reset guide to Grid Layout Core with Core function names. State that Core has no reset function, how to rebuild the initial state, and that fitting one widget caps its width at `maxW` when the row has free space.
 - Return the grid section first when a Sortable search only mentions a grid, including "그리드 예제" and "그리드에서 정렬 예제". Searches that exclude a grid, such as "그리드 말고 목록 정렬 예제", return the setup guide.
 - Return the core concepts when a Korean Sortable search only asks for the principle, such as "구현원리" or "동작 원리", and the setup guide for more ways to ask how to build a sortable list.
 - Guides, declarations and search results for comins-table and comins-capture are unchanged.

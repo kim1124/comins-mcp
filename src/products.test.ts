@@ -445,7 +445,7 @@ test("그리드만 묻거나 조사가 붙어도 그리드 절을, 그리드를 
     const grid = `16-advanced-sorting#${framework === "react" ? "전체-예제" : "삽입과-스왑의-차이"}`;
     for (const query of ["그리드 예제", "그리드", "그리드에서 정렬 예제", "격자에서 드래그 정렬", "그리드 기본 예제", "그리드만 예제로 보여줘", "grid example"]) expect(top(query), `${contextId} ${query}`).toBe(grid);
     const start = framework === "core" ? /^createSortableScope$/ : new RegExp(`^0[3-6]-${framework}#`);
-    for (const query of ["그리드 말고 목록 정렬 예제", "그리드가 아닌 목록 드래그 정렬", "그리드 없이 목록 정렬 예제", "sortable list without grid", "list without grid", "no grid list", "그리드 말고 정렬", "그리드 없이 보여줘", "그리드 대신에 목록 정렬 예제", "그리드 빼고는 목록 정렬", "그리드 없이도 되는 목록 정렬 예제", "그리드가 아니라 목록 정렬 예제", "그리드 제외 목록 정렬 예제", "grid 말고 목록 정렬 예제", "non-grid list example", "목록에서 드래그 구현하는 법", "목록 드래그 구현하는 법", "목록 정렬 만드는 법"]) expect(top(query), `${contextId} ${query}`).toMatch(start);
+    for (const query of ["그리드 말고 목록 정렬 예제", "그리드가 아닌 목록 드래그 정렬", "그리드 없이 목록 정렬 예제", "sortable list without grid", "list without grid", "no grid list", "그리드 말고 정렬", "그리드 없이 보여줘", "그리드 없이 예제", "그리드 없이", "그리드 없이?", "no grid", "그리드 대신", "그리드 말고 기본 사용법", "그리드 대신에 목록 정렬 예제", "그리드 빼고는 목록 정렬", "그리드 없이도 되는 목록 정렬 예제", "그리드가 아니라 목록 정렬 예제", "그리드 제외 목록 정렬 예제", "grid 말고 목록 정렬 예제", "non-grid list example", "목록에서 드래그 구현하는 법", "목록 드래그 구현하는 법", "목록 정렬 만드는 법"]) expect(top(query), `${contextId} ${query}`).toMatch(start);
     // 앞뒤 공백은 순위를 바꾸지 않는다.
     expect(tools.search({ contextId, query: " 정렬 " }).data.items).toEqual(tools.search({ contextId, query: "정렬" }).data.items);
     // 그리드와 목록을 함께 찾으면 시작 문서로 보내지 않는다.
@@ -477,7 +477,8 @@ test("Grid Layout Core에 컬럼·정렬·맞춤·초기화 안내를 Core 함�
   expect(body).toContain("`maxW` 제약은 적용하지 않습니다");
   expect(body).toMatch(/^- `fitDashboardWidgetToColumns`: .*빈 공간이 없으면 그대로 두고, 있으면 `maxW`를 넘지 않게/m);
   expect(body).toContain("Core에는 초기화 함수가 없습니다");
+  expect(body).toContain("받은 state를 그대로 반환합니다");
   expect(body).not.toMatch(/onColumnsChange|React|Playground|hook/);
-  for (const query of ["위젯 자동 정렬", "레이아웃 초기화", "컬럼 수 변경", "열 개수 변경", "컬럼 수 바꾸기"]) expect(tools.search({ contextId, query }).data.items![0]!.id, query).toBe(id);
+  for (const query of ["위젯 자동 정렬", "레이아웃 초기화", "컬럼 수 변경", "열 개수 변경", "컬럼 수 바꾸기", "컬럼 수에 맞춰 위젯 너비 조정", "컬럼 수와 위젯 너비를 같이 바꾸려면", "컬럼 수로 바꾸기"]) expect(tools.search({ contextId, query }).data.items![0]!.id, query).toBe(id);
   expect(tools.search({ contextId, query: "컬럼별 배치 저장" }).data.items![0]!.id).toMatch(/^05-persistence#/);
 });
