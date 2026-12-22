@@ -340,18 +340,18 @@ test("배포본 동작과 다른 옛 설명 대신 홈페이지와 같은 설명
   }
 });
 
-test("Sortable 0.1.9는 롤백 수정 설명만 0.1.8과 다르다", () => {
+test("Sortable 0.1.9는 롤백 설명만 0.1.8과 다르다", () => {
   for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
     const [old, latest] = ["0.1.8", "0.1.9"].map(version => views.find(view => view.package === "comins-sortable" && view.version === version && view.framework === framework)!);
     expect(latest!.api).toEqual(old!.api);
     expect(latest!.sections.map(section => section.id)).toEqual(old!.sections.map(section => section.id));
     const changed = latest!.sections.filter((section, index) => section.body !== old!.sections[index]!.body);
-    // 롤백 순서는 어댑터의 동작이라 Core와 Vanilla에는 싣지 않는다.
-    expect(changed.length).toBe(framework === "core" || framework === "vanilla" ? 0 : 1);
-    if (changed.length === 0) continue;
-    expect(changed[0]!.id).toMatch(/^12-nested-tree#/);
-    expect(changed[0]!.body).toContain("0.1.9부터는 destination을 먼저 복원합니다");
-    expect(changed[0]!.body).not.toContain("0.1.8에서는");
+    // 롤백 순서는 어댑터의 동작이라 Core와 Vanilla의 중첩 tree 절에는 싣지 않는다.
+    const adapter = framework !== "core" && framework !== "vanilla";
+    expect(changed.map(section => section.id.split("#")[0])).toEqual(["02-core-concepts", "07-reorder-transfer", ...(adapter ? ["12-nested-tree"] : [])]);
+    if (!adapter) continue;
+    expect(changed[2]!.body).toContain("0.1.9부터는 destination을 먼저 복원합니다");
+    expect(changed[2]!.body).not.toContain("0.1.8에서는");
   }
 });
 
@@ -399,7 +399,11 @@ test("Sortable Core에는 없는 예제 대신 진입 함수를 안내한다", (
 test("tree를 영역별로 갱신하면 복원이 보장되지 않는다고 알린다", () => {
   for (const { version, framework, sections } of views.filter(view => view.package === "comins-sortable")) {
     const text = (id: string) => sections.filter(section => section.id.startsWith(id)).map(section => section.body).join("\n");
-    for (const id of ["02-", "07-"]) expect(text(id), `${version} ${framework} ${id}`).toMatch(/항목을 잃을 수 있고,\s`applyChange`로 한 번에 갱신하면[^.]*앱이 tree를 직접 복원해야 합니다/);
+    // 0.1.8은 되돌리는 순서 때문에, 0.1.9는 되돌리기 전에 앱이 다시 바꿨을 때만 항목을 잃는다.
+    const loss = version === "0.1.8"
+      ? /영역별로 갱신하면 항목을 잃을 수 있고,\s`applyChange`로 한 번에 갱신하면[^.]*앱이 tree를 직접 복원해야 합니다/
+      : /되돌리기 전에 앱이 관련 영역이나 그 부모, 이동한 item의 하위를\s다시 바꿨을 때[^.]*잃을 수 있습니다\.\s`applyChange`로 한 번에 갱신했다면[^.]*`dropped`가 아닐 때\s앱이 tree를 직접 복원해야 합니다/;
+    for (const id of ["02-", "07-"]) expect(text(id), `${version} ${framework} ${id}`).toMatch(loss);
     const tree = text("12-nested-tree#");
     if (framework === "core" || framework === "vanilla") {
       expect(tree).toContain("`SortableChange`에는 `updates`가 없으므로");
@@ -426,9 +430,54 @@ test("npm에 실리는 Markdown도 조회 결과와 같은 보정본이다", () 
   expect(readFileSync(`${docs}06-lifecycle-errors.md`, "utf8")).toContain("준비 단계의 이미지 decode·폰트 로드 실패");
   for (const name of readdirSync(docs)) expect(readFileSync(docs + name, "utf8"), name).not.toContain("./dist/index.js");
   expect(readFileSync("bundles/comins-sortable/0.1.8/docs/12-nested-tree.md", "utf8")).toContain("0.1.8에서는");
+  for (const name of ["02-core-concepts.md", "07-reorder-transfer.md"]) expect(readFileSync(`bundles/comins-sortable/0.1.9/docs/${name}`, "utf8"), name).toContain("되돌리기 전에 앱이");
 });
 
 test("보정할 원문이 바뀌면 옛 보정을 조용히 넘기지 않고 멈춘다", () => {
   expect(() => correct("comins-sortable", "0.1.8", [])).toThrow("보정할 원문이 바뀌었습니다");
   expect(correct("comins-sortable", "0.2.0", [])).toEqual([]);
+});
+
+test("그리드만 묻거나 조사가 붙어도 그리드 절을, 그리드를 빼 달라면 시작 문서를 먼저 준다", () => {
+  for (const version of ["0.1.8", "0.1.9"]) for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const contextId = `comins-sortable@${version}/${framework}`;
+    const top = (query: string) => tools.search({ contextId, query }).data.items![0]!.id;
+    const grid = `16-advanced-sorting#${framework === "react" ? "전체-예제" : "삽입과-스왑의-차이"}`;
+    for (const query of ["그리드 예제", "그리드", "그리드에서 정렬 예제", "격자에서 드래그 정렬", "그리드 기본 예제", "그리드만 예제로 보여줘", "grid example"]) expect(top(query), `${contextId} ${query}`).toBe(grid);
+    const start = framework === "core" ? /^createSortableScope$/ : new RegExp(`^0[3-6]-${framework}#`);
+    for (const query of ["그리드 말고 목록 정렬 예제", "그리드가 아닌 목록 드래그 정렬", "그리드 없이 목록 정렬 예제", "sortable list without grid", "list without grid", "no grid list", "그리드 말고 정렬", "그리드 없이 보여줘", "그리드 대신에 목록 정렬 예제", "그리드 빼고는 목록 정렬", "그리드 없이도 되는 목록 정렬 예제", "그리드가 아니라 목록 정렬 예제", "그리드 제외 목록 정렬 예제", "grid 말고 목록 정렬 예제", "non-grid list example", "목록에서 드래그 구현하는 법", "목록 드래그 구현하는 법", "목록 정렬 만드는 법"]) expect(top(query), `${contextId} ${query}`).toMatch(start);
+    // 앞뒤 공백은 순위를 바꾸지 않는다.
+    expect(tools.search({ contextId, query: " 정렬 " }).data.items).toEqual(tools.search({ contextId, query: "정렬" }).data.items);
+    // 그리드와 목록을 함께 찾으면 시작 문서로 보내지 않는다.
+    for (const query of ["grid and no grid examples", "그리드 말고도 목록 정렬 예제"]) expect(top(query), `${contextId} ${query}`).toMatch(/^16-/);
+    // 뺀 말 뒤의 기능은 그대로 찾는다.
+    expect(top("그리드 말고 목록에서 복제"), contextId).toMatch(/^08-copy-clone#/);
+  }
+});
+
+test("원리만 물으면 핵심 개념을, 기능의 원리를 물으면 그 기능을 먼저 준다", () => {
+  for (const version of ["0.1.8", "0.1.9"]) for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const contextId = `comins-sortable@${version}/${framework}`;
+    const top = (query: string) => tools.search({ contextId, query }).data.items![0]!.id;
+    for (const query of ["구현원리", "구현 원리", "동작 원리", "드래그 앤 드롭 구현원리", "정렬 작동 원리", "동작 원리가 궁금해", "구현 원리 설명해줘"]) expect(top(query), `${contextId} ${query}`).toBe("02-core-concepts#핵심-개념");
+    expect(top("자동 스크롤 동작 원리"), contextId).toMatch(/^10-animation-auto-scroll#/);
+    expect(top("그리드 정렬 원리"), contextId).toBe("16-advanced-sorting#삽입과-스왑의-차이");
+  }
+});
+
+test("Grid Layout Core에 컬럼·정렬·맞춤·초기화 안내를 Core 함수로 싣는다", () => {
+  const contextId = "comins-grid-layout@0.3.1/core";
+  const id = "04-columns-arrange-and-reset#컬럼-정렬-초기화";
+  const { status, body } = tools.read({ contextId, id }).data;
+  expect(status).toBe("OK");
+  for (const name of ["setDashboardColumns", "autoArrangeDashboardWidgets", "fitDashboardWidgetsToColumns", "fitDashboardWidgetToColumns", "createDashboardLayoutState"]) {
+    expect(body).toContain(`\`${name}`);
+    expect(tools.read({ contextId, id: name }).data.status, name).toBe("OK");
+  }
+  expect(body).toContain("`maxW` 제약은 적용하지 않습니다");
+  expect(body).toMatch(/^- `fitDashboardWidgetToColumns`: .*빈 공간이 없으면 그대로 두고, 있으면 `maxW`를 넘지 않게/m);
+  expect(body).toContain("Core에는 초기화 함수가 없습니다");
+  expect(body).not.toMatch(/onColumnsChange|React|Playground|hook/);
+  for (const query of ["위젯 자동 정렬", "레이아웃 초기화", "컬럼 수 변경", "열 개수 변경", "컬럼 수 바꾸기"]) expect(tools.search({ contextId, query }).data.items![0]!.id, query).toBe(id);
+  expect(tools.search({ contextId, query: "컬럼별 배치 저장" }).data.items![0]!.id).toMatch(/^05-persistence#/);
 });
