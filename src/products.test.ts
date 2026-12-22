@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { loadViews } from "./bundle";
+import { correct } from "../scripts/corrections";
 import { SOURCES } from "./sources";
 import { createTools } from "./tools";
 
@@ -134,12 +136,13 @@ test("Grid Layout의 Vue와 Core에 어댑터와 무관한 저장 안내를 남�
   const read = (framework: string, id: string) => tools.read({ contextId: `comins-grid-layout@0.3.1/${framework}`, id }).data.body!;
   const vue = read("vue", "05-persistence#영속화");
   expect(vue).toContain("장기 저장에는 `serializeState`");
-  expect(vue).toContain("15-core-and-vue#react와-vue-대응");
   expect(vue).not.toContain("onLayoutCommit={");
-  expect(read("vue", "10-events-and-content-resize#이벤트와-content-resize")).toContain("`onBeforeMove` → `onMove` → `onAfterMove`");
+  const events = read("vue", "10-events-and-content-resize#이벤트와-content-resize");
+  expect(events).toContain("`onBeforeMove` → `onMove` → `onAfterMove`");
+  expect(events).toContain("15-core-and-vue#react와-vue-대응");
   expect(read("vue", "05-persistence#컬럼별-캐시와-이전-버전-입력")).toContain("RangeError");
   const core = read("core", "05-persistence#영속화");
-  expect(core).toContain("Core에서는 `serializeDashboardState`");
+  expect(core).toContain("장기 저장에는 `serializeDashboardState`");
   for (const symbol of ["serializeDashboardState", "createDashboardLayoutState"]) {
     expect(read("core", symbol)).toContain("comins-grid-layout/core");
   }
@@ -147,8 +150,11 @@ test("Grid Layout의 Vue와 Core에 어댑터와 무관한 저장 안내를 남�
 
 test.each(["vue", "svelte", "vanilla"])("Sortable %s에서 정렬 예제를 물으면 코드가 있는 시작 문서를 먼저 준다", (framework) => {
   const contextId = `comins-sortable@0.1.8/${framework}`;
-  for (const query of ["드래그로 정렬하는 예제 또는 기본 사용법", "드래그 정렬 최소 예제", "minimal sortable list example"]) {
+  for (const query of ["드래그로 정렬하는 예제 또는 기본 사용법", "드래그 정렬 최소 예제", "minimal sortable list example", "드래그로 정렬하는 방법", "목록을 드래그로 정렬하려면", "드래그 정렬 구현 방법", "how to sort a list by drag", "drag and drop list", "how to sort a list by dragging", "sorting a list by dragging", "목록을 드래그 앤 드롭으로 정렬하려면", "드래그 앤 드롭 구현 방법", "드래그 앤 드롭 구현하고 싶어요", "드래그 정렬 구현해줘", "드래그 앤 드롭"]) {
     const { items } = tools.search({ contextId, query }).data;
+    const latest = contextId.replace("0.1.8", "0.1.9");
+    expect(items![0]!.id, query).toMatch(new RegExp(`^0\\d-${framework}#`));
+    expect(tools.search({ contextId: latest, query }).data.items![0]!.id, query).toBe(items![0]!.id);
     expect(tools.read({ contextId, id: items![0]!.id }).data.body, query).toContain(framework === "vanilla" ? "from 'comins-sortable'" : `comins-sortable/${framework}`);
   }
   const { sections } = views.find(view => view.package === "comins-sortable" && view.framework === framework)!;
@@ -232,6 +238,16 @@ test.each([
   ["comins-grid-layout@0.3.1/react", "그리드스택 예제", /^(?!01-quick-start#설치)/],
   ["comins-grid-layout@0.3.1/react", "최소화 예제", /^(?!01-quick-start#설치)/],
   ["comins-sortable@0.1.8/react", "정렬전환 예제", /^(?!04-react)/],
+  ["comins-sortable@0.1.9/vue", "정렬 전환 방법", /^16-advanced-sorting#정렬-전환-기준$/],
+  ["comins-sortable@0.1.9/vue", "드래그 손잡이로 정렬하는 방법", /^09-handle-acceptance#/],
+  ["comins-sortable@0.1.9/vue", "다른 목록으로 드래그하는 방법", /^07-reorder-transfer#/],
+  ["comins-sortable@0.1.9/vue", "드래그 정렬 애니메이션", /^10-animation-auto-scroll#/],
+  ["comins-sortable@0.1.9/vue", "drag and drop between lists", /^(?!05-vue)/],
+  ["comins-sortable@0.1.9/vue", "정렬", /^(?!05-vue)/],
+  ["comins-sortable@0.1.9/vue", "그리드 드래그 정렬", /^16-advanced-sorting#/],
+  ["comins-sortable@0.1.9/vue", "drag and drop grid", /^16-advanced-sorting#/],
+  ["comins-sortable@0.1.9/core", "그리드 목록 정렬", /^16-advanced-sorting#/],
+  ["comins-sortable@0.1.9/vue", "드래그 앤 드롭 구현원리", /^(?!05-vue)/],
   ["comins-sortable@0.1.8/react", "disable sorting", /^07-reorder-transfer#놓는-시점의-수락-판정$|^09-handle-acceptance#/],
 ])("%s에서 '%s'가 다른 기능에 1순위를 빼앗기지 않는다", (contextId, query, expected) => {
   expect(tools.search({ contextId, query }).data.items?.[0]?.id).toMatch(expected);
@@ -250,12 +266,9 @@ test("Grid Layout Vue의 props 표에는 Vue 선언에 있는 이름만 남긴�
   const vue = views.find(view => view.package === "comins-grid-layout" && view.framework === "vue")!;
   const declared = (symbol: string) => vue.api.find(api => api.symbol === symbol)!.declaration;
   const rows = vue.sections.find(section => section.id.endsWith("#dashboardgrid-props"))!.body.match(/^\| `.*?\|/gm)!;
-  const names = rows.flatMap(row => row.match(/\w+/g)!);
-  expect(names.length).toBeGreaterThan(20);
-  for (const name of names) {
-    const emit = /^on([A-Z])(\w+)/.exec(name);
-    expect(declared(emit ? "DashboardGridEmits" : "DashboardGridProps")).toMatch(new RegExp(`\\b${emit ? emit[1]!.toLowerCase() + emit[2] : name}\\??:`));
-  }
+  const names = rows.filter(row => !row.includes("`@")).flatMap(row => row.match(/\w+/g)!);
+  expect(names.length).toBeGreaterThan(15);
+  for (const name of names) expect(declared("DashboardGridProps")).toMatch(new RegExp(`\\b${name}\\??:`));
 });
 
 test("Grid Layout Vue·Core의 공통 절은 어느 절을 읽어도 자기 진입점을 알려 준다", () => {
@@ -270,4 +283,152 @@ test("Grid Layout Vue·Core의 공통 절은 어느 절을 읽어도 자기 진�
   }
   // 모델이 절 ID의 대소문자를 바꿔 넘겨도 같은 절을 읽는다.
   expect(tools.read({ contextId, id: id.replace("grid", "Grid") }).data.body).toContain("comins-grid-layout/vue");
+});
+
+test("Grid Layout Vue·Core 본문에는 그 진입점의 선언에 없는 이름을 싣지 않는다", () => {
+  const grid = (framework: string) => views.find(view => view.package === "comins-grid-layout" && view.framework === framework)!;
+  const names = (text: string) => new Set(text.match(/\b[A-Za-z]\w+\b/g));
+  const declared = (framework: string) => names(grid(framework).api.map(api => `${api.symbol} ${api.declaration}`).join("\n"));
+  const all = new Set([...declared("react"), ...declared("vue")]);
+  for (const framework of ["vue", "core"]) {
+    const own = declared(framework);
+    // 15장은 React와 Vue의 이름을 나란히 비교하는 문서다.
+    for (const { id, body } of grid(framework).sections.filter(section => !section.id.startsWith("15-"))) {
+      expect([...names(body)].filter(name => /[A-Z]/.test(name) && all.has(name) && !own.has(name)), `${framework} ${id}`).toEqual([]);
+    }
+  }
+  // 명령 타입은 Core에도 선언돼 있지만 그 명령을 만드는 hook은 어댑터에만 있다.
+  const commands = [...grid("core").api.find(api => api.symbol === "DashboardGridCommands")!.declaration.matchAll(/^\s+(\w+): \(/gm)].map(match => match[1]!);
+  expect(commands).toContain("resizeWidget");
+  for (const { id, body } of grid("core").sections) {
+    for (const name of commands) expect(body, id).not.toMatch(new RegExp(`\\b${name}\\b`));
+    if (!id.startsWith("15-")) expect(body, id).not.toMatch(/\bhook\b|더블 클릭|템플릿|DashboardGrid\b/);
+  }
+  const resize = grid("core").sections.find(section => section.id.startsWith("03-"))!.body;
+  expect(resize).toContain("`resizeDashboardWidget(state, id, { w, h })`");
+  expect(resize).toContain("`restoreDashboardWidget(state, id)`");
+  const events = grid("vue").sections.find(section => section.id.startsWith("10-"))!.body;
+  expect(events).toContain("Vue 렌더 flush 후");
+  expect(events).not.toMatch(/React (?:commit|상태)|stop 별칭/);
+});
+
+test("설치한 패키지에 없는 저장소 경로와 실행 명령을 싣지 않는다", () => {
+  // Table 가이드는 배포된 원문을 그대로 싣는다.
+  for (const view of views.filter(view => view.package !== "comins-table")) for (const { id, body } of view.sections) {
+    expect(body, `${view.package} ${view.framework} ${id}`).not.toMatch(/\.\/dist\/|npm run dev|git clone/);
+  }
+});
+
+test("배포본 동작과 다른 옛 설명 대신 홈페이지와 같은 설명을 싣는다", () => {
+  const text = (pkg: string, framework: string, id: string) => views.find(view => view.package === pkg && view.version !== "0.1.9" && view.framework === framework)!.sections.filter(section => section.id.startsWith(id)).map(section => section.body).join("\n");
+  for (const framework of ["react", "vue"]) {
+    expect(text("comins-grid-layout", framework, "04-")).toContain("`maxW` 제약은 적용하지 않습니다");
+    expect(text("comins-grid-layout", framework, "15-")).toContain("deprecated, 발생하지 않음");
+  }
+  for (const framework of ["react", "vue", "svelte"]) {
+    const tree = text("comins-sortable", framework, "12-nested-tree#");
+    expect(tree).toContain("applyTreeChange");
+    expect(tree).toContain("tree에서 사라질 수 있습니다. 0.1.8에서는");
+    expect(tree).not.toContain("원래 상태로 돌아가지 못할");
+  }
+  for (const framework of ["react", "vue", "svelte", "vanilla"]) {
+    expect(text("comins-capture", framework, "06-")).toContain("래스터 출력의 window 부재와 2D Canvas 미지원은 ENGINE_FAILED");
+    expect(text("comins-capture", framework, "06-")).toContain("원본 이미지 로드·요청 오류·redirect·resolver·ready 실패");
+    expect(text("comins-capture", framework, "06-")).toContain("준비 단계의 이미지 decode·폰트 로드 실패");
+    expect(text("comins-capture", framework, "06-")).toContain("래스터 출력의 SVG 구조 불일치는 ENGINE_FAILED");
+    expect(text("comins-capture", framework, "09-")).toContain("diagnostics 배열");
+  }
+});
+
+test("Sortable 0.1.9는 롤백 수정 설명만 0.1.8과 다르다", () => {
+  for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const [old, latest] = ["0.1.8", "0.1.9"].map(version => views.find(view => view.package === "comins-sortable" && view.version === version && view.framework === framework)!);
+    expect(latest!.api).toEqual(old!.api);
+    expect(latest!.sections.map(section => section.id)).toEqual(old!.sections.map(section => section.id));
+    const changed = latest!.sections.filter((section, index) => section.body !== old!.sections[index]!.body);
+    // 롤백 순서는 어댑터의 동작이라 Core와 Vanilla에는 싣지 않는다.
+    expect(changed.length).toBe(framework === "core" || framework === "vanilla" ? 0 : 1);
+    if (changed.length === 0) continue;
+    expect(changed[0]!.id).toMatch(/^12-nested-tree#/);
+    expect(changed[0]!.body).toContain("0.1.9부터는 destination을 먼저 복원합니다");
+    expect(changed[0]!.body).not.toContain("0.1.8에서는");
+  }
+});
+
+test("걷어낸 렌더러 이름을 Core에서 찾으면 없는 이름이라고 알린다", () => {
+  for (const query of ["DashboardWidgetShell", "onLayoutCommit", "titleDoubleClickAction"]) {
+    expect(tools.search({ contextId: "comins-grid-layout@0.3.1/core", query }).data.message).toContain(`"${query}"라는 이름은 이 버전의 문서와 API에 없습니다`);
+    expect(tools.search({ contextId: "comins-grid-layout@0.3.1/react", query }).data.message).not.toContain("없습니다");
+  }
+});
+
+test("Vue composable 옵션을 이벤트로 바꿔 쓰라고 안내하지 않는다", () => {
+  const section = views.find(view => view.package === "comins-grid-layout" && view.framework === "vue")!.sections.find(item => item.id === "02-controlled-state-and-crud#usedashboardgrid-명령")!;
+  expect(section.body).toContain("onLayoutMutation");
+  expect(section.body).not.toContain("React 기준으로 쓴 문서");
+});
+
+test("그리드 정렬만 물으면 모든 환경에서 그리드를 설명하는 절을 먼저 준다", () => {
+  for (const version of ["0.1.8", "0.1.9"]) for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const contextId = `comins-sortable@${version}/${framework}`;
+    const top = (query: string) => tools.search({ contextId, query }).data.items![0]!.id;
+    for (const query of ["그리드 정렬 예제", "그리드 드래그 정렬", "격자 정렬", "drag and drop grid", "grid sort example"]) {
+      expect(top(query), `${contextId} ${query}`).toBe(`16-advanced-sorting#${framework === "react" ? "전체-예제" : "삽입과-스왑의-차이"}`);
+    }
+    // 그리드를 빼 달라는 말에는 그리드 절을 앞세우지 않는다.
+    expect(top("그리드 없어도 되는 드래그 정렬 예제"), contextId).toMatch(/^0[3-6]-|^createSortableScope$/);
+    // 다른 기능을 함께 물으면 그 기능의 가이드가 먼저다.
+    expect(top("그리드 복제")).toMatch(/^08-copy-clone#/);
+    expect(top("그리드 스크롤")).toMatch(/^10-animation-auto-scroll#/);
+  }
+});
+
+test("Sortable Core에는 없는 예제 대신 진입 함수를 안내한다", () => {
+  for (const version of ["0.1.8", "0.1.9"]) {
+    const contextId = `comins-sortable@${version}/core`;
+    for (const query of ["how to sort a list by dragging", "드래그로 정렬하는 방법", "드래그 정렬 최소 예제"]) {
+      expect(tools.search({ contextId, query }).data.items![0]!.id, query).toBe("createSortableScope");
+    }
+    const { body } = tools.read({ contextId, id: "09-handle-acceptance#전체-예제" }).data;
+    expect(body).toContain("Core용 예제는 없으므로");
+    for (const id of ["createSortableScope", "SortableScope", "SortableScopeOptions", "SortableAreaOptions"]) expect(tools.read({ contextId, id }).data.status, id).toBe("OK");
+    expect(tools.read({ contextId, id: "SortableScope" }).data.body).toContain("registerArea");
+  }
+});
+
+test("tree를 영역별로 갱신하면 복원이 보장되지 않는다고 알린다", () => {
+  for (const { version, framework, sections } of views.filter(view => view.package === "comins-sortable")) {
+    const text = (id: string) => sections.filter(section => section.id.startsWith(id)).map(section => section.body).join("\n");
+    for (const id of ["02-", "07-"]) expect(text(id), `${version} ${framework} ${id}`).toMatch(/항목을 잃을 수 있고,\s`applyChange`로 한 번에 갱신하면[^.]*앱이 tree를 직접 복원해야 합니다/);
+    const tree = text("12-nested-tree#");
+    if (framework === "core" || framework === "vanilla") {
+      expect(tree).toContain("`SortableChange`에는 `updates`가 없으므로");
+      expect(tree).not.toMatch(/SortableRoot|onItemsChange|v-model|setNodes/);
+    } else expect(tree).toContain("모든 드롭 변경을");
+  }
+});
+
+test("Grid Layout Vue 표는 콜백을 Vue 이벤트 이름으로 적는다", () => {
+  const vue = views.find(view => view.package === "comins-grid-layout" && view.framework === "vue")!;
+  const table = vue.sections.find(section => section.id.endsWith("#dashboardgrid-props"))!.body;
+  const emits = vue.api.find(api => api.symbol === "DashboardGridEmits")!.declaration;
+  const events = [...table.matchAll(/`@([\w-]+)`/g)].map(match => match[1]!.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase()));
+  expect(events).toContain("layoutCommit");
+  for (const event of events) expect(emits).toMatch(new RegExp(`\\b${event}:`));
+  expect([...emits.matchAll(/^ {4}(\w+):/gm)].map(match => match[1]!).sort()).toEqual([...events].sort());
+  expect(table).not.toMatch(/`on[A-Z]/);
+  expect(table.match(/이벤트가 발생하지 않음/g)).toHaveLength(2);
+  expect(vue.sections.find(section => section.id.endsWith("#지원-경계"))!.body).toContain("Vue `>=3.5 <4`");
+});
+
+test("npm에 실리는 Markdown도 조회 결과와 같은 보정본이다", () => {
+  const docs = "bundles/comins-capture/0.0.2/docs/";
+  expect(readFileSync(`${docs}06-lifecycle-errors.md`, "utf8")).toContain("준비 단계의 이미지 decode·폰트 로드 실패");
+  for (const name of readdirSync(docs)) expect(readFileSync(docs + name, "utf8"), name).not.toContain("./dist/index.js");
+  expect(readFileSync("bundles/comins-sortable/0.1.8/docs/12-nested-tree.md", "utf8")).toContain("0.1.8에서는");
+});
+
+test("보정할 원문이 바뀌면 옛 보정을 조용히 넘기지 않고 멈춘다", () => {
+  expect(() => correct("comins-sortable", "0.1.8", [])).toThrow("보정할 원문이 바뀌었습니다");
+  expect(correct("comins-sortable", "0.2.0", [])).toEqual([]);
 });

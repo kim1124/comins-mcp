@@ -47,6 +47,8 @@ export const SOURCES: Source[] = [
     version: "0.3.1",
     framework: "react",
     commit: "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+    // 0.3.1 구현과 다른 설명을 고친 문서 전용 커밋. 홈페이지도 이 커밋을 쓴다.
+    guideCommit: "2c8aa95b676b6dcf817a6434acea77aedafe6523",
     tarball: "https://registry.npmjs.org/comins-grid-layout/-/comins-grid-layout-0.3.1.tgz",
     integrity: "sha512-No6VYzaymDNb0N+lnBhWHeZG6WTSV3ZY+mugFovQW0KoiN69RAb+8c6vrcrSAupbsRMkvjJqzSAH97cPUWIHnA==",
   },
@@ -55,8 +57,18 @@ export const SOURCES: Source[] = [
     version: "0.1.8",
     framework: "react",
     commit: "8614cf34a3404d52af542363e19d3ab4efb301b3",
+    // 0.1.8 구현과 다른 설명을 고친 마지막 문서 전용 커밋. 다음 커밋부터는 배포 전 소스가 섞인다.
+    guideCommit: "58481377f8e743652e3a0429531033ec3afe042c",
     tarball: "https://registry.npmjs.org/comins-sortable/-/comins-sortable-0.1.8.tgz",
     integrity: "sha512-2u6akDKtQR0vs/1mBs3Ep0CJKFo8XLzNjE+m5cFNAezLV+lWgEedKRfRd75pCLotKwjFBT3lNWc36blz4On5uA==",
+  },
+  {
+    package: "comins-sortable",
+    version: "0.1.9",
+    framework: "react",
+    commit: "7c1c5432ccea62bbf856b7fcbfb3521adb1386ac",
+    tarball: "https://registry.npmjs.org/comins-sortable/-/comins-sortable-0.1.9.tgz",
+    integrity: "sha512-bnQiDgfV3pWdjMWX7SmMWUS4etIB04Fpc/MOoutFuie/rTblUVVmk6c3+IXrA/Wy2BspwWfqp51c4OmcogH2jg==",
   },
   {
     package: "comins-capture",

@@ -3,16 +3,17 @@
   "version": "0.3.1",
   "framework": "react",
   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+  "guideCommit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
   "integrity": "sha512-No6VYzaymDNb0N+lnBhWHeZG6WTSV3ZY+mugFovQW0KoiN69RAb+8c6vrcrSAupbsRMkvjJqzSAH97cPUWIHnA==",
   "unsupported": [],
   "files": {
     "api-core.json": "1113855de0396bca73c59f42718a8b779b2db0bb74d5c104b8a544f3c044c486",
     "api-vue.json": "7265777ead63bf55061900b3c5646dd06822add856d441da8628afb4d128ab57",
     "api.json": "474ede0f5794aaa5e97ef3b65da0dc19d081cd269a43a91120a2af46c0d83a3e",
-    "docs/01-quick-start.md": "900dbeac651e77ce74013ee12ce9494dcd15320b26271dacb16901d86f884356",
-    "docs/02-controlled-state-and-crud.md": "b7ab6e5a9c4cfc51e71b6e5018ad892a240ee0e1f969f197ffd165cb58df96f5",
-    "docs/03-widget-interactions-and-actions.md": "7b0a6f04c8b55e766fd7e82b3f5047de0cff851fa0896db01433987ac48c3353",
-    "docs/04-columns-arrange-and-reset.md": "c63c4103f85f3d19f814c98709689158e375a1ab627e48476e8554b8ecedfc0b",
+    "docs/01-quick-start.md": "4dea090d5718ae0f05ae1a3850385772e6ed301bf29fa49bb370176f64f006c7",
+    "docs/02-controlled-state-and-crud.md": "62ba7f768e162c3bff99db38e254be010d26a86ea8422363582e6c4153347147",
+    "docs/03-widget-interactions-and-actions.md": "4d635d1da6051dc2821061db0c69de7f737718e886d4f249e18c16b84bb6b806",
+    "docs/04-columns-arrange-and-reset.md": "73401c102d8dcd930afe3dd9e5ba3a6dd60da2ebeada03e3ba613e8162ada07a",
     "docs/05-persistence.md": "e2b282f47d0de94ba027a11ee2812a4d2e3f60df884afa8d22da56102734fb45",
     "docs/06-responsive-layouts.md": "8a64c4bf866fc08eb6c393d5638512552af672614ef2ecb6e25219e3ae11754a",
     "docs/07-external-drop-targets.md": "bf48e32e91af4b0a975075cc8887b86070fd21c35fe173c4546f2d7932f65976",
@@ -21,11 +22,11 @@
     "docs/10-events-and-content-resize.md": "8e68b1ab5daf6ff2a82b2efead14c7d35a43a7ad920be9f479ecb563a0bb159c",
     "docs/11-engine-options.md": "b1668024bef1b006bb1f250f32234e43e81961cdbc11da706beac25d05f3e857",
     "docs/12-advanced-gridstack-access.md": "fcf15cb20ff7a889e9a999a999c3052aa68248a9b6937067431526d54babd0d6",
-    "docs/13-styling-accessibility-and-boundaries.md": "bace0750e24d2a67cf380df835a9511531c2c24d02a67609b858660ab3ba017a",
-    "docs/14-playground.md": "78368aa1a04b5a0e7fd5f729b1b2e75ab02ed3da4511da1256eca6a2e357afc9",
-    "docs/15-core-and-vue.md": "0d875791c6f36e8c1800149751bd12e96bcf77a305472641ded2aa8e01e81039",
+    "docs/13-styling-accessibility-and-boundaries.md": "0a298c26dfc7c7280c8038f815dfca449457999d8f24d6bcd85cfb3e7eb99117",
+    "docs/14-playground.md": "73697d1015d69e67200b9dbcfc75402ab0b8ab66f1506a5fd788e43469082332",
+    "docs/15-core-and-vue.md": "5709b9e0ed7d3c9076701372154cb1da72fb5ae512cb09eacb2772e77962f3f4",
     "docs/LICENSE": "24f09373e9bf47913dd52969e3b96fb91bc631d3444dfa07e06b38c99ca12b3d",
     "docs/api.md": "34de65b2c0213faa4a90c9d33ead75ac2525d59a395ce088bd00bc9f098a0fe4",
-    "sections.json": "85b0e6623f75796013307c03cc7020f87cf3d3e35d91d3cd273cc52dc7e4ee2b"
+    "sections.json": "82dc0e84f67b9735aef17e8a8ad13972e6fc926ecc96254d1a19ec7b69423e5d"
   }
 }

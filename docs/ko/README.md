@@ -19,20 +19,20 @@
 
 ## 소개와 요구 사항
 
-comins-mcp는 앱에 설치한 Comins 버전에 맞는 한국어 가이드와 API 선언을 찾는 로컬 stdio MCP 서버다. 아래 표는 서버 0.2.0에 수록한 자료다. 0.1.1까지는 React용 Table만 제공한다.
+comins-mcp는 앱에 설치한 Comins 버전에 맞는 한국어 가이드와 API 선언을 찾는 로컬 stdio MCP 서버다. 아래 표는 서버 0.2.1에 수록한 자료다. 0.1.1까지는 React용 Table만 제공한다.
 
 | npm | version | framework |
 | --- | --- | --- |
 | `comins-table` | `0.2.3`, `0.2.5`, `0.2.6` | `react` |
-| `comins-sortable` | `0.1.8` | `vanilla`, `react`, `vue`, `svelte`, `core` |
+| `comins-sortable` | `0.1.8`, `0.1.9` | `vanilla`, `react`, `vue`, `svelte`, `core` |
 | `comins-grid-layout` | `0.3.1` | `react`, `vue`, `core` |
 | `comins-capture` | `0.0.2` | `vanilla`, `react`, `vue`, `svelte` |
 
 패키지를 생략하면 Table, 프레임워크를 생략하면 React로 조회한다. Capture는 모든 환경에서 같은 루트 API를 사용하며 연동 예제가 다르다. 아래는 Vue에서 Sortable을 조회하는 도구별 입력이다. 실제 호출에는 첫 응답의 `contextId`를 사용한다.
 
-1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.8","framework":"vue"}`
-2. `comins_search` → `{"contextId":"comins-sortable@0.1.8/vue","query":"SortableRoot"}`
-3. `comins_read` → `{"contextId":"comins-sortable@0.1.8/vue","id":"SortableRoot"}`
+1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.9","framework":"vue"}`
+2. `comins_search` → `{"contextId":"comins-sortable@0.1.9/vue","query":"SortableRoot"}`
+3. `comins_read` → `{"contextId":"comins-sortable@0.1.9/vue","id":"SortableRoot"}`
 
 Node.js 22 이상, `npx`를 포함한 npm, 로컬 stdio MCP 서버를 실행할 수 있는 AI 코딩 호스트가 필요하다.
 
@@ -166,7 +166,7 @@ API를 사용하기 전에 질문에 맞는 절을 읽는다. 검색에는 비�
 
 - **서버가 없거나 연결되지 않는다.** 호스트를 실행하는 환경에서 `node --version`과 `npx --version`으로 확인한다. 설정 범위와 프로젝트 승인 상태를 확인한 뒤 호스트를 다시 연다. 호스트가 `npx`를 찾지 못하면 호스트의 `PATH`에 추가하거나 절대 경로를 설정한다. Windows에서 호스트가 `npx`를 직접 실행하지 못하면 `cmd.exe`와 인자 `["/c", "npx", "-y", "comins-mcp"]`를 사용한다.
 - **도구가 보이지 않거나 호출되지 않는다.** 호스트에서 서버를 확인한 뒤 위의 첫 질문처럼 Comins로 조회하라고 명시한다.
-- **입력 오류 또는 알 수 없는 `contextId`.** 필수 입력인 `version`을 빠뜨렸으면 넣는다. 컨텍스트 값이 잘못됐으면 설치 버전으로 `comins_resolve`를 다시 호출하고 그 응답의 `contextId` 문자열을 사용한다.
+- **입력 오류 또는 알 수 없는 `contextId`.** 필수 입력인 `version`을 빠뜨렸으면 넣는다. 컨텍스트 값이 잘못됐으면 `package`, 설치된 `version`, `framework`를 함께 넣어 `comins_resolve`를 다시 호출하고 그 응답의 `contextId` 문자열을 사용한다. 예: `comins_resolve({ package: "comins-sortable", version: "0.1.9", framework: "vue" })`. `package`와 `framework`를 빼면 Table의 React 문서를 찾는다.
 - **`NEEDS_VERSION`.** 범위, 태그, 경로, 빈 값 대신 설치된 패키지의 정확한 `version` 값을 보낸다.
 - **`VERSION_NOT_INDEXED`.** `available`을 확인한다. 설치한 버전이 목록에 없으면 해당 버전의 문서나 선언을 직접 확인한다. 서버는 다른 버전으로 대체하지 않는다.
 - **`UNSUPPORTED`.** 응답에 해당 버전에서 미지원으로 표시된 기능이 나온다. 사용자에게 미지원임을 안내하고 prop이나 import를 지어내지 않는다. 질문의 다른 부분에 대한 검색 결과가 함께 올 수 있다.
@@ -174,7 +174,7 @@ API를 사용하기 전에 질문에 맞는 절을 읽는다. 검색에는 비�
 
 ## 서버 버전 고정과 업데이트
 
-예시처럼 서버 버전을 생략하면 `npx`가 프로젝트에 이미 설치된 버전을 쓸 수 있다. 최신 릴리스를 쓰려면 `comins-mcp@latest`를, 여러 환경에서 같은 버전을 쓰려면 `comins-mcp@0.2.0`처럼 버전을 적는다. 이 값은 서버 버전이고, `comins_resolve`에 넘기는 버전은 앱에 설치된 라이브러리의 버전이다.
+예시처럼 서버 버전을 생략하면 `npx`가 프로젝트에 이미 설치된 버전을 쓸 수 있다. 최신 릴리스를 쓰려면 `comins-mcp@latest`를, 여러 환경에서 같은 버전을 쓰려면 `comins-mcp@0.2.1`처럼 버전을 적는다. 이 값은 서버 버전이고, `comins_resolve`에 넘기는 버전은 앱에 설치된 라이브러리의 버전이다.
 
 고정한 서버를 업데이트하려면 호스트 설정의 버전을 바꾼다. 호스트를 다시 연 뒤 연결을 확인하고 앱의 버전으로 첫 조회를 다시 실행한다. 문서 묶음은 서버 패키지와 함께 배포된다. npm에는 배포 패키지의 README가 표시되므로 저장소의 README 수정은 다음 배포 때 반영된다. [npm 패키지 README 문서](https://docs.npmjs.com/about-package-readme-files/)
 
@@ -220,9 +220,9 @@ npm run eval:products
 ```
 
 ```sh
-COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.8
+COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.9
 ```
 
 ## 라이선스
 
-[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 네 제품에서 수록한 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [comins-table 0.2.6 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE) · [comins-grid-layout 0.3.1 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)
+[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). 네 제품에서 수록한 문서와 선언도 MIT 라이선스를 따른다. 고지는 각 묶음의 `docs/LICENSE`에 있다. [comins-table 0.2.6 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE), [comins-sortable 0.1.9 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.9/docs/LICENSE) · [comins-grid-layout 0.3.1 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 고지](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)

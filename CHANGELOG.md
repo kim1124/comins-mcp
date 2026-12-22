@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+
+- Add guides and API declarations for comins-sortable 0.1.9 and keep 0.1.8.
+- Match the guides on the Comins website. Grid Layout 0.3.1, Sortable 0.1.8 and Capture 0.0.2 guides now use the text corrected after release, including column fitting, unused maximize and minimize events, nested tree updates, the Sortable 0.1.8 rollback defect, error handlers and Capture error codes.
+- Use Core function names in Grid Layout Core sections and leave out renderer-only APIs. State Vue timing and slot names in Grid Layout Vue sections.
+- Import `comins-capture` in the Capture function example instead of a repository build path.
+- Return the setup guide first when a Sortable search only describes sorting a list by dragging, even without the word "example".
+- Explain how to recover an invalid `contextId` with the package, version and framework in both READMEs.
+- Guides, declarations and search results for comins-table are unchanged. The `available` list in `comins_resolve` now also includes Sortable 0.1.9.
+- Correct the packaged Markdown files as well as the tool responses.
+
 ## 0.2.0 (2026-12-20)
 
 - Add guides and API declarations for comins-sortable 0.1.8, comins-grid-layout 0.3.1 and comins-capture 0.0.2. Add comins-table 0.2.6 and keep 0.2.3 and 0.2.5 for React.

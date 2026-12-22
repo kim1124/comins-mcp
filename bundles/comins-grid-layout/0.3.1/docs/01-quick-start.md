@@ -56,6 +56,4 @@ export function DashboardPage() {
 
 SSR 프레임워크에서는 client boundary 안에서 렌더링합니다. Next.js 전용 API는 사용하지 않습니다.
 
-Playground는 `npm run dev` 실행 후 `/docs/getting-started` 또는 `/examples/widget/basic`에서 확인합니다.
-
 다음 문서: [제어 상태와 CRUD](./02-controlled-state-and-crud.md).

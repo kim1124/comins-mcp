@@ -19,20 +19,20 @@
 
 ## Overview and requirements
 
-comins-mcp is a local stdio MCP server for looking up Korean guides and API declarations for the Comins version installed in your app. The table lists what 0.2.0 bundles. Versions up to 0.1.1 include only Table for React.
+comins-mcp is a local stdio MCP server for looking up Korean guides and API declarations for the Comins version installed in your app. The table lists what 0.2.1 bundles. Versions up to 0.1.1 include only Table for React.
 
 | npm | version | framework |
 | --- | --- | --- |
 | `comins-table` | `0.2.3`, `0.2.5`, `0.2.6` | `react` |
-| `comins-sortable` | `0.1.8` | `vanilla`, `react`, `vue`, `svelte`, `core` |
+| `comins-sortable` | `0.1.8`, `0.1.9` | `vanilla`, `react`, `vue`, `svelte`, `core` |
 | `comins-grid-layout` | `0.3.1` | `react`, `vue`, `core` |
 | `comins-capture` | `0.0.2` | `vanilla`, `react`, `vue`, `svelte` |
 
 The defaults are Table and React. Capture shares one root API across frameworks with different integration examples. For Sortable in Vue, pass these inputs to the three tools, using the context ID returned by the first call.
 
-1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.8","framework":"vue"}`
-2. `comins_search` → `{"contextId":"comins-sortable@0.1.8/vue","query":"SortableRoot"}`
-3. `comins_read` → `{"contextId":"comins-sortable@0.1.8/vue","id":"SortableRoot"}`
+1. `comins_resolve` → `{"package":"comins-sortable","version":"0.1.9","framework":"vue"}`
+2. `comins_search` → `{"contextId":"comins-sortable@0.1.9/vue","query":"SortableRoot"}`
+3. `comins_read` → `{"contextId":"comins-sortable@0.1.9/vue","id":"SortableRoot"}`
 
 You need Node.js 22 or later, npm with `npx`, and an AI coding host that can launch a local stdio MCP server.
 
@@ -166,7 +166,7 @@ Read the matching section before using an API. Search results can include simila
 
 - **Server missing or disconnected.** Run `node --version` and `npx --version` in the environment that launches the host. Check the configuration scope and any project approval, then restart the host. If the host cannot find `npx`, make it available on the host's `PATH` or configure its absolute path. On native Windows, if the host cannot launch `npx` directly, use `cmd.exe` with the arguments `["/c", "npx", "-y", "comins-mcp"]`.
 - **Tool missing or skipped.** Check the server in the host, then ask explicitly for the Comins lookup in the example above.
-- **Invalid input or unknown `contextId`.** Supply the required `version` if it was omitted. If the context is invalid, call `comins_resolve` again for the installed version and copy its `contextId` string.
+- **Invalid input or unknown `contextId`.** Supply the required `version` if it was omitted. If the context is invalid, call `comins_resolve` again with the same `package`, installed `version`, and `framework`, then copy its `contextId` string. For example: `comins_resolve({ package: "comins-sortable", version: "0.1.9", framework: "vue" })`. If you omit `package` and `framework`, the call selects Table for React.
 - **`NEEDS_VERSION`.** Replace a range, tag, path, or empty value with the installed package's exact `version`.
 - **`VERSION_NOT_INDEXED`.** Check `available`. For an unlisted version, use that version's own documentation or declarations. The server does not fall back to another version.
 - **`UNSUPPORTED`.** The response identifies a feature marked unavailable in that version. Tell the user it is unsupported and avoid inventing a prop or import. The response may include results for other parts of the question.
@@ -174,7 +174,7 @@ Read the matching section before using an API. Search results can include simila
 
 ## Pin and update the server version
 
-The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.2.0` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
+The examples leave the server version out, so `npx` can reuse a copy already installed in the project. Write `comins-mcp@latest` to request the latest release, or a version such as `comins-mcp@0.2.1` to keep every machine on the same one. This is the server version. The version sent to `comins_resolve` is the library version in your app.
 
 To update a pinned server, change that version in the host configuration. Restart the host, check the connection, and repeat the first lookup for your app's version. The documentation bundles ship with the server package. npm shows the README from the published package, so repository README edits reach npm with a new release. [npm package README docs](https://docs.npmjs.com/about-package-readme-files/)
 
@@ -220,9 +220,9 @@ npm run eval:products
 ```
 
 ```sh
-COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.8
+COMINS_ROOT=/path/to/comins npm run bundle -- comins-sortable@0.1.9
 ```
 
 ## License
 
-[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). The bundled documentation for all four packages and declarations are also MIT licensed. The notices are in each bundle's `docs/LICENSE` file. [comins-table 0.2.6 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE) · [comins-grid-layout 0.3.1 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)
+[MIT](https://github.com/kim1124/comins-mcp/blob/main/LICENSE). The bundled documentation for all four packages and declarations are also MIT licensed. The notices are in each bundle's `docs/LICENSE` file. [comins-table 0.2.6 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-table/0.2.6/docs/LICENSE) · [comins-sortable 0.1.8 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.8/docs/LICENSE), [comins-sortable 0.1.9 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-sortable/0.1.9/docs/LICENSE) · [comins-grid-layout 0.3.1 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-grid-layout/0.3.1/docs/LICENSE) · [comins-capture 0.0.2 notice](https://github.com/kim1124/comins-mcp/blob/main/bundles/comins-capture/0.0.2/docs/LICENSE)

@@ -72,7 +72,7 @@ paperSize('B4', {standard:'JIS', ppi:254}); // {width:2570, height:3640}
 
 ## CaptureError
 
-code와 stage(prepare/capture/output)로 분기합니다. 원본 DOM·전체 URL·내부 cause는 오류 메시지에 노출하지 않습니다.
+code와 stage(prepare/capture/output)로 분기합니다. 같은 정보를 담은 읽기 전용 diagnostics 배열도 제공합니다. 원본 DOM·전체 URL·내부 cause는 오류 메시지에 노출하지 않습니다.
 
 - 입력: INVALID_TARGET, INVALID_OPTIONS
 - 지원: UNSUPPORTED_CONTENT, UNSUPPORTED_ENVIRONMENT, FORMAT_UNSUPPORTED

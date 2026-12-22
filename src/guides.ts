@@ -73,6 +73,42 @@ function vueAttribute(name: string, value: string): string {
   return `\`${/^on[A-Z]/.test(name) ? "@" + kebab.slice(3) : ":" + kebab}="${value.replace(/^dashboard\./, "")}"\``;
 }
 
+// Core에는 명령 객체가 없고 같은 일을 하는 함수가 있다.
+const CORE_FUNCTIONS: [RegExp, string][] = [
+  [/\b(resize|restore|maximize|minimize)Widget\(id/g, "$1DashboardWidget(state, id"],
+  [/\b(add|remove|update|resize|restore|maximize|minimize)Widget\b/g, "$1DashboardWidget"],
+  [/\bserialize(State|Layout)\b/g, "serializeDashboard$1"],
+  [/\brestoreLayout\b/g, "createDashboardLayoutState"],
+];
+
+// 렌더러가 하는 일은 Core 사용자가 쓸 수 없으므로 문단, 목록 줄, 문장 순으로 좁혀 뺀다.
+function coreText(text: string): string {
+  const kept = text
+    .replace(/ 충돌 시 엔진이 [^\n]*/g, "")
+    .replace(/ 승인 결과의 양쪽 상태를 [^.]*\./g, "")
+    .replace(/ `resetLayout\(snapshot\)`은 [^.]*\./g, "")
+    .split(/\n{2,}/)
+    .filter((part) => !/^엔진에는 |^`DashboardWidget\.lazyLoad`|^Vue도 |^예제: /.test(part))
+    .map((part) => part.startsWith("- ") ? part.split("\n").filter((line) => !/^- (?:제목 더블 클릭|기본 확장은)/.test(line)).join("\n") : part)
+    .join("\n\n");
+  return CORE_FUNCTIONS.reduce((result, [from, to]) => result.replace(from, to), kept);
+}
+
+// Vue 선언에 없는 React 이름과 React의 실행 시점을 Vue 기준으로 바꾼다.
+function vueText(text: string): string {
+  return text
+    .replace(/`renderWidgetActions`(는|를|로)/g, (_, particle: "는" | "를" | "로") => "`#actions` 슬롯" + { 는: "은", 를: "을", 로: "으로" }[particle])
+    .replace(/^예제: `\/examples\/[^\n]*?`\. /gm, "")
+    // 표의 콜백 행은 Vue에서 prop이 아니라 이벤트다.
+    .replace(/^\| `on[A-Z][^|]*\|/gm, (cell) => cell.replace(/`on([A-Z]\w*)`/g, (_, name: string) => "`@" + name.replace(/(?!^)[A-Z]/g, "-$&").toLowerCase() + "`"))
+    .replace(/(^\| `@(?:maximize|minimize)-widget` .*)Deprecated 호환 콜백\. 기본 버튼 없음/gm, "$1Deprecated 호환 타입. 이벤트가 발생하지 않음")
+    .replace(/^\| Prop \|(?=[\s\S]*^\| `@)/m, "| Prop·이벤트 |")
+    .replace("React commit 후", "Vue 렌더 flush 후")
+    .replace(" → 기존 stop 별칭", "")
+    .replace(/React(?:의)? (?=화면 갱신|상태|제어 상태|위젯|content|콘텐츠)/g, "")
+    .replace("상태는 React에서 관리", "상태는 앱에서 관리").replace("결과를 React에 반영", "결과를 제어 상태에 반영");
+}
+
 // 어댑터와 무관한 설명만 남긴다. 코드 블록을 먼저 걷어내야 블록 내부의 빈 줄을 문단으로 오인하지 않는다.
 function sharedLayoutText(section: Section, framework: Framework): string {
   const reactOnly = /\brenderWidget\b|ReactNode|`className`|React DOM|Next\.js|from ["']comins-grid-layout(?:\/react)?["']|\w=\{/;
@@ -81,24 +117,26 @@ function sharedLayoutText(section: Section, framework: Framework): string {
     if (/^(?:tsx|jsx)$/.test(language) || reactOnly.test(block) || (framework === "core" && block.includes("dashboard."))) return "";
     return `@@${blocks.push(block) - 1}@@`;
   });
-  const text = prose.replace(/위 예제는 [^.]*\. /g, "").replace(/위 예제의 |위 코드처럼 /g, "")
+  const shared = prose.replace("React 외부 reducer에서는", "별도 reducer에서는").replace("React에 복원을 요청하기 전에", "복원하기 전에")
+    .replace(/위 예제는 [^.]*\. /g, "").replace(/위 예제의 |위 코드처럼 /g, "")
     .replace("두 CSS를 한 번씩", "`gridstack/dist/gridstack.min.css`와 `comins-grid-layout/styles.css`를 한 번씩")
+    .replace("React/React DOM `>=18 <20` 또는 Vue", framework === "vue" ? "Vue" : "React/React DOM `>=18 <20` 또는 Vue")
     .replace(/`(\w+)=\{([^}`]+)\}`/g, (jsx, name: string, value: string) => framework === "vue" ? vueAttribute(name, value) : jsx)
     .split(/\n{2,}/)
     // 목록과 표는 해당하는 줄만 뺀다.
     .map((part) => /^(?:- |\| )/.test(part) ? part.split("\n").filter((line) => !reactOnly.test(line)).join("\n") : part)
-    .filter((part) => part && !reactOnly.test(part) && !/아래 (?:코드|버튼)|다음 예제는|^Playground:|^React\/Vue 예제의|^외부 DOM 드롭 대상에서/.test(part))
+    .filter((part) => part && !reactOnly.test(part) && !/아래 (?:코드|버튼)|다음 예제는|^(?:Playground|플레이그라운드):|^React\/Vue 예제의|^외부 DOM 드롭 대상에서/.test(part))
     .filter((part) => framework !== "core" || !section.id.startsWith("08-") || /`transferDashboardWidget`|^거부 사유/.test(part))
-    .join("\n\n").replace(/@@(\d+)@@/g, (_, index: string) => blocks[Number(index)]!).trim();
+    .join("\n\n");
+  const text = (framework === "core" ? coreText(shared) : vueText(shared)).replace(/@@(\d+)@@/g, (_, index: string) => blocks[Number(index)]!).trim();
   if (!text) return "";
   const entry = `import는 \`comins-grid-layout/${framework}\`에서 합니다.`;
   if (framework === "vue") {
-    const react = /React|\bon[A-Z]\w+/.test(text) ? " React 기준으로 쓴 문서이니 Vue의 이벤트와 슬롯 이름은 `15-core-and-vue#react와-vue-대응`을 따르세요." : "";
+    // onLayoutMutation은 Vue에서도 이벤트가 아니라 useDashboardGrid의 옵션이다.
+    const react = /React|\bon(?!LayoutMutation\b)[A-Z]\w+/.test(text) ? " React 기준으로 쓴 문서이니 Vue의 이벤트와 슬롯 이름은 `15-core-and-vue#react와-vue-대응`을 따르세요." : "";
     return `${note(entry + react)}\n\n${text}`;
   }
-  const commands = /`(?:serializeState|serializeLayout|restoreLayout)`/.test(text)
-    ? " `serializeState`, `serializeLayout`, `restoreLayout`은 React·Vue 어댑터의 명령입니다. Core에서는 `serializeDashboardState`와 `createDashboardLayoutState`를 쓰세요." : "";
-  return `${note(entry + commands)}\n\n${text}`;
+  return `${note(entry)}\n\n${text}`;
 }
 
 // 설치 명령과 공통 계약만 남긴다. 원문 구성이 바뀌면 잘못된 안내를 싣지 않도록 멈춘다.
@@ -114,21 +152,38 @@ function sortableQuickStart(body: string, framework: Framework): string {
     .replace("아래 저장소 Playground에서 정렬 기능을 확인할 수 있습니다.\n", "").trim();
 }
 
+// 영역 렌더와 복원 절차는 React·Vue·Svelte 어댑터의 콜백을 전제로 하므로 Core와 Vanilla에서는 콜백의 차이만 알린다.
+function treeWithoutAdapter(body: string): string {
+  const start = body.indexOf("`getTreeAreas(nodes)`의 각 결과를");
+  if (start < 0) return body;
+  const end = body.indexOf("알 수 없는 area,", start);
+  if (end < 0) throw new Error("중첩 tree의 어댑터 안내가 끝나는 곳을 찾지 못했습니다.");
+  const guide = "`applyChange`는 `updates`가 있는 `FrameworkSortableChange`를 받습니다. Core와 Vanilla의 `onChange`가 주는 `SortableChange`에는 `updates`가 없으므로 그대로 넘기지 말고, 바뀐 영역마다 `{ areaId, items }`를 만들어 `updates`로 함께 넘기세요. 실패했을 때의 tree 복원도 앱이 맡습니다. 영역 간 이동을 `updateArea` 두 번으로 나누면 `DUPLICATE_ITEM_ID`로 실패할 수 있으니 `applyChange`로 한 번에 반영하세요.";
+  return `${body.slice(0, start)}${note(guide)}\n\n${body.slice(end)}`;
+}
+
 export function guideSections(pkg: string, framework: Framework, sections: Section[]): Section[] {
   return sections.filter(section => visibleSection(pkg, framework, section)).map(section => {
     if (framework === "react" && pkg !== "comins-sortable") return section;
     let { heading, body } = section;
     if (pkg === "comins-sortable" && section.id.startsWith("01-quick-start#")) body = sortableQuickStart(body, framework);
     else if (pkg === "comins-sortable" && framework !== "react" && body.includes("```tsx")) {
-      body = body.replace(REACT_CODE, note(`React 예제 코드는 뺐습니다. \`${introduction(pkg, framework)}\`의 예제에 아래 옵션을 적용하세요.`));
+      body = body.replace(REACT_CODE, note(framework === "core"
+        ? "React 예제 코드는 뺐습니다. Core용 예제는 없으므로 `createSortableScope`로 만든 scope의 `registerArea`를 쓰고, 옵션을 넣을 곳은 `SortableScopeOptions`와 `SortableAreaOptions` 선언에서 확인하세요."
+        : `React 예제 코드는 뺐습니다. \`${introduction(pkg, framework)}\`의 예제에 아래 옵션을 적용하세요.`));
       // 코드가 없는 절이 예제를 찾는 질문에 먼저 나오지 않게 한다.
       if (heading === "전체 예제") heading = "옵션과 동작 설명";
     }
-    if (pkg === "comins-grid-layout" && !section.id.startsWith("15-")) body = sharedLayoutText(section, framework);
+    if (pkg === "comins-grid-layout" && !section.id.startsWith("15-")) {
+      body = sharedLayoutText(section, framework);
+      if (framework === "core") heading = heading.replace("과 제목 더블 클릭", "");
+    }
+    if (pkg === "comins-sortable" && section.id.startsWith("12-nested-tree#") && (framework === "core" || framework === "vanilla")) body = treeWithoutAdapter(body);
     if (pkg === "comins-sortable") {
       body = body.split("\n\n").filter((part) => !/^Playground:|^(?:- \/examples\/\S+\n?)+$/.test(part)).join("\n\n");
     }
     if (!body) throw new Error(`비어 있는 가이드 절: ${section.id}`);
-    return { ...section, heading, body };
+    // 걷어낸 이름이 남아 있으면 검색이 이 환경에 있는 이름으로 판단한다.
+    return { ...section, heading, body, symbols: section.symbols.filter(symbol => body.includes(symbol)) };
   });
 }
