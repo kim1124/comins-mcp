@@ -128,7 +128,7 @@ const svg = await snapshot.toSvg({size:{kind:'paper', name:'A4'}});
 ## 기초 함수 실행
 
 ```sh
-node --input-type=module -e "import { paperSize } from './dist/index.js'; console.log(paperSize('A4'));"
+node --input-type=module -e "import { paperSize } from 'comins-capture'; console.log(paperSize('A4'));"
 ```
 
 예상 결과는 `{ width: 2480, height: 3508 }`입니다.

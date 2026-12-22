@@ -99,6 +99,10 @@ function vueText(text: string): string {
   return text
     .replace(/`renderWidgetActions`(는|를|로)/g, (_, particle: "는" | "를" | "로") => "`#actions` 슬롯" + { 는: "은", 를: "을", 로: "으로" }[particle])
     .replace(/^예제: `\/examples\/[^\n]*?`\. /gm, "")
+    // 표의 콜백 행은 Vue에서 prop이 아니라 이벤트다.
+    .replace(/^\| `on[A-Z][^|]*\|/gm, (cell) => cell.replace(/`on([A-Z]\w*)`/g, (_, name: string) => "`@" + name.replace(/(?!^)[A-Z]/g, "-$&").toLowerCase() + "`"))
+    .replace(/(^\| `@(?:maximize|minimize)-widget` .*)Deprecated 호환 콜백\. 기본 버튼 없음/gm, "$1Deprecated 호환 타입. 이벤트가 발생하지 않음")
+    .replace(/^\| Prop \|(?=[\s\S]*^\| `@)/m, "| Prop·이벤트 |")
     .replace("React commit 후", "Vue 렌더 flush 후")
     .replace(" → 기존 stop 별칭", "")
     .replace(/React(?:의)? (?=화면 갱신|상태|제어 상태|위젯|content|콘텐츠)/g, "")
@@ -116,6 +120,7 @@ function sharedLayoutText(section: Section, framework: Framework): string {
   const shared = prose.replace("React 외부 reducer에서는", "별도 reducer에서는").replace("React에 복원을 요청하기 전에", "복원하기 전에")
     .replace(/위 예제는 [^.]*\. /g, "").replace(/위 예제의 |위 코드처럼 /g, "")
     .replace("두 CSS를 한 번씩", "`gridstack/dist/gridstack.min.css`와 `comins-grid-layout/styles.css`를 한 번씩")
+    .replace("React/React DOM `>=18 <20` 또는 Vue", framework === "vue" ? "Vue" : "React/React DOM `>=18 <20` 또는 Vue")
     .replace(/`(\w+)=\{([^}`]+)\}`/g, (jsx, name: string, value: string) => framework === "vue" ? vueAttribute(name, value) : jsx)
     .split(/\n{2,}/)
     // 목록과 표는 해당하는 줄만 뺀다.
@@ -147,48 +152,25 @@ function sortableQuickStart(body: string, framework: Framework): string {
     .replace("아래 저장소 Playground에서 정렬 기능을 확인할 수 있습니다.\n", "").trim();
 }
 
-// 배포본의 실제 동작과 다른 원문을 홈페이지와 같은 내용으로 바로잡는다. 새 버전에는 그대로 옮기지 않는다.
-const CORRECTIONS: Record<string, [id: string, from: string, to: string][]> = {
-  "comins-sortable@0.1.8": [[
-    "12-nested-tree#",
-    "- 이동을 되돌릴 때 source를 먼저 복원하므로 같은 오류가 나서 원래 상태로 돌아가지 못할\n  수 있습니다.",
-    "- 0.1.8은 드롭한 이동이 확정되지 않거나 오류가 나서 되돌릴 때 source를 먼저 복원해 같은\n  오류가 나고, 이동한 item과 하위 항목이 tree에서 사라질 수 있습니다. 0.1.8에서는\n  위 `applyChange` 방식을 사용해 이 문제를 피합니다.\n- 되돌리기 전에 앱이 관련 area나 그 부모, 이동한 item의 하위를 다시 바꿨다면 그 변경이나\n  이동한 item을 잃을 수 있습니다.",
-  ]],
-  "comins-capture@0.0.2": [
-    ["06-lifecycle-errors#", "| DOM 없는 실행·브라우저 필수 기능 부재 |", "| SVG 출력 시 대상 document의 window 부재. 래스터 출력의 window 부재와 2D Canvas 미지원은 ENGINE_FAILED, 대상 요소가 없는 호출은 INVALID_TARGET |"],
-    ["06-lifecycle-errors#", "로드/요청/decode·폰트 오류·redirect·resolver 실패", "원본 이미지 로드·요청 오류·redirect·resolver·ready 실패"],
-    ["06-lifecycle-errors#", "읽을 수 없는 stylesheet·local()·불명확한 자원", "읽을 수 없는 stylesheet·local()·불명확한 자원·준비 단계의 이미지 decode·폰트 로드 실패"],
-    ["06-lifecycle-errors#", "생성된 출력의 치수·MIME·decode 정합성 불충족", "생성된 원본·Canvas 치수 또는 SVG 출력의 구조 불일치. 래스터 출력의 SVG 구조 불일치는 ENGINE_FAILED"],
-    ["09-public-api#", "code와 stage(prepare/capture/output)로 분기합니다.", "code와 stage(prepare/capture/output)로 분기합니다. 같은 정보를 담은 읽기 전용 diagnostics 배열도 제공합니다."],
-  ],
-};
-
-export function correct(pkg: string, version: string, sections: Section[]): Section[] {
-  const result = [...sections];
-  for (const [id, from, to] of CORRECTIONS[`${pkg}@${version}`] ?? []) {
-    const found = result.flatMap((section, index) => Array(section.id.startsWith(id) ? section.body.split(from).length - 1 : 0).fill(index) as number[]);
-    if (found.length !== 1) throw new Error(`보정할 원문이 바뀌었습니다: ${pkg}@${version} ${id} ${from}`);
-    const section = result[found[0]!]!;
-    result[found[0]!] = { ...section, body: section.body.replace(from, to) };
-  }
-  return result;
-}
-
-// 저장소 안에서만 되는 실행 방법을 설치한 패키지 기준으로 바꾼다. Table 가이드는 원문을 그대로 싣는다.
-function installedOnly(pkg: string, section: Section): Section {
-  if (pkg === "comins-table") return section;
-  const body = section.body.replace("from './dist/index.js'", "from 'comins-capture'")
-    .split("\n\n").filter((part) => !/^Playground는 `npm run dev`/.test(part)).join("\n\n");
-  return body === section.body ? section : { ...section, body };
+// 영역 렌더와 복원 절차는 React·Vue·Svelte 어댑터의 콜백을 전제로 하므로 Core와 Vanilla에서는 콜백의 차이만 알린다.
+function treeWithoutAdapter(body: string): string {
+  const start = body.indexOf("`getTreeAreas(nodes)`의 각 결과를");
+  if (start < 0) return body;
+  const end = body.indexOf("알 수 없는 area,", start);
+  if (end < 0) throw new Error("중첩 tree의 어댑터 안내가 끝나는 곳을 찾지 못했습니다.");
+  const guide = "`applyChange`는 `updates`가 있는 `FrameworkSortableChange`를 받습니다. Core와 Vanilla의 `onChange`가 주는 `SortableChange`에는 `updates`가 없으므로 그대로 넘기지 말고, 바뀐 영역마다 `{ areaId, items }`를 만들어 `updates`로 함께 넘기세요. 실패했을 때의 tree 복원도 앱이 맡습니다. 영역 간 이동을 `updateArea` 두 번으로 나누면 `DUPLICATE_ITEM_ID`로 실패할 수 있으니 `applyChange`로 한 번에 반영하세요.";
+  return `${body.slice(0, start)}${note(guide)}\n\n${body.slice(end)}`;
 }
 
 export function guideSections(pkg: string, framework: Framework, sections: Section[]): Section[] {
-  return sections.filter(section => visibleSection(pkg, framework, section)).map(section => installedOnly(pkg, section)).map(section => {
+  return sections.filter(section => visibleSection(pkg, framework, section)).map(section => {
     if (framework === "react" && pkg !== "comins-sortable") return section;
     let { heading, body } = section;
     if (pkg === "comins-sortable" && section.id.startsWith("01-quick-start#")) body = sortableQuickStart(body, framework);
     else if (pkg === "comins-sortable" && framework !== "react" && body.includes("```tsx")) {
-      body = body.replace(REACT_CODE, note(`React 예제 코드는 뺐습니다. \`${introduction(pkg, framework)}\`의 예제에 아래 옵션을 적용하세요.`));
+      body = body.replace(REACT_CODE, note(framework === "core"
+        ? "React 예제 코드는 뺐습니다. Core용 예제는 없으므로 `createSortableScope`로 만든 scope의 `registerArea`를 쓰고, 옵션을 넣을 곳은 `SortableScopeOptions`와 `SortableAreaOptions` 선언에서 확인하세요."
+        : `React 예제 코드는 뺐습니다. \`${introduction(pkg, framework)}\`의 예제에 아래 옵션을 적용하세요.`));
       // 코드가 없는 절이 예제를 찾는 질문에 먼저 나오지 않게 한다.
       if (heading === "전체 예제") heading = "옵션과 동작 설명";
     }
@@ -196,6 +178,7 @@ export function guideSections(pkg: string, framework: Framework, sections: Secti
       body = sharedLayoutText(section, framework);
       if (framework === "core") heading = heading.replace("과 제목 더블 클릭", "");
     }
+    if (pkg === "comins-sortable" && section.id.startsWith("12-nested-tree#") && (framework === "core" || framework === "vanilla")) body = treeWithoutAdapter(body);
     if (pkg === "comins-sortable") {
       body = body.split("\n\n").filter((part) => !/^Playground:|^(?:- \/examples\/\S+\n?)+$/.test(part)).join("\n\n");
     }

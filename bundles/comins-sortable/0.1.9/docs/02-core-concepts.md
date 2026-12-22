@@ -11,6 +11,8 @@ Comins Sortable은 pointer interaction과 애플리케이션 상태를 분리합
 프레임워크 어댑터는 영향을 받는 모든 area를 하나의 불변 transaction으로
 처리합니다. 이동 시 source와 destination setter를 먼저 실행한 뒤 Root의
 `onChange`를 호출합니다. setter 또는 callback이 실패하면 원본 배열을 복구합니다.
+단, 하나의 tree를 여러 영역이 나눠 쓰면 이 복구에 기대지 않습니다. 영역별로 갱신하면 항목을 잃을 수 있고,
+`applyChange`로 한 번에 갱신하면 실패했을 때 앱이 tree를 직접 복원해야 합니다. 방법은 `12-nested-tree` 가이드를 따릅니다.
 
 Vanilla `createSortable`은 DOM transaction을 처리하지만 consumer의 업무 상태까지
 소유하지 않습니다. DOM 순서를 별도 상태로 관리한다면 `onChange`에서 함께

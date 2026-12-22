@@ -1,0 +1,43 @@
+import type { Section } from "../src/bundle";
+
+// 배포본의 실제 동작과 다른 원문을 홈페이지와 같은 내용으로 바로잡는다. 새 버전에는 그대로 옮기지 않는다.
+// 하나의 tree를 영역별로 갱신하면 0.1.8과 0.1.9 모두 복원이 보장되지 않고, 한 번에 갱신하면 앱이 복원을 맡는다.
+const TREE_ROLLBACK: [id: string, from: string, to: string][] = [
+  ["02-core-concepts#", "setter 또는 callback이 실패하면 원본 배열을 복구합니다.", "setter 또는 callback이 실패하면 원본 배열을 복구합니다.\n단, 하나의 tree를 여러 영역이 나눠 쓰면 이 복구에 기대지 않습니다. 영역별로 갱신하면 항목을 잃을 수 있고,\n`applyChange`로 한 번에 갱신하면 실패했을 때 앱이 tree를 직접 복원해야 합니다. 방법은 `12-nested-tree` 가이드를 따릅니다."],
+  ["07-reorder-transfer#", "제어 commit 실패는 원본 순서를\n유지합니다.", "제어 commit 실패는 원본 순서를\n유지합니다. 단, 하나의 tree를 여러 영역이 나눠 쓰면 제어 commit 실패 시 원본 순서가 보장되지 않습니다.\n영역별로 갱신하면 항목을 잃을 수 있고, `applyChange`로 한 번에 갱신하면 앱이 tree를 직접 복원해야 합니다.\n방법은 `12-nested-tree` 가이드를 따릅니다."],
+];
+
+const CORRECTIONS: Record<string, [id: string, from: string, to: string][]> = {
+  "comins-sortable@0.1.9": TREE_ROLLBACK,
+  "comins-sortable@0.1.8": [...TREE_ROLLBACK, [
+    "12-nested-tree#",
+    "- 이동을 되돌릴 때 source를 먼저 복원하므로 같은 오류가 나서 원래 상태로 돌아가지 못할\n  수 있습니다.",
+    "- 0.1.8은 드롭한 이동이 확정되지 않거나 오류가 나서 되돌릴 때 source를 먼저 복원해 같은\n  오류가 나고, 이동한 item과 하위 항목이 tree에서 사라질 수 있습니다. 0.1.8에서는\n  위 `applyChange` 방식을 사용해 이 문제를 피합니다.\n- 되돌리기 전에 앱이 관련 area나 그 부모, 이동한 item의 하위를 다시 바꿨다면 그 변경이나\n  이동한 item을 잃을 수 있습니다.",
+  ]],
+  "comins-capture@0.0.2": [
+    ["06-lifecycle-errors#", "| DOM 없는 실행·브라우저 필수 기능 부재 |", "| SVG를 다시 구성하는 출력에서 대상 document의 window 부재. 래스터 출력의 window 부재와 2D Canvas 미지원은 ENGINE_FAILED, 대상 요소가 없는 호출은 INVALID_TARGET |"],
+    ["06-lifecycle-errors#", "로드/요청/decode·폰트 오류·redirect·resolver 실패", "원본 이미지 로드·요청 오류·redirect·resolver·ready 실패"],
+    ["06-lifecycle-errors#", "읽을 수 없는 stylesheet·local()·불명확한 자원", "읽을 수 없는 stylesheet·local()·불명확한 자원·준비 단계의 이미지 decode·폰트 로드 실패"],
+    ["06-lifecycle-errors#", "생성된 출력의 치수·MIME·decode 정합성 불충족", "생성된 원본·Canvas 치수 또는 SVG 출력의 구조 불일치. 래스터 출력의 SVG 구조 불일치는 ENGINE_FAILED"],
+    ["09-public-api#", "code와 stage(prepare/capture/output)로 분기합니다.", "code와 stage(prepare/capture/output)로 분기합니다. 같은 정보를 담은 읽기 전용 diagnostics 배열도 제공합니다."],
+  ],
+};
+
+export function correct(pkg: string, version: string, sections: Section[]): Section[] {
+  const result = [...sections];
+  for (const [id, from, to] of CORRECTIONS[`${pkg}@${version}`] ?? []) {
+    const found = result.flatMap((section, index) => Array(section.id.startsWith(id) ? section.body.split(from).length - 1 : 0).fill(index) as number[]);
+    if (found.length !== 1) throw new Error(`보정할 원문이 바뀌었습니다: ${pkg}@${version} ${id} ${from}`);
+    const section = result[found[0]!]!;
+    result[found[0]!] = { ...section, body: section.body.replace(from, to) };
+  }
+  return result;
+}
+
+// 저장소 안에서만 되는 실행 방법을 설치한 패키지 기준으로 바꾼다. Table 가이드는 원문을 그대로 싣는다.
+export function installedOnly(pkg: string, section: Section): Section {
+  if (pkg === "comins-table") return section;
+  const body = section.body.replace("from './dist/index.js'", "from 'comins-capture'")
+    .split("\n\n").filter((part) => !/^Playground는 `npm run dev`/.test(part)).join("\n\n");
+  return body === section.body ? section : { ...section, body };
+}

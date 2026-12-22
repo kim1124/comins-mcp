@@ -51,7 +51,9 @@ transaction은 Root `onChange` 전에 source에서 item을 제거하고 destinat
 `emptyInsertThreshold`는 세로·가로 방향 빈 Area의 주축 크기만 0일 때 drop 가능한 주축 영역을 확장합니다. 기본값은 `8`이며, `direction="auto"`인 빈 Area는 세로로 판정합니다. grid 방향, 주축 크기가 0보다 큰 Area, 너비와 높이가 모두 0인 Area에는 적용하지 않습니다.
 `accept(context)`는 pointer frame마다 destination에 대해 한 번 평가됩니다.
 `false` 반환, `disabled`, 영역 밖 drop 또는 제어 commit 실패는 원본 순서를
-유지합니다.
+유지합니다. 단, 하나의 tree를 여러 영역이 나눠 쓰면 제어 commit 실패 시 원본 순서가 보장되지 않습니다.
+영역별로 갱신하면 항목을 잃을 수 있고, `applyChange`로 한 번에 갱신하면 앱이 tree를 직접 복원해야 합니다.
+방법은 `12-nested-tree` 가이드를 따릅니다.
 
 Playground:
 

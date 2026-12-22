@@ -166,7 +166,7 @@ API를 사용하기 전에 질문에 맞는 절을 읽는다. 검색에는 비�
 
 - **서버가 없거나 연결되지 않는다.** 호스트를 실행하는 환경에서 `node --version`과 `npx --version`으로 확인한다. 설정 범위와 프로젝트 승인 상태를 확인한 뒤 호스트를 다시 연다. 호스트가 `npx`를 찾지 못하면 호스트의 `PATH`에 추가하거나 절대 경로를 설정한다. Windows에서 호스트가 `npx`를 직접 실행하지 못하면 `cmd.exe`와 인자 `["/c", "npx", "-y", "comins-mcp"]`를 사용한다.
 - **도구가 보이지 않거나 호출되지 않는다.** 호스트에서 서버를 확인한 뒤 위의 첫 질문처럼 Comins로 조회하라고 명시한다.
-- **입력 오류 또는 알 수 없는 `contextId`.** 필수 입력인 `version`을 빠뜨렸으면 넣는다. 컨텍스트 값이 잘못됐으면 `package`, 설치된 `version`, `framework`를 함께 넣어 `comins_resolve`를 다시 호출하고 그 응답의 `contextId` 문자열을 사용한다. 예: `comins_resolve({ package: "comins-sortable", version: "0.1.8", framework: "vue" })`. `package`와 `framework`를 빼면 Table의 React 문서를 찾는다.
+- **입력 오류 또는 알 수 없는 `contextId`.** 필수 입력인 `version`을 빠뜨렸으면 넣는다. 컨텍스트 값이 잘못됐으면 `package`, 설치된 `version`, `framework`를 함께 넣어 `comins_resolve`를 다시 호출하고 그 응답의 `contextId` 문자열을 사용한다. 예: `comins_resolve({ package: "comins-sortable", version: "0.1.9", framework: "vue" })`. `package`와 `framework`를 빼면 Table의 React 문서를 찾는다.
 - **`NEEDS_VERSION`.** 범위, 태그, 경로, 빈 값 대신 설치된 패키지의 정확한 `version` 값을 보낸다.
 - **`VERSION_NOT_INDEXED`.** `available`을 확인한다. 설치한 버전이 목록에 없으면 해당 버전의 문서나 선언을 직접 확인한다. 서버는 다른 버전으로 대체하지 않는다.
 - **`UNSUPPORTED`.** 응답에 해당 버전에서 미지원으로 표시된 기능이 나온다. 사용자에게 미지원임을 안내하고 prop이나 import를 지어내지 않는다. 질문의 다른 부분에 대한 검색 결과가 함께 올 수 있다.

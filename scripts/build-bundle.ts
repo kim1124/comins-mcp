@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { SyntaxKind, type Node } from "typescript/unstable/ast";
 import { API, SymbolFlags, type Symbol as TsSymbol } from "typescript/unstable/sync";
 
+import { correct, installedOnly } from "./corrections";
 import { sha256, type ApiEntry, type Manifest, type Section } from "../src/bundle";
 import { apiFile, frameworks, PRODUCTS, SOURCES, type Source } from "../src/sources";
 
@@ -281,7 +282,8 @@ export async function build(
         .filter((file) => file.endsWith(".md") && !EXCLUDED_GUIDES.has(file))
         .map((file) => ({ path: file, markdown: git("show", `${guideCommit}:${file}`) })),
     );
-    const sections = toSections(guides, new Set(api.map((entry) => entry.symbol)), guideCommit);
+    const sections = correct(source.package, source.version, toSections(guides, new Set(api.map((entry) => entry.symbol)), guideCommit))
+      .map((section) => installedOnly(source.package, section));
 
     const listed: string[] = [];
     if (source.package === "comins-table") {

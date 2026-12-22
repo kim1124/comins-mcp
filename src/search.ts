@@ -104,7 +104,10 @@ const INSTALL_FILLER =
   /^(?:어떻게|방법[은이을]?|해요?|하나요|하려면|하는|하고|싶\S*|명령어?|패키지|알려\S*|주세요|줘|npm|how|to|do|i|the|package|command|comins|sortable|grid|layout|capture|react|vue|svelte|vanilla|core)$/i;
 /** 제품이 하는 일 자체를 가리켜 기능을 구별해 주지 않는 말이다. */
 const PRODUCT_NOUN =
-  /^(?:(?:드래그|정렬|목록|리스트|대시보드|그리드|위젯|캡처|캡쳐)(?:를|을|이|가|의|로|에|은|는|하는|하기|할|해|되는)?|최소|최소한의|또는|(?:drag|sort|sortable|list|dashboard|grid|widget|capture|minimal|definition|vue|svelte|vanilla|core)s?)$/i;
+  /^(?:(?:드래그|정렬|목록|리스트|대시보드|그리드|위젯|캡처|캡쳐)(?:를|을|이|가|의|로|에|은|는|하는|하기|하려면|하려고|할|해|되는)?|최소|최소한의|또는|(?:drag|sort|sortable|list|dashboard|grid|widget|capture|minimal|definition|vue|svelte|vanilla|core)s?)$/i;
+/** Sortable이 하는 일 자체를 말하는 단어다. 둘 이상이 다른 기능 없이 나오면 처음 만드는 방법을 묻는 질문이다. */
+const SORT_TASK = /^(?:(?:드래그|드롭|정렬|목록|리스트)[가-힣]*|drag(?:ging)?|drop|sort(?:able|ing)?|lists?)$/i;
+const SORT_FILLER = /^(?:구현[가-힣]*|앤|드롭(?:으로|을|하는|하기|하려면|해서)?|드래그해서|정렬하고|dragging|sorting|by|implement|build)$/i;
 /** 기본 사용법을 묻는 말과 앞부분만 같은 다른 말이다. */
 const NOT_BASIC = /^(?:그리드.|사용자|화면[가-힣]{2})/;
 /** 거의 모든 질문에 함께 나오므로 이름만으로 선언을 앞세우지 않는다. */
@@ -230,10 +233,13 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
   const install = asksInstall && bundle.package !== "comins-table"
     ? bundle.sections.find((section) => new RegExp(`npm install .*${bundle.package}`).test(section.body))?.id : undefined;
   // 다른 기능을 짚지 않고 예제를 달라는 말은 시작 문서의 코드를 찾는 질문이다. Table은 QUICK_START가 맡는다.
-  const asksExample = aliases.length === 0 && /예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query)
-    && words.every((word) => PRODUCT_NOUN.test(word) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
+  const sorting = bundle.package === "comins-sortable";
+  const asksExample = aliases.length === 0
+    && (/예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && words.filter((word) => SORT_TASK.test(word)).length > 1))
+    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
   const first = docs.some((doc) => doc.id === exact) ? undefined : install ?? (basic || asksInstall || asksExample || /^(?:빠른\s*시작|시작하기|quick[ -]?start|get(?:ting)? started)$/i.test(exact)
-    ? introduction(bundle.package, bundle.framework) : undefined);
+    // Sortable Core 가이드에는 시작 예제가 없으므로 정렬을 만드는 질문에는 진입 함수의 선언을 준다.
+    ? (sorting && bundle.framework === "core" && asksExample ? "createSortableScope" : introduction(bundle.package, bundle.framework)) : undefined);
   // 이름 하나만 물으면 선언을 찾는 질문이다.
   const lookup = /^[A-Za-z_$][\w$]*$/.test(exact) && nameParts(exact).length > 1;
   // 문장 안에 API 이름이 그대로 있으면 그 선언을 먼저 준다.
