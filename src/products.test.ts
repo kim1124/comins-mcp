@@ -375,6 +375,8 @@ test("그리드 정렬만 물으면 모든 환경에서 그리드를 설명하�
     for (const query of ["그리드 정렬 예제", "그리드 드래그 정렬", "격자 정렬", "drag and drop grid", "grid sort example"]) {
       expect(top(query), `${contextId} ${query}`).toBe(`16-advanced-sorting#${framework === "react" ? "전체-예제" : "삽입과-스왑의-차이"}`);
     }
+    // 그리드를 빼 달라는 말에는 그리드 절을 앞세우지 않는다.
+    expect(top("그리드 없어도 되는 드래그 정렬 예제"), contextId).toMatch(/^0[3-6]-|^createSortableScope$/);
     // 다른 기능을 함께 물으면 그 기능의 가이드가 먼저다.
     expect(top("그리드 복제")).toMatch(/^08-copy-clone#/);
     expect(top("그리드 스크롤")).toMatch(/^10-animation-auto-scroll#/);

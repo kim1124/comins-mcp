@@ -235,8 +235,9 @@ export function search(bundle: Bundle, query: string, limit = 5): SearchItem[] {
   // 다른 기능을 짚지 않고 예제를 달라는 말은 시작 문서의 코드를 찾는 질문이다. Table은 QUICK_START가 맡는다.
   const sorting = bundle.package === "comins-sortable";
   const generic = aliases.length === 0 && words.length > 0
-    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (sorting && /^격자/.test(word)) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
-  const grid = generic && sorting && /그리드|격자|\bgrids?\b/i.test(query);
+    && words.every((word) => (sorting && (/^drop$/i.test(word) || SORT_FILLER.test(word))) || PRODUCT_NOUN.test(word) || (sorting && /^격자[를을이가의로에은는]?$/.test(word)) || (BASIC_KOREAN.test(word) && !NOT_BASIC.test(word)) || COMMON_KOREAN.test(word) || BASIC_WORDS.has(stem(word.toLowerCase())) || COMMON.has(stem(word.toLowerCase())));
+  // 그리드를 빼 달라는 말은 그리드를 묻는 질문이 아니다.
+  const grid = generic && sorting && /그리드|격자|\bgrids?\b/i.test(query) && !/없|말고|아닌|아니|제외|빼|\b(without|no|not|non)\b/i.test(query);
   const asksExample = generic && !grid
     && (/예제|예시|샘플|기본\s*(사용|코드)|\b(examples?|minimal|basic usage)\b/i.test(query) || (sorting && words.filter((word) => SORT_TASK.test(word)).length > 1));
   // 그리드 정렬만 묻는 말에는 그 예제를, 예제가 빠진 환경에서는 설명을 준다.
