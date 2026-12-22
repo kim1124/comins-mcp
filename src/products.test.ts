@@ -244,6 +244,10 @@ test.each([
   ["comins-sortable@0.1.9/vue", "드래그 정렬 애니메이션", /^10-animation-auto-scroll#/],
   ["comins-sortable@0.1.9/vue", "drag and drop between lists", /^(?!05-vue)/],
   ["comins-sortable@0.1.9/vue", "정렬", /^(?!05-vue)/],
+  ["comins-sortable@0.1.9/vue", "그리드 드래그 정렬", /^(?!05-vue)/],
+  ["comins-sortable@0.1.9/vue", "drag and drop grid", /^(?!05-vue)/],
+  ["comins-sortable@0.1.9/core", "그리드 목록 정렬", /^(?!createSortableScope)/],
+  ["comins-sortable@0.1.9/vue", "드래그 앤 드롭 구현원리", /^(?!05-vue)/],
   ["comins-sortable@0.1.8/react", "disable sorting", /^07-reorder-transfer#놓는-시점의-수락-판정$|^09-handle-acceptance#/],
 ])("%s에서 '%s'가 다른 기능에 1순위를 빼앗기지 않는다", (contextId, query, expected) => {
   expect(tools.search({ contextId, query }).data.items?.[0]?.id).toMatch(expected);
