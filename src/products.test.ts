@@ -150,7 +150,7 @@ test("Grid Layout의 Vue와 Core에 어댑터와 무관한 저장 안내를 남�
 
 test.each(["vue", "svelte", "vanilla"])("Sortable %s에서 정렬 예제를 물으면 코드가 있는 시작 문서를 먼저 준다", (framework) => {
   const contextId = `comins-sortable@0.1.8/${framework}`;
-  for (const query of ["드래그로 정렬하는 예제 또는 기본 사용법", "드래그 정렬 최소 예제", "minimal sortable list example", "드래그로 정렬하는 방법", "목록을 드래그로 정렬하려면", "드래그 정렬 구현 방법", "how to sort a list by drag", "drag and drop list", "how to sort a list by dragging", "sorting a list by dragging", "목록을 드래그 앤 드롭으로 정렬하려면", "드래그 앤 드롭 구현 방법", "드래그 앤 드롭"]) {
+  for (const query of ["드래그로 정렬하는 예제 또는 기본 사용법", "드래그 정렬 최소 예제", "minimal sortable list example", "드래그로 정렬하는 방법", "목록을 드래그로 정렬하려면", "드래그 정렬 구현 방법", "how to sort a list by drag", "drag and drop list", "how to sort a list by dragging", "sorting a list by dragging", "목록을 드래그 앤 드롭으로 정렬하려면", "드래그 앤 드롭 구현 방법", "드래그 앤 드롭 구현하고 싶어요", "드래그 정렬 구현해줘", "드래그 앤 드롭"]) {
     const { items } = tools.search({ contextId, query }).data;
     const latest = contextId.replace("0.1.8", "0.1.9");
     expect(items![0]!.id, query).toMatch(new RegExp(`^0\\d-${framework}#`));
@@ -244,9 +244,9 @@ test.each([
   ["comins-sortable@0.1.9/vue", "드래그 정렬 애니메이션", /^10-animation-auto-scroll#/],
   ["comins-sortable@0.1.9/vue", "drag and drop between lists", /^(?!05-vue)/],
   ["comins-sortable@0.1.9/vue", "정렬", /^(?!05-vue)/],
-  ["comins-sortable@0.1.9/vue", "그리드 드래그 정렬", /^(?!05-vue)/],
-  ["comins-sortable@0.1.9/vue", "drag and drop grid", /^(?!05-vue)/],
-  ["comins-sortable@0.1.9/core", "그리드 목록 정렬", /^(?!createSortableScope)/],
+  ["comins-sortable@0.1.9/vue", "그리드 드래그 정렬", /^16-advanced-sorting#/],
+  ["comins-sortable@0.1.9/vue", "drag and drop grid", /^16-advanced-sorting#/],
+  ["comins-sortable@0.1.9/core", "그리드 목록 정렬", /^16-advanced-sorting#/],
   ["comins-sortable@0.1.9/vue", "드래그 앤 드롭 구현원리", /^(?!05-vue)/],
   ["comins-sortable@0.1.8/react", "disable sorting", /^07-reorder-transfer#놓는-시점의-수락-판정$|^09-handle-acceptance#/],
 ])("%s에서 '%s'가 다른 기능에 1순위를 빼앗기지 않는다", (contextId, query, expected) => {

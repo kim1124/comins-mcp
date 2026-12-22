@@ -107,7 +107,7 @@ const PRODUCT_NOUN =
   /^(?:(?:드래그|정렬|목록|리스트|대시보드|그리드|위젯|캡처|캡쳐)(?:를|을|이|가|의|로|에|은|는|하는|하기|하려면|하려고|할|해|되는)?|최소|최소한의|또는|(?:drag|sort|sortable|list|dashboard|grid|widget|capture|minimal|definition|vue|svelte|vanilla|core)s?)$/i;
 /** Sortable이 하는 일 자체를 말하는 단어다. 둘 이상이 다른 기능 없이 나오면 처음 만드는 방법을 묻는 질문이다. */
 const SORT_TASK = /^(?:(?:드래그|드롭|정렬|목록|리스트)[가-힣]*|drag(?:ging)?|drop|sort(?:able|ing)?|lists?)$/i;
-const SORT_FILLER = /^(?:구현(?:은|을|하는|하기|하려면|방법)?|앤|드롭(?:으로|을|하는|하기|하려면|해서)?|드래그해서|정렬하고|dragging|sorting|by|implement|build)$/i;
+const SORT_FILLER = /^(?:구현(?!원리)[가-힣]*|앤|드롭(?:으로|을|하는|하기|하려면|해서)?|드래그해서|정렬하고|dragging|sorting|by|implement|build)$/i;
 /** 기본 사용법을 묻는 말과 앞부분만 같은 다른 말이다. */
 const NOT_BASIC = /^(?:그리드.|사용자|화면[가-힣]{2})/;
 /** 거의 모든 질문에 함께 나오므로 이름만으로 선언을 앞세우지 않는다. */
