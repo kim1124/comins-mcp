@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { loadViews } from "./bundle";
+import { correct } from "./guides";
 import { SOURCES } from "./sources";
 import { createTools } from "./tools";
 
@@ -134,12 +135,13 @@ test("Grid Layout의 Vue와 Core에 어댑터와 무관한 저장 안내를 남�
   const read = (framework: string, id: string) => tools.read({ contextId: `comins-grid-layout@0.3.1/${framework}`, id }).data.body!;
   const vue = read("vue", "05-persistence#영속화");
   expect(vue).toContain("장기 저장에는 `serializeState`");
-  expect(vue).toContain("15-core-and-vue#react와-vue-대응");
   expect(vue).not.toContain("onLayoutCommit={");
-  expect(read("vue", "10-events-and-content-resize#이벤트와-content-resize")).toContain("`onBeforeMove` → `onMove` → `onAfterMove`");
+  const events = read("vue", "10-events-and-content-resize#이벤트와-content-resize");
+  expect(events).toContain("`onBeforeMove` → `onMove` → `onAfterMove`");
+  expect(events).toContain("15-core-and-vue#react와-vue-대응");
   expect(read("vue", "05-persistence#컬럼별-캐시와-이전-버전-입력")).toContain("RangeError");
   const core = read("core", "05-persistence#영속화");
-  expect(core).toContain("Core에서는 `serializeDashboardState`");
+  expect(core).toContain("장기 저장에는 `serializeDashboardState`");
   for (const symbol of ["serializeDashboardState", "createDashboardLayoutState"]) {
     expect(read("core", symbol)).toContain("comins-grid-layout/core");
   }
@@ -270,4 +272,90 @@ test("Grid Layout Vue·Core의 공통 절은 어느 절을 읽어도 자기 진�
   }
   // 모델이 절 ID의 대소문자를 바꿔 넘겨도 같은 절을 읽는다.
   expect(tools.read({ contextId, id: id.replace("grid", "Grid") }).data.body).toContain("comins-grid-layout/vue");
+});
+
+test("Grid Layout Vue·Core 본문에는 그 진입점의 선언에 없는 이름을 싣지 않는다", () => {
+  const grid = (framework: string) => views.find(view => view.package === "comins-grid-layout" && view.framework === framework)!;
+  const names = (text: string) => new Set(text.match(/\b[A-Za-z]\w+\b/g));
+  const declared = (framework: string) => names(grid(framework).api.map(api => `${api.symbol} ${api.declaration}`).join("\n"));
+  const all = new Set([...declared("react"), ...declared("vue")]);
+  for (const framework of ["vue", "core"]) {
+    const own = declared(framework);
+    // 15장은 React와 Vue의 이름을 나란히 비교하는 문서다.
+    for (const { id, body } of grid(framework).sections.filter(section => !section.id.startsWith("15-"))) {
+      expect([...names(body)].filter(name => /[A-Z]/.test(name) && all.has(name) && !own.has(name)), `${framework} ${id}`).toEqual([]);
+    }
+  }
+  // 명령 타입은 Core에도 선언돼 있지만 그 명령을 만드는 hook은 어댑터에만 있다.
+  const commands = [...grid("core").api.find(api => api.symbol === "DashboardGridCommands")!.declaration.matchAll(/^\s+(\w+): \(/gm)].map(match => match[1]!);
+  expect(commands).toContain("resizeWidget");
+  for (const { id, body } of grid("core").sections) {
+    for (const name of commands) expect(body, id).not.toMatch(new RegExp(`\\b${name}\\b`));
+    if (!id.startsWith("15-")) expect(body, id).not.toMatch(/\bhook\b|더블 클릭|템플릿|DashboardGrid\b/);
+  }
+  const resize = grid("core").sections.find(section => section.id.startsWith("03-"))!.body;
+  expect(resize).toContain("`resizeDashboardWidget(state, id, { w, h })`");
+  expect(resize).toContain("`restoreDashboardWidget(state, id)`");
+  const events = grid("vue").sections.find(section => section.id.startsWith("10-"))!.body;
+  expect(events).toContain("Vue 렌더 flush 후");
+  expect(events).not.toMatch(/React (?:commit|상태)|stop 별칭/);
+});
+
+test("설치한 패키지에 없는 저장소 경로와 실행 명령을 싣지 않는다", () => {
+  // Table 가이드는 배포된 원문을 그대로 싣는다.
+  for (const view of views.filter(view => view.package !== "comins-table")) for (const { id, body } of view.sections) {
+    expect(body, `${view.package} ${view.framework} ${id}`).not.toMatch(/\.\/dist\/|npm run dev|git clone/);
+  }
+});
+
+test("배포본 동작과 다른 옛 설명 대신 홈페이지와 같은 설명을 싣는다", () => {
+  const text = (pkg: string, framework: string, id: string) => views.find(view => view.package === pkg && view.framework === framework)!.sections.filter(section => section.id.startsWith(id)).map(section => section.body).join("\n");
+  for (const framework of ["react", "vue"]) {
+    expect(text("comins-grid-layout", framework, "04-")).toContain("`maxW` 제약은 적용하지 않습니다");
+    expect(text("comins-grid-layout", framework, "15-")).toContain("deprecated, 발생하지 않음");
+  }
+  for (const framework of ["react", "vue", "svelte"]) {
+    const tree = text("comins-sortable", framework, "12-nested-tree#");
+    expect(tree).toContain("applyTreeChange");
+    expect(tree).toContain("tree에서 사라질 수 있습니다. 0.1.8에서는");
+    expect(tree).not.toContain("원래 상태로 돌아가지 못할");
+  }
+  for (const framework of ["react", "vue", "svelte", "vanilla"]) {
+    expect(text("comins-capture", framework, "06-")).toContain("래스터 출력의 window 부재와 2D Canvas 미지원은 ENGINE_FAILED");
+    expect(text("comins-capture", framework, "06-")).toContain("원본 이미지 로드·요청 오류·redirect·resolver·ready 실패");
+    expect(text("comins-capture", framework, "06-")).toContain("준비 단계의 이미지 decode·폰트 로드 실패");
+    expect(text("comins-capture", framework, "06-")).toContain("래스터 출력의 SVG 구조 불일치는 ENGINE_FAILED");
+    expect(text("comins-capture", framework, "09-")).toContain("diagnostics 배열");
+  }
+});
+
+test("Sortable 0.1.9는 롤백 수정 설명만 0.1.8과 다르다", () => {
+  for (const framework of ["react", "vue", "svelte", "vanilla", "core"]) {
+    const [old, latest] = ["0.1.8", "0.1.9"].map(version => views.find(view => view.package === "comins-sortable" && view.version === version && view.framework === framework)!);
+    expect(latest!.api).toEqual(old!.api);
+    expect(latest!.sections.map(section => section.id)).toEqual(old!.sections.map(section => section.id));
+    const changed = latest!.sections.filter((section, index) => section.body !== old!.sections[index]!.body);
+    expect(changed.length).toBe(1);
+    expect(changed[0]!.id).toMatch(/^12-nested-tree#/);
+    expect(changed[0]!.body).toContain("0.1.9부터는 destination을 먼저 복원합니다");
+    expect(changed[0]!.body).not.toContain("0.1.8에서는");
+  }
+});
+
+test("걷어낸 렌더러 이름을 Core에서 찾으면 없는 이름이라고 알린다", () => {
+  for (const query of ["DashboardWidgetShell", "onLayoutCommit", "titleDoubleClickAction"]) {
+    expect(tools.search({ contextId: "comins-grid-layout@0.3.1/core", query }).data.message).toContain(`"${query}"라는 이름은 이 버전의 문서와 API에 없습니다`);
+    expect(tools.search({ contextId: "comins-grid-layout@0.3.1/react", query }).data.message).not.toContain("없습니다");
+  }
+});
+
+test("Vue composable 옵션을 이벤트로 바꿔 쓰라고 안내하지 않는다", () => {
+  const section = views.find(view => view.package === "comins-grid-layout" && view.framework === "vue")!.sections.find(item => item.id === "02-controlled-state-and-crud#usedashboardgrid-명령")!;
+  expect(section.body).toContain("onLayoutMutation");
+  expect(section.body).not.toContain("React 기준으로 쓴 문서");
+});
+
+test("보정할 원문이 바뀌면 옛 보정을 조용히 넘기지 않고 멈춘다", () => {
+  expect(() => correct("comins-sortable", "0.1.8", [])).toThrow("보정할 원문이 바뀌었습니다");
+  expect(correct("comins-sortable", "0.1.9", [])).toEqual([]);
 });

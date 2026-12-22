@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { guideSections } from "./guides.ts";
+import { correct, guideSections } from "./guides.ts";
 import { apiFile, frameworks, PRODUCTS, SOURCES, type Framework } from "./sources.ts";
 
 export type Section = {
@@ -65,11 +65,12 @@ export function loadViews(dir: string): Bundle[] {
   const sections: Section[] = read("sections.json");
   const other = sections.find((section) => section.source.commit !== (source.guideCommit ?? source.commit));
   if (other) throw new Error(`다른 커밋에서 온 절입니다: ${other.id}`);
+  const corrected = correct(info.package, info.version, sections);
   const apis = new Map<string, ApiEntry[]>();
   return frameworks(info.package).map((framework) => {
     const name = apiFile(info.package, framework);
     if (!apis.has(name)) apis.set(name, read(name));
-    const visible = guideSections(info.package, framework, sections);
+    const visible = guideSections(info.package, framework, corrected);
     const allowed = PRODUCTS[info.package]!.entries[framework]!.map(entry => path.posix.join(info.package, entry));
     const api = apis.get(name)!.filter((item) => {
       if (item.entries.some(entry => !allowed.includes(entry))) throw new Error(`잘못된 진입점: ${folder}/${framework}`);

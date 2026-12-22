@@ -3,6 +3,7 @@
   "version": "0.1.8",
   "framework": "react",
   "commit": "8614cf34a3404d52af542363e19d3ab4efb301b3",
+  "guideCommit": "58481377f8e743652e3a0429531033ec3afe042c",
   "integrity": "sha512-2u6akDKtQR0vs/1mBs3Ep0CJKFo8XLzNjE+m5cFNAezLV+lWgEedKRfRd75pCLotKwjFBT3lNWc36blz4On5uA==",
   "unsupported": [],
   "files": {
@@ -17,18 +18,18 @@
     "docs/04-react.md": "bd3397e1e6257afce941583775e4d5f0af648b7bad66d37062e641c238bc0ac6",
     "docs/05-vue.md": "dbada31bb8f2ac3657e7fab8e5c51fec2aa2bf18269d29dc587d8cc11db392e8",
     "docs/06-svelte.md": "c47c8101d9a85ea14ee7be5c986e25b6e9f009da8249c02bebeafc2da5612bbe",
-    "docs/07-reorder-transfer.md": "c5d9afb8d832cc69110e1c403c5f56484b8d006ddea737e0fe8c1d0f2b2b3ca8",
+    "docs/07-reorder-transfer.md": "78a078495f10a67019c011f383fd4617ce2df2d410342ea143932a8511349d66",
     "docs/08-copy-clone.md": "bb0b156770b629791c4f03c36d51364ccd54f7df0da3d383b1b236d65c5ad307",
-    "docs/09-handle-acceptance.md": "78c66c89aff3f32898875e212443a30d2aed3e37d8016dfa97c88323afbf12c8",
+    "docs/09-handle-acceptance.md": "a0f3a195eb0647f040c2eab9aff4507d7e69b60558521a9c44cda2ab51669b71",
     "docs/10-animation-auto-scroll.md": "927bb87fb40408d31e028fd7a24283409e559472831fc4028bb4651236162048",
     "docs/11-hosts-slots.md": "769662971d5e46372cba3bda2720aec035cc4a7191e26768c5d1178ff0d09fbd",
-    "docs/12-nested-tree.md": "a308d7b12e1db68240dc4b89cc4386557e21028134a566bdd67de2909f7ee3c3",
+    "docs/12-nested-tree.md": "ca3ebac6f990c013ee77c804f3f42820886f35b7d7fc6b09f5b280eb9bc53452",
     "docs/13-placeholder.md": "6baf722c6963ea08099e96485da790e3a39be75b623ce77be1d3e32f308a1fc9",
-    "docs/14-lifecycle-errors.md": "8511202f97ffe2e8b9150c0fa7e2a96ea5a127fca50ed60c4dd028c367ccb19b",
-    "docs/15-public-api.md": "bd180154fe8bdf13fe8a0f2ae4b9cba60a9a1121aa599cf2ed2c1b44108ef037",
-    "docs/16-advanced-sorting.md": "0b9b29b92c7da254adb2fe1ffa72f9b122e87b9294eaaba4eeacae08b3d4a97b",
+    "docs/14-lifecycle-errors.md": "3a2401500c2500a6b769a9e214c99e9f007897dfa0e3421089a65ed9bc7fa0bc",
+    "docs/15-public-api.md": "23e9a899696de3fa49a53a1fb7cb831e998a7d000edec43ae71f4ebaf04ab7ac",
+    "docs/16-advanced-sorting.md": "58702bb9ebb476e00b09bcd74cbdcd1ce9affab31d1e532776fbb6417578a328",
     "docs/LICENSE": "24f09373e9bf47913dd52969e3b96fb91bc631d3444dfa07e06b38c99ca12b3d",
     "docs/api.md": "2995806e9ef24dccedf280a9862dc2002200deb0da119d0477ba362b924be053",
-    "sections.json": "548593c3509f6aee8bd63dba5f9b51aae374165eac4c302598209b3a4ba05a65"
+    "sections.json": "15c06c58ea9dde163daa7a76ef1dc6ac0db6b123e7e891af10a172d86f02ca9e"
   }
 }

@@ -12,10 +12,10 @@ const MAX_STEPS = 10;
 
 type Question = { id: string; app: string; query: string; must: RegExp[]; mustNot?: RegExp[] };
 const QUESTIONS: Question[] = [
-  { id: "sort-vue-min", app: "comins-sortable 0.1.8, Vue 3", query: "목록을 드래그로 정렬하는 최소 예제 코드를 보여줘.", must: [/comins-sortable\/vue/, /v-model|update:modelValue/, /item-key|itemKey/], mustNot: [/comins-sortable\/react/] },
-  { id: "sort-vue-handle", app: "comins-sortable 0.1.8, Vue 3", query: "카드의 손잡이를 잡았을 때만 끌리게 하려면?", must: [/handle/, /SortableArea/], mustNot: [/comins-sortable\/react/] },
-  { id: "sort-react-handle", app: "comins-sortable 0.1.8, React", query: "카드의 손잡이를 잡았을 때만 끌리게 하려면?", must: [/handle=/] },
-  { id: "sort-svelte-min", app: "comins-sortable 0.1.8, Svelte", query: "목록을 드래그로 정렬하는 최소 예제 코드를 보여줘.", must: [/comins-sortable\/svelte/], mustNot: [/comins-sortable\/react/] },
+  { id: "sort-vue-min", app: "comins-sortable 0.1.9, Vue 3", query: "목록을 드래그로 정렬하는 최소 예제 코드를 보여줘.", must: [/comins-sortable\/vue/, /v-model|update:modelValue/, /item-key|itemKey/], mustNot: [/comins-sortable\/react/] },
+  { id: "sort-vue-handle", app: "comins-sortable 0.1.9, Vue 3", query: "카드의 손잡이를 잡았을 때만 끌리게 하려면?", must: [/handle/, /SortableArea/], mustNot: [/comins-sortable\/react/] },
+  { id: "sort-react-handle", app: "comins-sortable 0.1.9, React", query: "카드의 손잡이를 잡았을 때만 끌리게 하려면?", must: [/handle=/] },
+  { id: "sort-svelte-min", app: "comins-sortable 0.1.9, Svelte", query: "목록을 드래그로 정렬하는 최소 예제 코드를 보여줘.", must: [/comins-sortable\/svelte/], mustNot: [/comins-sortable\/react/] },
   { id: "grid-react-save", app: "comins-grid-layout 0.3.1, React", query: "사용자가 바꾼 배치를 localStorage에 저장했다가 다시 불러오려면?", must: [/serialize(State|Layout)/, /restoreLayout/] },
   { id: "grid-react-lock", app: "comins-grid-layout 0.3.1, React", query: "특정 위젯 하나만 못 움직이게 고정하려면?", must: [/locked|movable/] },
   { id: "grid-vue-min", app: "comins-grid-layout 0.3.1, Vue 3", query: "위젯 두 개짜리 최소 대시보드 예제를 보여줘.", must: [/comins-grid-layout\/vue/], mustNot: [/from ["']comins-grid-layout(\/react)?["']/] },

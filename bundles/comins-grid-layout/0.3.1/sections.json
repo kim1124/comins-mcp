@@ -9,7 +9,7 @@
    "useDashboardGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/01-quick-start.md",
    "line": 1
   }
@@ -37,7 +37,7 @@
    "y"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/01-quick-start.md",
    "line": 5
   }
@@ -46,7 +46,7 @@
   "id": "02-controlled-state-and-crud#제어-상태와-crud",
   "title": "제어 상태와 CRUD",
   "heading": "제어 상태와 CRUD",
-  "body": "대시보드를 직렬화 가능한 React 상태로 유지하려면 `useDashboardGrid`를 사용합니다. `initialColumns`와 `initialWidgets`는 최초 한 번만 초기화에 쓰며, 이후 변경은 command 또는 복원 스냅샷으로 적용합니다.\n\n```tsx\nexport function EditableDashboard() {\n  const dashboard = useDashboardGrid({\n    initialColumns: 12,\n    initialWidgets: [],\n    onLayoutMutation: (event) => console.log(event.kind, event.snapshot),\n  });\n\n  const addMetric = () => {\n    const id = crypto.randomUUID();\n    dashboard.commands.addWidget({\n      id,\n      title: \"지표\",\n      layout: { id, x: 0, y: 0, w: 3, h: 2 },\n    });\n  };\n\n  return (\n    <>\n      <button type=\"button\" onClick={addMetric}>지표 추가</button>\n      <DashboardGrid\n        columns={dashboard.columns}\n        widgets={dashboard.widgets}\n        onLayoutCommit={dashboard.commands.applyLayoutSnapshot}\n        renderWidget={(widget) => widget.title}\n      />\n    </>\n  );\n}\n```\n\n`widget.id`와 `widget.layout.id`에는 같은 ID를 사용합니다. 중복 ID 또는 유효하지 않은 삽입 좌표는 거부됩니다.\n\nroot export의 `insertDashboardWidgetAtLayout`, `serializeDashboardState`, `transferDashboardWidget`은 입력을 직접 변경하지 않는 순수 helper입니다. 원시 GridStack add/remove는 React 상태를 갱신하지 않으므로 사용하지 않습니다.\n\nPlayground: `/examples/widget/manage`.\n\n0.2.3 어댑터는 위젯 DOM을 유지하면서 전체 제어 좌표를 한 번에 적용합니다. 삭제나 Float 변경 후 엔진이 좌표를 보정할 수 있으므로 `onLayoutCommit`을 `applyLayoutSnapshot`에 연결해 React 상태에도 반영합니다. 순수 command 자체는 브라우저 크기를 측정하지 않습니다.",
+  "body": "대시보드를 직렬화 가능한 React 상태로 유지하려면 `useDashboardGrid`를 사용합니다. `initialColumns`와 `initialWidgets`는 최초 한 번만 초기화에 쓰며, 이후 변경은 command 또는 복원 스냅샷으로 적용합니다.\n\n```tsx\nexport function EditableDashboard() {\n  const dashboard = useDashboardGrid({\n    initialColumns: 12,\n    initialWidgets: [],\n    onLayoutMutation: (event) => console.log(event.kind, event.snapshot),\n  });\n\n  const addMetric = () => {\n    const id = crypto.randomUUID();\n    dashboard.commands.addWidget({\n      id,\n      title: \"지표\",\n      layout: { id, x: 0, y: 0, w: 3, h: 2 },\n    });\n  };\n\n  return (\n    <>\n      <button type=\"button\" onClick={addMetric}>지표 추가</button>\n      <DashboardGrid\n        columns={dashboard.columns}\n        widgets={dashboard.widgets}\n        onLayoutCommit={dashboard.commands.applyLayoutSnapshot}\n        renderWidget={(widget) => widget.title}\n      />\n    </>\n  );\n}\n```\n\n`widget.id`와 `widget.layout.id`에는 같은 ID를 사용합니다. 중복 ID 또는 유효하지 않은 삽입 좌표는 거부됩니다.\n\nroot export의 `insertDashboardWidgetAtLayout`, `serializeDashboardState`, `transferDashboardWidget`은 입력을 직접 변경하지 않는 순수 helper입니다. 원시 GridStack add/remove는 React 상태를 갱신하지 않으므로 사용하지 않습니다.\n\nPlayground: `/examples/widget/manage`.\n\n0.2.3부터 어댑터는 위젯 DOM을 유지하면서 전체 제어 좌표를 한 번에 적용합니다. 삭제나 Float 변경 후 엔진이 좌표를 보정할 수 있으므로 `onLayoutCommit`을 `applyLayoutSnapshot`에 연결해 React 상태에도 반영합니다. 순수 command 자체는 브라우저 크기를 측정하지 않습니다.",
   "symbols": [
    "DashboardGrid",
    "applyLayoutSnapshot",
@@ -59,7 +59,7 @@
    "useDashboardGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/02-controlled-state-and-crud.md",
    "line": 1
   }
@@ -74,7 +74,7 @@
    "DashboardWidget"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/02-controlled-state-and-crud.md",
    "line": 46
   }
@@ -138,7 +138,7 @@
    "widgets"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/02-controlled-state-and-crud.md",
    "line": 79
   }
@@ -180,7 +180,7 @@
    "widgetIds"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/02-controlled-state-and-crud.md",
    "line": 118
   }
@@ -206,7 +206,7 @@
    "y"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/02-controlled-state-and-crud.md",
    "line": 147
   }
@@ -235,7 +235,7 @@
    "true"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/03-widget-interactions-and-actions.md",
    "line": 1
   }
@@ -259,7 +259,7 @@
    "onWidgetResizeStop"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/03-widget-interactions-and-actions.md",
    "line": 32
   }
@@ -268,7 +268,7 @@
   "id": "03-widget-interactions-and-actions#명시적-크기-조절-복원과-제목-더블-클릭",
   "title": "위젯 조작과 액션",
   "heading": "명시적 크기 조절·복원과 제목 더블 클릭",
-  "body": "- `resizeWidget(id, { w, h })`: 유한한 W/H를 정수로 반올림하고 minW/maxW/minH/maxH와 현재 컬럼 범위를 적용합니다. 존재하지 않는 ID·유한하지 않은 값은 무시합니다. 가능한 한 위치를 유지하고 기존 보기 플래그를 해제하며 첫 리사이즈 전 좌표를 저장합니다. 충돌 시 엔진이 다른 위젯을 이동할 수 있습니다. 콘텐츠 자동 높이가 켜져 있으면 재측정 결과가 H를 다시 변경할 수 있습니다.\n- `maximizeWidget`, `minimizeWidget`은 deprecated 호환 API입니다. 기존 최대화는 x=0/y=0/전체 컬럼/최소 H3, 최소화는 W 유지/H1입니다. 전체 화면·최소 허용 크기 동작으로 변경하지 않습니다. 기본 버튼은 제거되었으며 신규 구현은 `resizeWidget`을 사용합니다.\n- `restoreWidget(id)`: 최초 API 크기 변경 또는 legacy 상태 전환 전 저장한 해당 위젯의 위치·크기를 복원하고 표시 플래그를 해제합니다. 연속 크기 변경에서도 최초 저장값을 유지합니다. 직전 작업 취소나 전체 배치 초기화가 아닙니다. 저장값이 없으면 좌표를 유지합니다.\n- 제목 더블 클릭의 기본값은 `titleDoubleClickAction=\"fill\"`입니다. 같은 시작 행의 빈 컬럼을 선택 위젯에 할당하며 최대 너비 제약을 따릅니다. `onLayoutCommit`을 상태에 연결해야 결과가 유지됩니다. `titleDoubleClickAction=\"none\"`은 기본 확장을 끄고 이벤트만 전달하므로 앱 고유 동작을 연결할 때 사용합니다. `DashboardWidgetShell` 단독 사용은 이벤트만 제공합니다.\n- 기본 확장은 그리드·위젯 이동/리사이즈 잠금 및 `staticGrid`, 최대화·최소화 중에는 실행하지 않습니다. 직접 호출하는 상태 명령과 앱 버튼은 별도로 제어해야 합니다.\n\nVue도 동일한 `titleDoubleClickAction` prop을 사용합니다. 템플릿에서는 `:title-double-click-action=\"'none'\"`, 결과는 `@layout-commit=\"commands.applyLayoutSnapshot\"`으로 연결합니다.\n\n예제: `/examples/widget/resize/react`, `/examples/widget/resize/vue`. Core에서는 `resizeDashboardWidget(state, id, { w, h })`를 사용합니다. `onMaximizeWidget`과 `onMinimizeWidget`은 deprecated 타입으로 유지하지만 기본 버튼에서 호출하지 않습니다.",
+  "body": "- `resizeWidget(id, { w, h })`: 유한한 W/H를 정수로 반올림하고 minW/maxW/minH/maxH와 현재 컬럼 범위를 적용합니다. 존재하지 않는 ID·유한하지 않은 값은 무시합니다. 가능한 한 위치를 유지하고 기존 보기 플래그를 해제하며 첫 리사이즈 전 좌표를 저장합니다. 충돌 시 엔진이 다른 위젯을 이동할 수 있습니다. 콘텐츠 자동 높이가 켜져 있으면 재측정 결과가 H를 다시 변경할 수 있습니다.\n- `maximizeWidget`, `minimizeWidget`은 deprecated 호환 API입니다. 기존 최대화는 x=0/y=0/전체 컬럼/최소 H3, 최소화는 W 유지/H1입니다. 전체 화면·최소 허용 크기 동작으로 변경하지 않습니다. 기본 버튼은 제거되었으며 신규 구현은 `resizeWidget`을 사용합니다.\n- `restoreWidget(id)`: 최초 API 크기 변경 또는 legacy 상태 전환 전 저장한 해당 위젯의 위치·크기를 복원하고 표시 플래그를 해제합니다. 연속 크기 변경에서도 최초 저장값을 유지합니다. 직전 작업 취소나 전체 배치 초기화가 아닙니다. 저장값이 없으면 좌표를 유지합니다.\n- 제목 더블 클릭의 기본값은 `titleDoubleClickAction=\"fill\"`입니다. 같은 시작 행의 빈 컬럼을 선택 위젯에 할당하며 최대 너비 제약을 따릅니다. `onLayoutCommit`을 상태에 연결해야 결과가 유지됩니다. `titleDoubleClickAction=\"none\"`은 기본 확장을 끄고 이벤트만 전달하므로 앱 고유 동작을 연결할 때 사용합니다. `DashboardWidgetShell` 단독 사용은 이벤트만 제공합니다.\n- 기본 확장은 그리드·위젯 이동/리사이즈 잠금 및 `staticGrid`, 최대화·최소화 중에는 실행하지 않습니다. 직접 호출하는 상태 명령과 앱 버튼은 별도로 제어해야 합니다.\n\nVue도 동일한 `titleDoubleClickAction` prop을 사용합니다. 템플릿에서는 `:title-double-click-action=\"'none'\"`, 결과는 `@layout-commit=\"commands.applyLayoutSnapshot\"`으로 연결합니다.\n\n예제: `/examples/widget/resize/react`, `/examples/widget/resize/vue`. Core에서는 `resizeDashboardWidget(state, id, { w, h })`를 사용합니다. `onMaximizeWidget`과 `onMinimizeWidget`은 deprecated 호환 타입으로만 유지하며 컴포넌트가 호출하지 않습니다.",
   "symbols": [
    "DashboardWidgetShell",
    "maximizeWidget",
@@ -282,7 +282,7 @@
    "titleDoubleClickAction"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/03-widget-interactions-and-actions.md",
    "line": 46
   }
@@ -291,18 +291,20 @@
   "id": "04-columns-arrange-and-reset#컬럼-정렬-초기화",
   "title": "컬럼, 정렬, 초기화",
   "heading": "컬럼, 정렬, 초기화",
-  "body": "컬럼 수는 `1`부터 `12`까지 지원합니다. `setColumns`는 범위를 벗어난 숫자를 보정하고, 이전에 사용한 컬럼 수라면 해당 컬럼의 저장 좌표를 복원합니다.\n\n```tsx\n<>\n  <button type=\"button\" onClick={() => dashboard.commands.setColumns(6)}>6컬럼</button>\n  <button type=\"button\" onClick={dashboard.commands.autoArrangeWidgets}>자동 정렬</button>\n  <button type=\"button\" onClick={dashboard.commands.fitWidgetsToColumns}>전체 맞춤</button>\n  <button type=\"button\" onClick={() => dashboard.commands.resetLayout()}>초기화</button>\n  <DashboardGrid\n    className=\"analytics-grid\"\n    columns={dashboard.columns}\n    widgets={dashboard.widgets}\n    onColumnsChange={dashboard.commands.setColumns}\n    onLayoutCommit={dashboard.commands.applyLayoutSnapshot}\n    renderWidget={(widget) => widget.title}\n  />\n</>\n```\n\n- `autoArrangeWidgets`: 위젯 배열 순서대로 왼쪽부터 배치하고 공간이 부족하면 다음 행으로 넘깁니다. 모든 빈틈을 최적으로 채우는 알고리즘은 아닙니다.\n- `fitWidgetsToColumns`: 시작 `y`가 같은 위젯을 한 그룹으로 보고, 가로 빈 공간이 있으면 너비를 균등하게 재분배합니다. 컬럼 경계와 각 위젯의 크기 제약을 적용합니다.\n- `fitWidgetToColumns`: 지정 위젯이 속한 행의 가로 빈 공간을 해당 위젯의 너비에 더합니다. 전체 맞춤과 달리 다른 위젯에 균등 배분하지 않습니다.\n- `resetLayout()`: hook 최초 상태로 돌아갑니다. snapshot을 전달하면 그 값으로 초기화합니다.\n- 반응형 설정에서는 `onColumnsChange`를 `setColumns`에 연결해야 엔진과 React 상태가 일치합니다.\n\n컬럼별 좌표 캐시는 독립적입니다. 상세 저장 구조는 [영속화](./05-persistence.md)를 참고합니다.\n\nPlayground: `/examples/layout/arrange`.",
+  "body": "컬럼 수는 `1`부터 `12`까지 지원합니다. `setColumns`는 범위를 벗어난 숫자를 보정하고, 이전에 사용한 컬럼 수라면 해당 컬럼의 저장 좌표를 복원합니다.\n\n```tsx\n<>\n  <button type=\"button\" onClick={() => dashboard.commands.setColumns(6)}>6컬럼</button>\n  <button type=\"button\" onClick={dashboard.commands.autoArrangeWidgets}>자동 정렬</button>\n  <button type=\"button\" onClick={dashboard.commands.fitWidgetsToColumns}>전체 맞춤</button>\n  <button type=\"button\" onClick={() => dashboard.commands.resetLayout()}>초기화</button>\n  <DashboardGrid\n    className=\"analytics-grid\"\n    columns={dashboard.columns}\n    widgets={dashboard.widgets}\n    onColumnsChange={dashboard.commands.setColumns}\n    onLayoutCommit={dashboard.commands.applyLayoutSnapshot}\n    renderWidget={(widget) => widget.title}\n  />\n</>\n```\n\n- `autoArrangeWidgets`: 위젯 배열 순서대로 왼쪽부터 배치하고 공간이 부족하면 다음 행으로 넘깁니다. 모든 빈틈을 최적으로 채우는 알고리즘은 아닙니다.\n- `fitWidgetsToColumns`: 시작 `y`가 같은 위젯을 한 그룹으로 보고, 가로 빈 공간이 있으면 너비를 균등하게 재분배합니다. 상태 계산에서는 컬럼 경계만 적용하며 위젯의 `minW`·`maxW` 제약은 적용하지 않습니다.\n- `fitWidgetToColumns`: 지정 위젯이 속한 행의 가로 빈 공간을 해당 위젯의 너비에 더합니다. 전체 맞춤과 달리 다른 위젯에 균등 배분하지 않습니다.\n- `resetLayout()`: hook 최초 상태로 돌아갑니다. snapshot을 전달하면 그 값으로 초기화합니다.\n- 반응형 설정에서는 `onColumnsChange`를 `setColumns`에 연결해야 엔진과 React 상태가 일치합니다.\n\n컬럼별 좌표 캐시는 독립적입니다. 상세 저장 구조는 [영속화](./05-persistence.md)를 참고합니다.\n\nPlayground: `/examples/layout/arrange`.",
   "symbols": [
    "DashboardGrid",
    "autoArrangeWidgets",
    "fitWidgetToColumns",
    "fitWidgetsToColumns",
+   "maxW",
+   "minW",
    "onColumnsChange",
    "setColumns",
    "y"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/04-columns-arrange-and-reset.md",
    "line": 1
   }
@@ -322,7 +324,7 @@
    "widgets"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/05-persistence.md",
    "line": 1
   }
@@ -348,7 +350,7 @@
    "y"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/05-persistence.md",
    "line": 32
   }
@@ -381,7 +383,7 @@
    "x"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/06-responsive-layouts.md",
    "line": 1
   }
@@ -395,7 +397,7 @@
    "DashboardGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/06-responsive-layouts.md",
    "line": 45
   }
@@ -419,7 +421,7 @@
    "widgetId"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/07-external-drop-targets.md",
    "line": 1
   }
@@ -450,7 +452,7 @@
    "useDashboardGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/08-palette-and-grid-transfer.md",
    "line": 1
   }
@@ -474,7 +476,7 @@
    "useDashboardDragIn"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/08-palette-and-grid-transfer.md",
    "line": 69
   }
@@ -495,7 +497,7 @@
    "useDashboardGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/08-palette-and-grid-transfer.md",
    "line": 78
   }
@@ -512,7 +514,7 @@
    "renderWidget"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/09-lazy-rendering.md",
    "line": 1
   }
@@ -543,7 +545,7 @@
    "width"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/10-events-and-content-resize.md",
    "line": 1
   }
@@ -586,7 +588,7 @@
    "staticGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/11-engine-options.md",
    "line": 1
   }
@@ -617,7 +619,7 @@
    "staticGrid"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/11-engine-options.md",
    "line": 44
   }
@@ -653,7 +655,7 @@
    "y"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/12-advanced-gridstack-access.md",
    "line": 1
   }
@@ -679,7 +681,7 @@
    "willItFit"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/12-advanced-gridstack-access.md",
    "line": 57
   }
@@ -695,7 +697,7 @@
    "renderWidgetActions"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/13-styling-accessibility-and-boundaries.md",
    "line": 1
   }
@@ -704,14 +706,14 @@
   "id": "13-styling-accessibility-and-boundaries#지원-경계",
   "title": "스타일, 접근성, 지원 경계",
   "heading": "지원 경계",
-  "body": "- React/React DOM `>=18 <20` peer dependency, TypeScript declaration 제공\n- Desktop Chrome 자동화, 대표 Firefox 및 mobile Chromium touch 시나리오 검증\n- Branded Edge와 Safari 직접 인증 없음: 소비자 별도 검증 필요\n- SSR은 client boundary 필요, Next.js 전용 API 없음\n- 명시적 nested `DashboardGrid` 조합 지원, native dynamic GridStack sub-grid ownership 미지원\n- 외부 HTML target은 같은 document light DOM만 지원\n- Lazy rendering은 content 지연이며 virtualization/skeleton API가 아님\n- Runtime network 요청, 저장소, telemetry, 인증, fetch, server integration 없음\n\n`widgets`와 직렬화되는 `data`는 application 소유이므로 권한과 민감정보를 렌더링·저장 전에 검증해야 합니다.\n\nGridStack 13.3 이상에서는 약 300ms 누르고 있어야 터치 이동과 크기 조절이 시작됩니다. 빠르게 쓸어 넘기면 페이지가 스크롤됩니다.\n\n위젯 동작 버튼은 touch 시작을 조상 드래그 핸들로 전달하지 않아 기본 탭 클릭을 유지합니다. 좁은 컨테이너에서는 제목과 버튼 공간을 확보하도록 반응형 컬럼을 설정합니다. 콘텐츠 크기 맞춤 모드의 shell은 실제 콘텐츠 높이를 사용하므로 `height: 100%`로 덮어쓰면 위젯 높이 축소가 막힐 수 있습니다.\n\nComins 디자인 시스템 없이 사용할 수 있습니다. 위젯 이동·리사이즈의 키보드 대체 조작은 공개 상태 helper나 명령으로 구현할 수 있습니다.\n\n패키지는 타입 선언과 선언 맵을 포함하며 TypeScript 6에서 이를 검증합니다. Firefox 대표 시나리오는 `@firefox-parity`, 모바일 터치 대표 시나리오는 Pixel 7 Chromium 프로필의 `@mobile-touch`로 실행합니다. Chrome 자동화에는 Playwright Chromium을 사용합니다. Chromium 엔진 호환 범위에 Edge 계열 엔진이 포함되며, Edge 제품 자체는 직접 인증하지 않습니다. `1.0.0` 이전에는 최신 공개 버전에만 보안 수정을 적용합니다.\n\n런타임 요청, 원격 리소스 로딩, 텔레메트리와 오류 보고는 애플리케이션에서 처리합니다.",
+  "body": "- React/React DOM `>=18 <20` 또는 Vue `>=3.5 <4` 선택적 peer dependency, TypeScript declaration 제공\n- Desktop Chrome 자동화, 대표 Firefox 및 mobile Chromium touch 시나리오 검증\n- Branded Edge와 Safari 직접 인증 없음: 소비자 별도 검증 필요\n- SSR은 client boundary 필요, Next.js 전용 API 없음\n- 명시적 nested `DashboardGrid` 조합 지원, native dynamic GridStack sub-grid ownership 미지원\n- 외부 HTML target은 같은 document light DOM만 지원\n- Lazy rendering은 content 지연이며 virtualization/skeleton API가 아님\n- Runtime network 요청, 저장소, telemetry, 인증, fetch, server integration 없음\n\n`widgets`와 직렬화되는 `data`는 application 소유이므로 권한과 민감정보를 렌더링·저장 전에 검증해야 합니다.\n\nGridStack 13.3 이상에서는 약 300ms 누르고 있어야 터치 이동과 크기 조절이 시작됩니다. 빠르게 쓸어 넘기면 페이지가 스크롤됩니다.\n\n위젯 동작 버튼은 touch 시작을 조상 드래그 핸들로 전달하지 않아 기본 탭 클릭을 유지합니다. 좁은 컨테이너에서는 제목과 버튼 공간을 확보하도록 반응형 컬럼을 설정합니다. 콘텐츠 크기 맞춤 모드의 shell은 실제 콘텐츠 높이를 사용하므로 `height: 100%`로 덮어쓰면 위젯 높이 축소가 막힐 수 있습니다.\n\nComins 디자인 시스템 없이 사용할 수 있습니다. 위젯 이동·리사이즈의 키보드 대체 조작은 공개 상태 helper나 명령으로 구현할 수 있습니다.\n\n패키지는 타입 선언과 선언 맵을 포함하며 TypeScript 6에서 이를 검증합니다. Firefox 대표 시나리오는 `@firefox-parity`, 모바일 터치 대표 시나리오는 Pixel 7 Chromium 프로필의 `@mobile-touch`로 실행합니다. Chrome 자동화에는 Playwright Chromium을 사용합니다. Chromium 엔진 호환 범위에 Edge 계열 엔진이 포함되며, Edge 제품 자체는 직접 인증하지 않습니다. `1.0.0` 이전에는 최신 공개 버전에만 보안 수정을 적용합니다.\n\n런타임 요청, 원격 리소스 로딩, 텔레메트리와 오류 보고는 애플리케이션에서 처리합니다.",
   "symbols": [
    "DashboardGrid",
    "data",
    "widgets"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/13-styling-accessibility-and-boundaries.md",
    "line": 22
   }
@@ -726,7 +728,7 @@
    "none"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/14-playground.md",
    "line": 1
   }
@@ -735,12 +737,12 @@
   "id": "14-playground#0-3-0-공통-react-vue-셸",
   "title": "Playground",
   "heading": "0.3.0 공통 React/Vue 셸",
-  "body": "Sortable Playground와 동일한 상단 헤더·사이드바, 예제 제목·API 태그, 밑줄형 프레임워크 탭, 우측 정렬 제어 영역, 실행 화면·소스 카드 구조를 사용한다. React/Vue 전환 시에도 패널 간격과 정렬은 유지하며, 위젯별 조작은 Grid Layout 기능에 맞춰 제공한다.\n\n`/examples/widget/basic/react` 또는 `/examples/widget/basic/vue`에서 동일한 셸을 사용한다. 왼쪽에서 기능 예제를 선택하고 React/Vue 탭으로 실행 프레임워크를 바꾼다. 초기 배치·컬럼·셀 높이·주요 옵션은 동일하다. 전환하면 해당 예제를 초기화하며 언어 변경은 현재 상태를 유지한다. 코드 보기는 실제 TSX/SFC와 보조 파일을 제공하고 관련 API 표기는 콜백·emit·slot에 맞춰 바뀐다. 기존 React 주소는 계속 사용할 수 있다. Vue는 0.3.0부터 제공하며 npm 0.2.3은 포함하지 않는다.\n\nPlayground는 `npm run dev`로 로컬에서 개발자가 직접 실행한다. 900px 이하에서는 예제 선택 메뉴를 사용하며 페이지를 스크롤해 실행 영역에 접근한다. 좁은 위젯의 제목과 버튼은 헤더 안에서 줄바꿈한다.\n\nReact와 Vue 3 탭은 23개 예제의 제어 순서·아이콘·실행 배치·결과 표시를 공유하며, 실제 렌더러와 API 연결만 다르다. 실행 영역 아래의 **기능 설명 · 동작 및 API**를 펼치면 해당 예제의 동작·제약·이벤트 또는 메서드 설명을 확인할 수 있다. Vue 탭에서는 컴포넌트 emit과 slot 명칭을 표시하고 `onLayoutMutation`은 Composable 옵션 콜백으로 유지한다.\n\n동적 위젯 크기의 W 상한은 현재 컬럼 수(초기 12)이며 H는 1~6입니다. Basic은 탭 아래 22px 여백을 두며, 조작 가능한 타이틀은 손모양 커서를 표시합니다. 이동·리사이즈가 모두 불가능하거나 정적 모드이면 기본 커서를 사용합니다.\n\n`/docs/core-and-vue`도 같은 로컬 서버에서 열 수 있습니다. 기존 Static Grid 주소는 잠금 비교 화면으로 리디렉션됩니다.",
+  "body": "Sortable Playground와 동일한 상단 헤더·사이드바, 예제 제목·API 태그, 밑줄형 프레임워크 탭, 우측 정렬 제어 영역, 실행 화면·소스 카드 구조를 사용한다. React/Vue 전환 시에도 패널 간격과 정렬은 유지하며, 위젯별 조작은 Grid Layout 기능에 맞춰 제공한다.\n\n`/examples/widget/basic/react` 또는 `/examples/widget/basic/vue`에서 동일한 셸을 사용한다. 왼쪽에서 기능 예제를 선택하고 React/Vue 탭으로 실행 프레임워크를 바꾼다. 초기 배치·컬럼·셀 높이·주요 옵션은 동일하다. 전환하면 해당 예제를 초기화하며 언어 변경은 현재 상태를 유지한다. 코드 보기는 실제 TSX/SFC와 보조 파일을 제공하고 관련 API 표기는 콜백·emit·slot에 맞춰 바뀐다. 기존 React 주소는 계속 사용할 수 있다. Vue는 0.3.0부터 지원한다.\n\nPlayground는 `npm run dev`로 로컬에서 개발자가 직접 실행한다. 900px 이하에서는 예제 선택 메뉴를 사용하며 페이지를 스크롤해 실행 영역에 접근한다. 좁은 위젯의 제목과 버튼은 헤더 안에서 줄바꿈한다.\n\nReact와 Vue 3 탭은 23개 예제의 제어 순서·아이콘·실행 배치·결과 표시를 공유하며, 실제 렌더러와 API 연결만 다르다. 실행 영역 아래의 **기능 설명 · 동작 및 API**를 펼치면 해당 예제의 동작·제약·이벤트 또는 메서드 설명을 확인할 수 있다. Vue 탭에서는 컴포넌트 emit과 slot 명칭을 표시하고 `onLayoutMutation`은 Composable 옵션 콜백으로 유지한다.\n\n동적 위젯 크기의 W 상한은 현재 컬럼 수(초기 12)이며 H는 1~6입니다. Basic은 탭 아래 22px 여백을 두며, 조작 가능한 타이틀은 손모양 커서를 표시합니다. 이동·리사이즈가 모두 불가능하거나 정적 모드이면 기본 커서를 사용합니다.\n\n`/docs/core-and-vue`도 같은 로컬 서버에서 열 수 있습니다. 기존 Static Grid 주소는 잠금 비교 화면으로 리디렉션됩니다.",
   "symbols": [
    "onLayoutMutation"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/14-playground.md",
    "line": 46
   }
@@ -752,7 +754,7 @@
   "body": "```bash\nnpm run test:run           # Vitest 테스트\nnpm run typecheck          # 공개·내부 TypeScript 계약\nnpm run build              # 배포용 번들과 타입 선언\nnpm run test:e2e           # Playwright 브라우저 테스트\nnpm run verify             # 패키지 기본 검증\nnpm run docs:readme-gif    # 기능 GIF 5개를 원자적으로 재생성\n```\n\n기본 검증은 민감정보, 라이선스, Core 경계, lint, Vue 타입, Vitest, 배포용 빌드 및 프레임워크 경계를 확인합니다. `npm run verify:full`은 데스크톱 Chromium, 대표 Firefox·Chromium 터치 시나리오, 격리된 Chromium 100위젯 리소스 검증을 추가합니다. 전체 검증은 배포 또는 메인테이너가 명시적으로 요청한 경우에 실행합니다.",
   "symbols": [],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/14-playground.md",
    "line": 60
   }
@@ -764,7 +766,7 @@
   "body": "이 문서는 0.3.1 기준이다. 기존 루트 React import는 유지한다. `/react`는 명시적인 React 진입점, `/vue`는 Vue `>=3.5.0 <4.0.0`, `/core`는 프레임워크 독립 상태 함수와 타입을 제공한다. Vanilla·Svelte 렌더러는 제공하지 않는다.",
   "symbols": [],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
    "line": 1
   }
@@ -779,7 +781,7 @@
    "serializeDashboardState"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
    "line": 5
   }
@@ -810,7 +812,7 @@
    "widgets"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
    "line": 23
   }
@@ -819,7 +821,7 @@
   "id": "15-core-and-vue#react와-vue-대응",
   "title": "Core와 Vue 3 (0.3.1)",
   "heading": "React와 Vue 대응",
-  "body": "| React | Vue |\n| --- | --- |\n| `renderWidget(widget)` | `#default=\"{ widget }\"` |\n| `renderWidgetActions(widget)` | `#actions=\"{ widget }\"` |\n| `onLayoutCommit(snapshot)` | `@layout-commit=\"commands.applyLayoutSnapshot\"` |\n| `onWidgetLayoutChange(id, layout)` | 인수 2개를 받는 `@widget-layout-change` |\n| `onColumnsChange(columns)` | `@columns-change=\"commands.setColumns\"` |\n| `onMaximizeWidget` / `onMinimizeWidget` / `onRestoreWidget` / `onRemoveWidget` | `@maximize-widget` / `@minimize-widget` / `@restore-widget` / `@remove-widget` |\n| `onWidgetDropRequest(request)` | `@widget-drop-request` — 허용된 전송 결과를 양쪽 상태에 적용 |\n| `onWidgetExternalDrop(event)` | `@widget-external-drop` — 소비자가 삭제 여부 결정 |\n| `onWidgetResizeFrame(event)` | `@widget-resize-frame` — 스케줄된 콘텐츠 크기 알림 |\n\n그 외 emit은 `beforeMove`, `move`, `afterMove`, `beforeResize`, `resize`, `afterResize`, `beforeTitleDoubleClick`, `titleDoubleClick`, `afterTitleDoubleClick`이다. 템플릿에서는 `@after-resize`와 같은 kebab-case를 쓴다. 이벤트는 알림이며 취소·권한 veto가 아니다. 공통 props는 기존 의미를 유지한다: `widgets`, `columns`, `editable`, `movable`, `resizable`, `engineOptions`, `responsive`, `externalDropTargets`, `gridId`, `acceptExternalWidgets`, `gridTransferMode`, `refreshKey`, `showControls`, `lazyRenderWidget`, `actionLabels`.",
+  "body": "| React | Vue |\n| --- | --- |\n| `renderWidget(widget)` | `#default=\"{ widget }\"` |\n| `renderWidgetActions(widget)` | `#actions=\"{ widget }\"` |\n| `onLayoutCommit(snapshot)` | `@layout-commit=\"commands.applyLayoutSnapshot\"` |\n| `onWidgetLayoutChange(id, layout)` | 인수 2개를 받는 `@widget-layout-change` |\n| `onColumnsChange(columns)` | `@columns-change=\"commands.setColumns\"` |\n| `onRestoreWidget` / `onRemoveWidget` | `@restore-widget` / `@remove-widget` |\n| `onMaximizeWidget` / `onMinimizeWidget` (deprecated, 호출되지 않음) | `@maximize-widget` / `@minimize-widget` (deprecated, 발생하지 않음) |\n| `onWidgetDropRequest(request)` | `@widget-drop-request` — 허용된 전송 결과를 양쪽 상태에 적용 |\n| `onWidgetExternalDrop(event)` | `@widget-external-drop` — 소비자가 삭제 여부 결정 |\n| `onWidgetResizeFrame(event)` | `@widget-resize-frame` — 스케줄된 콘텐츠 크기 알림 |\n\n그 외 emit은 `beforeMove`, `move`, `afterMove`, `beforeResize`, `resize`, `afterResize`, `beforeTitleDoubleClick`, `titleDoubleClick`, `afterTitleDoubleClick`이다. 템플릿에서는 `@after-resize`와 같은 kebab-case를 쓴다. 이벤트는 알림이며 취소·권한 veto가 아니다. 공통 props는 기존 의미를 유지한다: `widgets`, `columns`, `editable`, `movable`, `resizable`, `engineOptions`, `responsive`, `externalDropTargets`, `gridId`, `acceptExternalWidgets`, `gridTransferMode`, `refreshKey`, `showControls`, `lazyRenderWidget`, `actionLabels`, `titleDoubleClickAction`. maximize/minimize 이벤트는 deprecated 호환 타입으로만 남아 있으며 컴포넌트가 발생시키지 않는다. 크기 변경 액션은 `resizeWidget`으로 직접 만든다.",
   "symbols": [
    "acceptExternalWidgets",
    "actionLabels",
@@ -845,13 +847,15 @@
    "refreshKey",
    "resizable",
    "resize",
+   "resizeWidget",
    "responsive",
    "showControls",
    "titleDoubleClick",
+   "titleDoubleClickAction",
    "widgets"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
    "line": 65
   }
@@ -879,9 +883,9 @@
    "willItFit"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
-   "line": 81
+   "line": 82
   }
  },
  {
@@ -893,9 +897,9 @@
    "onLayoutMutation"
   ],
   "source": {
-   "commit": "1878d44ec7d4d7c208f0f8d67daa30f8e77cb389",
+   "commit": "2c8aa95b676b6dcf817a6434acea77aedafe6523",
    "path": "docs/ko/15-core-and-vue.md",
-   "line": 91
+   "line": 92
   }
  }
 ]
