@@ -7,6 +7,11 @@ on:
         description: Exact package.json version to stage
         required: true
         type: string
+      diagnose:
+        description: Check npm OIDC token exchange only, without staging
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -69,4 +74,24 @@ jobs:
         with:
           name: npm-package-${{ inputs.version }}
           path: package-artifact
-      - run: npm stage publish ./package-artifact/*.tgz --access public
+      # 게시하지 않고 npm의 OIDC 토큰 교환 결과만 확인한다. npm은 실패 이유를 verbose 로그에만 남긴다.
+      # 이미 공개된 버전이면 인증 뒤에 npm이 오류로 끝나므로 종료 코드 대신 로그로 판정한다.
+      - name: Diagnose npm OIDC token exchange
+        if: inputs.diagnose
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/npm-diagnose.log"
+          status=0
+          npm stage publish ./package-artifact/*.tgz --access public --dry-run --loglevel verbose >"$log" 2>&1 || status=$?
+          # 레지스트리 오류 문구는 남기고 URL 쿼리, 토큰, 긴 임의 문자열은 가린다.
+          redact() { sed -E -e 's/\?[^[:space:]]*/?[REDACTED]/g' -e 's/(npm_|eyJ)[A-Za-z0-9._-]+/[REDACTED]/g' -e 's/[A-Za-z0-9_+=.%~-]{32,}/[REDACTED]/g'; }
+          exchange='^npm http fetch POST .*/oidc/token/exchange/'
+          grep -E "^npm verbose oidc |$exchange" "$log" | redact || true
+          if grep -qxF 'npm verbose oidc Successfully retrieved and set token' "$log"; then exit 0; fi
+          grep -qE '^npm http fetch POST [0-9]{3} .*/oidc/token/exchange/' "$log" || echo 'No response from the npm OIDC token exchange'
+          echo "npm exit $status"
+          grep '^npm error' "$log" | redact || true
+          exit 1
+      - name: Stage package
+        if: ${{ !inputs.diagnose }}
+        run: npm stage publish ./package-artifact/*.tgz --access public
