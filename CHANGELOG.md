@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.3 (unreleased)
+
+- Add guides and API declarations for Table 0.2.7, Grid Layout 0.3.2, Sortable 0.1.10, and Capture 0.0.3. Earlier versions stay available.
+- Explain in the Grid Layout React and Vue guides that `fitWidgetToColumns` keeps the resulting width within `maxW`, so a widget already wider than `maxW` shrinks. Version 0.2.2 had this note only for Core. It applies to 0.3.1 and 0.3.2.
+- List React Server Components as unsupported for Table 0.2.7. Searches such as "RSC" and "서버 컴포넌트" return `UNSUPPORTED`; SSR searches return the guide.
+- Narrow the Capture 0.0.3 note on a missing `window` to raster output and SVG output that is rebuilt. An unchanged SVG is returned without a `window`.
+- Return the Capture section on browser support for the installed version. For 0.0.3, note that raster crop, watermarks, and limited element exclusion are available, and that only some raster downscaling is drawn in parts.
+
 ## 0.2.2 (2026-12-23)
 
 - Narrow the item loss warning for shared trees in comins-sortable 0.1.9 to the case that still applies: the application changes the related areas, their parents or the moved item's descendants before a rollback. The 0.1.8 warning is unchanged.

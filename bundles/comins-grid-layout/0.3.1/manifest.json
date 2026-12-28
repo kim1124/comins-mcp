@@ -13,7 +13,7 @@
     "docs/01-quick-start.md": "4dea090d5718ae0f05ae1a3850385772e6ed301bf29fa49bb370176f64f006c7",
     "docs/02-controlled-state-and-crud.md": "62ba7f768e162c3bff99db38e254be010d26a86ea8422363582e6c4153347147",
     "docs/03-widget-interactions-and-actions.md": "4d635d1da6051dc2821061db0c69de7f737718e886d4f249e18c16b84bb6b806",
-    "docs/04-columns-arrange-and-reset.md": "73401c102d8dcd930afe3dd9e5ba3a6dd60da2ebeada03e3ba613e8162ada07a",
+    "docs/04-columns-arrange-and-reset.md": "a9afe7b029b4e59e55d772467675b56a936fa294a97fb01546bc739dbf6404db",
     "docs/05-persistence.md": "e2b282f47d0de94ba027a11ee2812a4d2e3f60df884afa8d22da56102734fb45",
     "docs/06-responsive-layouts.md": "8a64c4bf866fc08eb6c393d5638512552af672614ef2ecb6e25219e3ae11754a",
     "docs/07-external-drop-targets.md": "bf48e32e91af4b0a975075cc8887b86070fd21c35fe173c4546f2d7932f65976",
@@ -27,6 +27,6 @@
     "docs/15-core-and-vue.md": "5709b9e0ed7d3c9076701372154cb1da72fb5ae512cb09eacb2772e77962f3f4",
     "docs/LICENSE": "24f09373e9bf47913dd52969e3b96fb91bc631d3444dfa07e06b38c99ca12b3d",
     "docs/api.md": "34de65b2c0213faa4a90c9d33ead75ac2525d59a395ce088bd00bc9f098a0fe4",
-    "sections.json": "82dc0e84f67b9735aef17e8a8ad13972e6fc926ecc96254d1a19ec7b69423e5d"
+    "sections.json": "ff3ecc038a245d8282889f3cd5522274815524501aaeeceda3d48b30927b39fc"
   }
 }

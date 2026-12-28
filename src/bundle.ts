@@ -69,7 +69,7 @@ export function loadViews(dir: string): Bundle[] {
   return frameworks(info.package).map((framework) => {
     const name = apiFile(info.package, framework);
     if (!apis.has(name)) apis.set(name, read(name));
-    const visible = guideSections(info.package, framework, sections);
+    const visible = guideSections(info.package, info.version, framework, sections);
     const allowed = PRODUCTS[info.package]!.entries[framework]!.map(entry => path.posix.join(info.package, entry));
     const api = apis.get(name)!.filter((item) => {
       if (item.entries.some(entry => !allowed.includes(entry))) throw new Error(`잘못된 진입점: ${folder}/${framework}`);

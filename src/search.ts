@@ -81,6 +81,7 @@ const PRODUCT_ALIASES: Record<string, typeof ALIASES> = {
     [/취소|중단|해제|메모리|\b(cancel|abort|dispose|memory)/i, "취소와 해제 dispose"],
     [/에러|\b(errors?|fail)/i, "오류"],
     [/지원|가능해|\bpdf\b|전체\s*페이지|사파리|\b(safari|firefox|support)/i, "제공 범위 지원"],
+    [/사파리|크롬|브라우저|\b(safari|chrome|firefox|webkit|browsers?)\b/i, "지원 범위와 검증 상태 Safari"],
   ],
 };
 

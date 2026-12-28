@@ -1,0 +1,1021 @@
+[
+ {
+  "symbol": "DASHBOARD_COLUMN_COUNTS",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare const DASHBOARD_COLUMN_COUNTS: readonly [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];",
+  "source": {
+   "path": "dist/core/columns.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "DashboardColumnCount",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardColumnCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "DashboardColumnLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardColumnLayout = \"list\" | \"compact\" | \"moveScale\" | \"move\" | \"scale\" | \"none\";",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "DashboardColumnLayoutSnapshot",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardColumnLayoutSnapshot = {\n    widgets: DashboardWidgetLayout[];\n    previousLayouts: Record<DashboardWidgetId, DashboardWidgetLayout>;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 80
+  }
+ },
+ {
+  "symbol": "DashboardDragInPreviewLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardDragInPreviewLayout = Pick<DashboardWidgetLayout, \"w\" | \"h\" | \"minW\" | \"minH\" | \"maxW\" | \"maxH\">;",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 59
+  }
+ },
+ {
+  "symbol": "DashboardDragOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardDragOptions = {\n    handle?: string;\n    appendTo?: string;\n    pause?: boolean | number;\n    scroll?: boolean;\n    cancel?: string;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "DashboardExternalDropTarget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardExternalDropTarget = {\n    id: string;\n    selector: string;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 15
+  }
+ },
+ {
+  "symbol": "DashboardGrid",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare const DashboardGrid: <TData = unknown>(props: DashboardGridProps<TData> & RefAttributes<DashboardGridHandle>) => ReactElement | null;",
+  "source": {
+   "path": "dist/components/DashboardGrid.d.ts",
+   "line": 59
+  }
+ },
+ {
+  "symbol": "DashboardGridAdapterOptionOverrides",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "/**\n * @deprecated Adapter-owned bridge type. Consumers should configure\n * DashboardGrid.acceptExternalWidgets. Retained in the root export in 0.3.0; removal is deferred to a future version.\n */\nexport type DashboardGridAdapterOptionOverrides = {\n    acceptWidgets?: GridStackOptions[\"acceptWidgets\"];\n};",
+  "source": {
+   "path": "dist/gridstack/option-mapper.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "DashboardGridCommands",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardGridCommands<TData = unknown> = {\n    addWidget: (widget: DashboardWidget<TData>) => void;\n    insertWidgetAt: (widget: DashboardWidget<TData>, targetLayout: DashboardWidgetLayout, targetSnapshot: DashboardLayoutSnapshot) => void;\n    updateWidget: (id: DashboardWidgetId, patch: Partial<DashboardWidget<TData>>) => void;\n    updateWidgetLayout: (id: DashboardWidgetId, patch: Partial<Omit<DashboardWidgetLayout, \"id\">>) => void;\n    removeWidget: (id: DashboardWidgetId) => void;\n    clearWidgets: () => void;\n    /** @deprecated Use resizeWidget(id, { w, h }). Retains the legacy full-width behavior. */\n    maximizeWidget: (id: DashboardWidgetId) => void;\n    /** @deprecated Use resizeWidget(id, { w, h }). Retains the legacy one-row behavior. */\n    minimizeWidget: (id: DashboardWidgetId) => void;\n    resizeWidget: (id: DashboardWidgetId, size: Pick<DashboardWidgetLayout, \"w\" | \"h\">) => void;\n    restoreWidget: (id: DashboardWidgetId) => void;\n    autoArrangeWidgets: () => void;\n    fitWidgetsToColumns: () => void;\n    fitWidgetToColumns: (id: DashboardWidgetId) => void;\n    setColumns: (columns: number) => void;\n    applyLayoutSnapshot: (snapshot: DashboardLayoutSnapshot) => void;\n    resetLayout: (snapshot?: DashboardLayoutSnapshot | DashboardStateSnapshotInput<TData>) => void;\n    restoreLayout: (snapshot: DashboardStateSnapshotInput<TData>) => void;\n    refreshLayout: () => void;\n    serializeLayout: () => DashboardLayoutSnapshot;\n    serializeState: () => DashboardStateSnapshot<TData>;\n};",
+  "source": {
+   "path": "dist/core/controller-types.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "DashboardGridConfiguration",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardGridConfiguration<TData = unknown> = {\n    engineOptions?: DashboardGridEngineOptions;\n    responsive?: DashboardResponsiveOptions;\n    externalDropTargets?: ReadonlyArray<DashboardExternalDropTarget>;\n    gridId?: string;\n    acceptExternalWidgets?: boolean | ((candidate: DashboardWidgetDropCandidate<TData>) => boolean);\n    gridTransferMode?: DashboardWidgetTransferMode;\n};",
+  "source": {
+   "path": "dist/core/configuration.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "DashboardGridConfigurationError",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare class DashboardGridConfigurationError extends Error {\n    constructor();\n}",
+  "source": {
+   "path": "dist/core/configuration.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "DashboardGridEngineOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardGridEngineOptions = {\n    cellHeight?: number | string;\n    margin?: number | string;\n    float?: boolean;\n    animate?: boolean;\n    staticGrid?: boolean;\n    rtl?: boolean | \"auto\";\n    minRow?: number;\n    maxRow?: number;\n    sizeToContent?: boolean;\n    /**\n     * @deprecated GridStack native lazy loading does not defer React-owned widget content.\n     * Use DashboardGrid.lazyRenderWidget with DashboardWidget.lazyLoad instead.\n     * This option remains mapped for compatibility in 0.3.0; removal is deferred to a future version.\n     */\n    lazyLoad?: boolean;\n    dragHandle?: string;\n    resizeHandles?: string;\n    alwaysShowResizeHandle?: boolean | \"mobile\";\n    nonce?: string;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "DashboardGridHandle",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface DashboardGridHandle {\n    getGridStack(): GridStack | null;\n    getColumnCount(): number | null;\n    getRowCount(): number | null;\n    getFloat(): boolean | null;\n    isAreaEmpty(layout: Omit<DashboardWidgetLayout, \"id\">): boolean | null;\n    willItFit(layout: Omit<DashboardWidgetLayout, \"id\">): boolean | null;\n    refresh(): void;\n    compact(layout?: CompactOptions, doSort?: boolean): DashboardLayoutSnapshot | null;\n    commitLayout(): DashboardLayoutSnapshot | null;\n}",
+  "source": {
+   "path": "dist/gridstack/adapter.d.ts",
+   "line": 39
+  }
+ },
+ {
+  "symbol": "DashboardGridOptionInput",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardGridOptionInput = DashboardInteractionOptions & {\n    columns?: number;\n    engineOptions?: DashboardGridEngineOptions;\n    responsive?: DashboardResponsiveOptions;\n    /** @deprecated Use engineOptions.cellHeight. Retained in 0.3.0; removal is deferred to a future version. */\n    cellHeight?: GridStackOptions[\"cellHeight\"];\n    /** @deprecated Use engineOptions.margin. Retained in 0.3.0; removal is deferred to a future version. */\n    margin?: GridStackOptions[\"margin\"];\n};",
+  "source": {
+   "path": "dist/gridstack/option-mapper.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "DashboardGridProps",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardGridProps<TData = unknown> = DashboardInteractionOptions & {\n    widgets: DashboardWidgetModel<TData>[];\n    columns?: DashboardColumnCount;\n    engineOptions?: DashboardGridEngineOptions;\n    responsive?: DashboardResponsiveOptions;\n    externalDropTargets?: ReadonlyArray<DashboardExternalDropTarget>;\n    gridId?: string;\n    acceptExternalWidgets?: boolean | ((candidate: DashboardWidgetDropCandidate<TData>) => boolean);\n    gridTransferMode?: DashboardWidgetTransferMode;\n    className?: string;\n    refreshKey?: number;\n    showControls?: boolean;\n    /** Default title double-click fills the current row's unused columns. */\n    titleDoubleClickAction?: 'fill' | 'none';\n    lazyRenderWidget?: boolean;\n    actionLabels?: Partial<DashboardWidgetActionLabels>;\n    renderWidget: (widget: DashboardWidgetModel<TData>) => ReactNode;\n    renderWidgetActions?: (widget: DashboardWidgetModel<TData>) => ReactNode;\n    onColumnsChange?: (columns: DashboardColumnCount) => void;\n    onLayoutCommit?: (snapshot: DashboardLayoutSnapshot) => void;\n    onWidgetLayoutChange?: (id: string, layout: DashboardWidgetModel<TData>[\"layout\"]) => void;\n    onWidgetResizeFrame?: (event: DashboardWidgetResizeFrameEvent) => void;\n    onWidgetExternalDrop?: (event: DashboardWidgetExternalDropEvent) => void;\n    onWidgetDropRequest?: (request: DashboardWidgetDropRequest<TData>) => void;\n    /** @deprecated Use onBeforeMove. Retained in 0.3.0; removal is deferred to a future version. */\n    onWidgetDragStart?: (event: DashboardWidgetInteractionEvent) => void;\n    /** @deprecated Use onAfterMove. Retained in 0.3.0; removal is deferred to a future version. */\n    onWidgetDragStop?: (event: DashboardWidgetInteractionEvent) => void;\n    /** @deprecated Use onBeforeResize. Retained in 0.3.0; removal is deferred to a future version. */\n    onWidgetResizeStart?: (event: DashboardWidgetInteractionEvent) => void;\n    /** @deprecated Use onAfterResize. Retained in 0.3.0; removal is deferred to a future version. */\n    onWidgetResizeStop?: (event: DashboardWidgetInteractionEvent) => void;\n    onBeforeMove?: (event: DashboardWidgetInteractionEvent) => void;\n    onMove?: (event: DashboardWidgetInteractionEvent) => void;\n    onAfterMove?: (event: DashboardWidgetInteractionEvent) => void;\n    onBeforeResize?: (event: DashboardWidgetInteractionEvent) => void;\n    onResize?: (event: DashboardWidgetInteractionEvent) => void;\n    onAfterResize?: (event: DashboardWidgetInteractionEvent) => void;\n    onBeforeTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    onTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    onAfterTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    /** @deprecated Supply a custom action using resizeWidget. */\n    onMaximizeWidget?: (id: string) => void;\n    /** @deprecated Supply a custom action using resizeWidget. */\n    onMinimizeWidget?: (id: string) => void;\n    onRestoreWidget?: (id: string) => void;\n    onRemoveWidget?: (id: string) => void;\n    /**\n     * @deprecated This is a title-only legacy alias. Use onTitleDoubleClick.\n     * Retained in 0.3.0; removal is deferred to a future version.\n     */\n    onWidgetHeaderDoubleClick?: (id: string) => void;\n};",
+  "source": {
+   "path": "dist/components/DashboardGrid.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "DashboardInteractionOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardInteractionOptions = {\n    editable?: boolean;\n    movable?: boolean;\n    resizable?: boolean;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 97
+  }
+ },
+ {
+  "symbol": "DashboardLayoutMutationEvent",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardLayoutMutationEvent<TData = unknown> = {\n    kind: DashboardLayoutMutationKind;\n    widgetIds: DashboardWidgetId[];\n    columns: DashboardColumnCount;\n    snapshot: DashboardStateSnapshot<TData>;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 163
+  }
+ },
+ {
+  "symbol": "DashboardLayoutMutationKind",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardLayoutMutationKind = \"widget:add\" | \"widget:update\" | \"widget:remove\" | \"widgets:clear\" | \"layout:commit\" | \"layout:reset\" | \"layout:restore\" | \"layout:arrange\" | \"layout:fill\" | \"columns:change\";",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 162
+  }
+ },
+ {
+  "symbol": "DashboardLayoutSnapshot",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardLayoutSnapshot = {\n    columns: DashboardColumnCount;\n    widgets: DashboardWidgetLayout[];\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 76
+  }
+ },
+ {
+  "symbol": "DashboardLayoutState",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardLayoutState<TData = unknown> = {\n    columns: DashboardColumnCount;\n    widgets: DashboardWidget<TData>[];\n    previousLayouts: Record<DashboardWidgetId, DashboardWidgetLayout | undefined>;\n    layoutsByColumn: DashboardLayoutsByColumn;\n    refreshVersion: number;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 102
+  }
+ },
+ {
+  "symbol": "DashboardLayoutStateInput",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "type DashboardLayoutStateInput<TData> = DashboardLayoutSnapshot | DashboardStateSnapshotInput<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "DashboardLayoutsByColumn",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardLayoutsByColumn = Partial<Record<DashboardColumnCount, DashboardColumnLayoutSnapshot>>;",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 84
+  }
+ },
+ {
+  "symbol": "DashboardResizeScheduler",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardResizeScheduler = {\n    schedule: (event: DashboardWidgetResizeFrameEvent) => void;\n    cancel: () => void;\n};",
+  "source": {
+   "path": "dist/browser/types.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "DashboardResponsiveBreakpoint",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardResponsiveBreakpoint = {\n    maxWidth: number;\n    columns: DashboardColumnCount;\n    layout?: DashboardColumnLayout;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "DashboardResponsiveOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardResponsiveOptions = {\n    columnWidth?: number;\n    columnMax?: DashboardColumnCount;\n    breakpoints?: ReadonlyArray<DashboardResponsiveBreakpoint>;\n    breakpointForWindow?: boolean;\n    layout?: DashboardColumnLayout;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "DashboardStateSnapshot",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardStateSnapshot<TData = unknown> = {\n    columns: DashboardColumnCount;\n    widgets: DashboardWidget<TData>[];\n    previousLayouts: Record<DashboardWidgetId, DashboardWidgetLayout>;\n    layoutsByColumn: DashboardLayoutsByColumn;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 85
+  }
+ },
+ {
+  "symbol": "DashboardStateSnapshotInput",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardStateSnapshotInput<TData = unknown> = {\n    columns: number;\n    widgets: DashboardWidget<TData>[];\n    previousLayouts?: Record<DashboardWidgetId, DashboardWidgetLayout>;\n    layoutsByColumn?: DashboardLayoutsByColumn;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 91
+  }
+ },
+ {
+  "symbol": "DashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidget<TData = unknown> = {\n    id: DashboardWidgetId;\n    title?: string;\n    layout: DashboardWidgetLayout;\n    data?: TData;\n    minimized?: boolean;\n    maximized?: boolean;\n    locked?: boolean;\n    movable?: boolean;\n    resizable?: boolean;\n    lazyLoad?: boolean;\n    sizeToContent?: boolean | number;\n    resizeToContentParent?: string;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 60
+  },
+  "aliases": [
+   "DashboardWidgetModel"
+  ]
+ },
+ {
+  "symbol": "DashboardWidgetActionLabels",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetActionLabels = {\n    /** @deprecated No default maximize button is rendered. */\n    maximize: string;\n    /** @deprecated No default minimize button is rendered. */\n    minimize: string;\n    restore: string;\n    remove: string;\n};",
+  "source": {
+   "path": "dist/ui/widget-actions.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "DashboardWidgetDropCandidate",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetDropCandidate<TData = unknown> = {\n    source: {\n        kind: \"palette\";\n        sourceId: string;\n    } | {\n        kind: \"grid\";\n        gridId: string;\n        widgetId: DashboardWidgetId;\n    };\n    targetGridId: string;\n    widget: DashboardWidget<TData>;\n    mode: DashboardWidgetTransferMode;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 135
+  }
+ },
+ {
+  "symbol": "DashboardWidgetDropRequest",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetDropRequest<TData = unknown> = DashboardWidgetDropCandidate<TData> & {\n    operationId: string;\n    targetLayout: DashboardWidgetLayout;\n    targetSnapshot: DashboardLayoutSnapshot;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 148
+  }
+ },
+ {
+  "symbol": "DashboardWidgetExternalDropEvent",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetExternalDropEvent = {\n    widgetId: DashboardWidgetId;\n    targetId: string;\n    columns: DashboardColumnCount;\n    layout: DashboardWidgetLayout;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 169
+  }
+ },
+ {
+  "symbol": "DashboardWidgetId",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetId = string;",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 47
+  }
+ },
+ {
+  "symbol": "DashboardWidgetInsertionResult",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetInsertionResult<TData = unknown> = {\n    accepted: true;\n    state: DashboardLayoutState<TData>;\n} | {\n    accepted: false;\n    reason: Extract<DashboardWidgetTransferRejection, \"duplicate-id\" | \"invalid-layout\">;\n    state: DashboardLayoutState<TData>;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 109
+  }
+ },
+ {
+  "symbol": "DashboardWidgetInteractionEvent",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetInteractionEvent = {\n    id: DashboardWidgetId;\n    layout: DashboardWidgetLayout;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 158
+  }
+ },
+ {
+  "symbol": "DashboardWidgetLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetLayout = {\n    id: DashboardWidgetId;\n    x: number;\n    y: number;\n    w: number;\n    h: number;\n    minW?: number;\n    minH?: number;\n    maxW?: number;\n    maxH?: number;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 48
+  }
+ },
+ {
+  "symbol": "DashboardWidgetResizeFrameEvent",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetResizeFrameEvent = {\n    id: DashboardWidgetId;\n    width: number;\n    height: number;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 153
+  }
+ },
+ {
+  "symbol": "DashboardWidgetShell",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function DashboardWidgetShell<TData = unknown>({ widget, children, showControls, labels, onRestore, onRemove, onHeaderDoubleClick, onBeforeTitleDoubleClick, onTitleDoubleClick, onAfterTitleDoubleClick, renderActions, }: DashboardWidgetShellProps<TData>): import(\"react\").JSX.Element;",
+  "source": {
+   "path": "dist/components/DashboardWidget.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "DashboardWidgetShellProps",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetShellProps<TData = unknown> = {\n    widget: DashboardWidgetModel<TData>;\n    children: ReactNode;\n    showControls?: boolean;\n    labels?: DashboardWidgetActionLabels;\n    /** @deprecated Supply a custom action using resizeWidget. */\n    onMaximize?: (id: string) => void;\n    /** @deprecated Supply a custom action using resizeWidget. */\n    onMinimize?: (id: string) => void;\n    onRestore?: (id: string) => void;\n    onRemove?: (id: string) => void;\n    /**\n     * @deprecated This is a title-only legacy alias. Use onTitleDoubleClick.\n     * Removal is deferred to a future release.\n     */\n    onHeaderDoubleClick?: (id: string) => void;\n    onBeforeTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    onTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    onAfterTitleDoubleClick?: (event: DashboardWidgetInteractionEvent) => void;\n    renderActions?: (widget: DashboardWidgetModel<TData>) => ReactNode;\n};",
+  "source": {
+   "path": "dist/components/DashboardWidget.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "DashboardWidgetTransferInput",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetTransferInput<TData = unknown> = {\n    source: DashboardLayoutState<TData>;\n    target: DashboardLayoutState<TData>;\n    widgetId: DashboardWidgetId;\n    targetLayout: DashboardWidgetLayout;\n    targetSnapshot: DashboardLayoutSnapshot;\n    mode: DashboardWidgetTransferMode;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 117
+  }
+ },
+ {
+  "symbol": "DashboardWidgetTransferMode",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetTransferMode = \"copy\" | \"move\";",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 74
+  }
+ },
+ {
+  "symbol": "DashboardWidgetTransferRejection",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetTransferRejection = \"duplicate-id\" | \"missing-widget\" | \"not-transferable\" | \"invalid-layout\";",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 75
+  }
+ },
+ {
+  "symbol": "DashboardWidgetTransferResult",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type DashboardWidgetTransferResult<TData = unknown> = {\n    accepted: true;\n    source: DashboardLayoutState<TData>;\n    target: DashboardLayoutState<TData>;\n} | {\n    accepted: false;\n    reason: DashboardWidgetTransferRejection;\n    source: DashboardLayoutState<TData>;\n    target: DashboardLayoutState<TData>;\n};",
+  "source": {
+   "path": "dist/core/types.d.ts",
+   "line": 125
+  }
+ },
+ {
+  "symbol": "UseDashboardDragInOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type UseDashboardDragInOptions<TData> = {\n    sourceId: string;\n    previewLayout: DashboardDragInPreviewLayout;\n    createWidget: () => DashboardWidget<TData>;\n    dragOptions?: DashboardDragOptions;\n    disabled?: boolean;\n};",
+  "source": {
+   "path": "dist/browser/types.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "UseDashboardGridOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type UseDashboardGridOptions<TData = unknown> = {\n    initialColumns?: number;\n    initialWidgets?: DashboardWidget<TData>[];\n    onLayoutMutation?: (event: DashboardLayoutMutationEvent<TData>) => void;\n};",
+  "source": {
+   "path": "dist/core/controller-types.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "UseDashboardGridResult",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": true,
+  "declaration": "export type UseDashboardGridResult<TData = unknown> = {\n    state: DashboardLayoutState<TData>;\n    widgets: DashboardWidget<TData>[];\n    columns: DashboardLayoutState<TData>[\"columns\"];\n    refreshVersion: number;\n    commands: DashboardGridCommands<TData>;\n};",
+  "source": {
+   "path": "dist/react/use-dashboard-grid.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "addDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function addDashboardWidget<TData>(state: DashboardLayoutState<TData>, widget: DashboardWidget<TData>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "applyDashboardLayoutSnapshot",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function applyDashboardLayoutSnapshot<TData>(state: DashboardLayoutState<TData>, snapshot: DashboardLayoutSnapshot): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "autoArrangeDashboardWidgets",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function autoArrangeDashboardWidgets<TData>(state: DashboardLayoutState<TData>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "clampDashboardColumnCount",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function clampDashboardColumnCount(value: number): DashboardColumnCount;",
+  "source": {
+   "path": "dist/core/columns.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "clearDashboardWidgets",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function clearDashboardWidgets<TData>(state: DashboardLayoutState<TData>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "cominsGridLayoutPackage",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare const cominsGridLayoutPackage = \"comins-grid-layout\";",
+  "source": {
+   "path": "dist/core/package.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "createDashboardLayoutState",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function createDashboardLayoutState<TData = unknown>(snapshot: DashboardLayoutStateInput<TData>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "createDashboardResizeScheduler",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function createDashboardResizeScheduler(callback: (event: DashboardWidgetResizeFrameEvent) => void): DashboardResizeScheduler;",
+  "source": {
+   "path": "dist/browser/resize-scheduler.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "fitDashboardWidgetToColumns",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function fitDashboardWidgetToColumns<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 21
+  }
+ },
+ {
+  "symbol": "fitDashboardWidgetsToColumns",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function fitDashboardWidgetsToColumns<TData>(state: DashboardLayoutState<TData>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "insertDashboardWidgetAtLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function insertDashboardWidgetAtLayout<TData>(state: DashboardLayoutState<TData>, widget: DashboardWidget<TData>, targetLayout: DashboardWidgetLayout, targetSnapshot: DashboardLayoutSnapshot): DashboardWidgetInsertionResult<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "mapDashboardGridOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function mapDashboardGridOptions(options?: DashboardGridOptionInput, \n/**\n * @deprecated Adapter-owned bridge. Consumers should configure\n * DashboardGrid.acceptExternalWidgets. Retained in 0.3.0; removal is deferred to a future version.\n */\nadapterOverrides?: DashboardGridAdapterOptionOverrides): GridStackOptions;",
+  "source": {
+   "path": "dist/gridstack/option-mapper.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "mapDashboardWidgetOptions",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function mapDashboardWidgetOptions<TData>(widget: DashboardWidget<TData>, options: DashboardGridOptionInput): Pick<GridStackWidget, \"locked\" | \"noMove\" | \"noResize\" | \"lazyLoad\" | \"sizeToContent\" | \"resizeToContentParent\">;",
+  "source": {
+   "path": "dist/gridstack/option-mapper.d.ts",
+   "line": 26
+  }
+ },
+ {
+  "symbol": "maximizeDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "/** @deprecated Use resizeDashboardWidget(state, id, { w, h }) for explicit dimensions. */\nexport declare function maximizeDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 10
+  }
+ },
+ {
+  "symbol": "minimizeDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "/** @deprecated Use resizeDashboardWidget(state, id, { w, h }) for explicit dimensions. */\nexport declare function minimizeDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 12
+  }
+ },
+ {
+  "symbol": "removeDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function removeDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 8
+  }
+ },
+ {
+  "symbol": "resizeDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "/** Resize in grid units. Restore retains the geometry before the first resize. */\nexport declare function resizeDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId, size: Pick<DashboardWidgetLayout, \"w\" | \"h\">): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "restoreDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function restoreDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 16
+  }
+ },
+ {
+  "symbol": "serializeDashboardLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function serializeDashboardLayout<TData>(state: DashboardLayoutState<TData>): DashboardLayoutSnapshot;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 22
+  }
+ },
+ {
+  "symbol": "serializeDashboardState",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function serializeDashboardState<TData>(state: DashboardLayoutState<TData>): DashboardStateSnapshot<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 23
+  }
+ },
+ {
+  "symbol": "setDashboardColumns",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function setDashboardColumns<TData>(state: DashboardLayoutState<TData>, columns: number): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "transferDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function transferDashboardWidget<TData>(input: DashboardWidgetTransferInput<TData>): DashboardWidgetTransferResult<TData>;",
+  "source": {
+   "path": "dist/core/widget-transfer.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "updateDashboardWidget",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function updateDashboardWidget<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId, patch: Partial<DashboardWidget<TData>>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "updateDashboardWidgetLayout",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function updateDashboardWidgetLayout<TData>(state: DashboardLayoutState<TData>, id: DashboardWidgetId, patch: Partial<Omit<DashboardWidgetLayout, \"id\">>): DashboardLayoutState<TData>;",
+  "source": {
+   "path": "dist/core/layout-state.d.ts",
+   "line": 7
+  }
+ },
+ {
+  "symbol": "useDashboardDragIn",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function useDashboardDragIn<TData>(options: UseDashboardDragInOptions<TData>): RefCallback<HTMLElement>;",
+  "source": {
+   "path": "dist/components/use-dashboard-drag-in.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "useDashboardGrid",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function useDashboardGrid<TData = unknown>(options?: UseDashboardGridOptions<TData>): UseDashboardGridResult<TData>;",
+  "source": {
+   "path": "dist/react/use-dashboard-grid.d.ts",
+   "line": 11
+  }
+ },
+ {
+  "symbol": "validateDashboardGridConfiguration",
+  "entries": [
+   "comins-grid-layout",
+   "comins-grid-layout/core",
+   "comins-grid-layout/react"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function validateDashboardGridConfiguration<TData>(configuration: DashboardGridConfiguration<TData>): void;",
+  "source": {
+   "path": "dist/core/configuration.d.ts",
+   "line": 13
+  }
+ }
+]

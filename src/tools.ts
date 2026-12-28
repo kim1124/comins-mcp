@@ -13,6 +13,7 @@ const UNSUPPORTED: Record<string, { name: string; pattern: RegExp }> = {
   charts: { name: "차트", pattern: /\bchart(s|ing)?\b|차트/i },
   ssr: { name: "서버 렌더링(SSR)", pattern: /\b(?:ssr|renderToString|hydrateRoot)\b|server[- ](side[- ])?render(ing|ed)?|서버\s*(사이드|측)?\s*렌더(링)?|\bhydrat(e|ion)\b|하이드레이션/i },
   "ai-assistant": { name: "AI 어시스턴트", pattern: /\bai[- ]assistant|AI\s*(어시스턴트|도우미|비서)/i },
+  "react-server-components": { name: "React Server Components", pattern: /\brsc\b|\b(?:react[- ])?server[- ]components?\b|(?:리액트\s*)?서버\s*컴포넌트/i },
   "server-side-row-model": { name: "서버 측 행 모델", pattern: /\b(?:ssrm|server(?:[- ]side)?[- ]row[- ]model)\b|서버\s*(?:사이드|측)?\s*(?:행|로우)\s*모델/i },
 };
 

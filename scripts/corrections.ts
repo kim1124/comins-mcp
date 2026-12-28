@@ -14,13 +14,31 @@ const TREE_ROLLBACK_019: [id: string, from: string, to: string][] = [
   ["07-reorder-transfer#", "제어 commit 실패는 원본 순서를\n유지합니다.", `제어 commit 실패는 원본 순서를\n유지합니다. 단, 하나의 tree를 여러 영역이 나눠 쓰면 제어 commit 실패 시 원본 순서가 보장되지 않습니다.\n${TREE_LOSS_019}`],
 ];
 
+// 한 위젯만 맞출 때는 maxW를 지키는데 원문에 빠져 있다. 0.3.1과 0.3.2의 `fitDashboardWidgetToColumns`에서 확인했고 홈페이지와 같은 설명이다.
+const FIT_WIDGET_MAX_W: [id: string, from: string, to: string][] = [
+  ["04-columns-arrange-and-reset#", "해당 위젯의 너비에 더합니다.", "해당 위젯의 너비에 더합니다. 빈 공간이 없으면 그대로 두고, 있으면 `maxW`를 넘지 않게 맞추므로 기존 너비가 `maxW`보다 크면 줄어듭니다."],
+];
+
 const CORRECTIONS: Record<string, [id: string, from: string, to: string][]> = {
+  "comins-grid-layout@0.3.1": FIT_WIDGET_MAX_W,
+  "comins-grid-layout@0.3.2": FIT_WIDGET_MAX_W,
   "comins-sortable@0.1.9": TREE_ROLLBACK_019,
+  // 0.1.10도 어댑터가 제어 상태를 되돌리는 코드는 0.1.9와 같다.
+  "comins-sortable@0.1.10": TREE_ROLLBACK_019,
   "comins-sortable@0.1.8": [...TREE_ROLLBACK_018, [
     "12-nested-tree#",
     "- 이동을 되돌릴 때 source를 먼저 복원하므로 같은 오류가 나서 원래 상태로 돌아가지 못할\n  수 있습니다.",
     "- 0.1.8은 드롭한 이동이 확정되지 않거나 오류가 나서 되돌릴 때 source를 먼저 복원해 같은\n  오류가 나고, 이동한 item과 하위 항목이 tree에서 사라질 수 있습니다. 0.1.8에서는\n  위 `applyChange` 방식을 사용해 이 문제를 피합니다.\n- 되돌리기 전에 앱이 관련 area나 그 부모, 이동한 item의 하위를 다시 바꿨다면 그 변경이나\n  이동한 item을 잃을 수 있습니다.",
   ]],
+  "comins-capture@0.0.3": [
+    ["01-quick-start#", "npm install comins-capture\n", "npm install comins-capture@0.0.3\n"],
+    // 바꿀 것이 없는 SVG는 window 없이 원본을 그대로 반환한다.
+    ["06-lifecycle-errors#", "출력할 때 대상 document의 window 부재,", "래스터 출력이나 SVG를 다시 구성하는 출력에서 대상 document의 window 부재,"],
+    // 나눠 그리는 것은 일부 래스터 축소 경로뿐이다.
+    ["06-lifecycle-errors#", "큰 원본의 축소는 나눠 그리며 [한도](04-output-options.md)를 넘을 때만 실패", "큰 원본의 래스터 축소는 조건에 따라 나눠 그리며, 적용 조건은 [한도](04-output-options.md)를 따름"],
+    // 이 절은 0.0.2까지의 범위라 0.0.3에서 추가한 기능을 미지원으로 적고 있다.
+    ["08-browser-support#제공-범위", "crop·타일·partial·전체 페이지", "래스터 crop·워터마크와 제한된 요소 제외는 0.0.3부터 제공합니다. 타일·partial·전체 페이지"],
+  ],
   "comins-capture@0.0.2": [
     ["06-lifecycle-errors#", "| DOM 없는 실행·브라우저 필수 기능 부재 |", "| SVG를 다시 구성하는 출력에서 대상 document의 window 부재. 래스터 출력의 window 부재와 2D Canvas 미지원은 ENGINE_FAILED, 대상 요소가 없는 호출은 INVALID_TARGET |"],
     ["06-lifecycle-errors#", "로드/요청/decode·폰트 오류·redirect·resolver 실패", "원본 이미지 로드·요청 오류·redirect·resolver·ready 실패"],

@@ -80,6 +80,38 @@ export const SOURCES: Source[] = [
     tarball: "https://registry.npmjs.org/comins-capture/-/comins-capture-0.0.2.tgz",
     integrity: "sha512-B53in/GfK3me6tJWC4JHQfe2tK7ephWF0VPuB6AHkVgL+IgRRg0/fJhaJgp4QGdoLZahUiNDvCgObld0AzccPA==",
   },
+  {
+    package: "comins-table",
+    version: "0.2.7",
+    framework: "react",
+    commit: "aabcc4a51f4acf2f1d6a53239d92922fc6b3d29f",
+    tarball: "https://registry.npmjs.org/comins-table/-/comins-table-0.2.7.tgz",
+    integrity: "sha512-LZ58NSsKWUwaz/ExaTOMe9CY6eIWQnmXTSnJV5UFGUJ4kH+zN0TLWXqDw1U7otrGnGZbDFjmW3taFiMY0cxRzw==",
+  },
+  {
+    package: "comins-grid-layout",
+    version: "0.3.2",
+    framework: "react",
+    commit: "60d0beff3baa0f4f02578f9850dfaa7b42d7529a",
+    tarball: "https://registry.npmjs.org/comins-grid-layout/-/comins-grid-layout-0.3.2.tgz",
+    integrity: "sha512-XCM1j3p8h7VFE3Z22qLIfdaZL2T3KsQhaoiuzKOKFdKBvr7JWCcmKTOT26G3vaV8brgDy+X78MZtN2E8D+Q60g==",
+  },
+  {
+    package: "comins-sortable",
+    version: "0.1.10",
+    framework: "react",
+    commit: "5e92a1bc73c762c2594bc0423672788d36492e0a",
+    tarball: "https://registry.npmjs.org/comins-sortable/-/comins-sortable-0.1.10.tgz",
+    integrity: "sha512-x935HZk817oFyI4VXGesGZg0ykcR0fj0F+EJ7hvdcPYLtqbZcAmfQ+MvZ3YRUBeXRuf5P6x9ovVmmZbu5Xl6+Q==",
+  },
+  {
+    package: "comins-capture",
+    version: "0.0.3",
+    framework: "react",
+    commit: "5f1580e91ced9a4d9c2634a1b7bc35cd67f5249a",
+    tarball: "https://registry.npmjs.org/comins-capture/-/comins-capture-0.0.3.tgz",
+    integrity: "sha512-ixXkIo9/px1vKxGuQP6ssBTt4i2Cs4zXitZ5Nj1Oqqt/Pg7bcJTCDaUJp3E19xgmTKE5POTL/tOsVrLmECUCQg==",
+  },
 ];
 
 // 루트가 가리키는 어댑터는 제품마다 다르다. 목록에 없는 진입점은 해당 문맥에 노출하지 않는다.
