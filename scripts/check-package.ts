@@ -1,11 +1,13 @@
 // 배포 파일을 만들어 빈 폴더에 설치하고, 설치된 실행 파일로 세 도구를 호출한다.
 // 폴더를 인자로 주면 검사를 통과한 배포 파일을 그 폴더에 복사한다.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { constants, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import { frameworks, SOURCES } from "../src/sources";
+import { fileList, readJson, scanPackage, verifyArtifactLicenses, verifyConsumerLicenses, verifyPackageEntries, type PackageManifest } from "./release-artifact";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
@@ -13,25 +15,54 @@ const temp = mkdtempSync(path.join(os.tmpdir(), "comins-mcp-pack-"));
 // Windows에서는 npm이 셸 스크립트라 직접 실행할 수 없으므로 npm CLI 파일을 Node로 실행한다.
 const npm = process.env.npm_execpath;
 if (!npm) throw new Error("npm run check:package로 실행하세요.");
-const run = (args: string[], cwd: string) => execFileSync(process.execPath, [npm, ...args], { cwd, encoding: "utf8" });
+const run = (args: string[], cwd: string) => execFileSync(process.execPath, [npm, ...args], {
+  cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"],
+});
 
+let check = "package artifact";
 try {
-  run(["pack", "--pack-destination", temp], process.cwd());
-  const tarball = path.join(temp, readdirSync(temp).find((name) => name.endsWith(".tgz"))!);
-  const files = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8" }).trim().split("\n").map((name) => name.replace(/^package\//, ""));
-  const unexpected = files.filter((name) => !/^(package\.json|README\.md|CHANGELOG\.md|docs\/ko\/README\.md|LICENSE|dist\/[\w-]+\.js|bundles\/[\w-]+\/[\d.]+\/(docs\/)?[\w.-]+)$/.test(name));
-  if (unexpected.length > 0) throw new Error(`배포하면 안 되는 파일입니다: ${unexpected.join(", ")}`);
+  const sourceRoot = process.cwd();
+  const manifest = readJson<PackageManifest>("package.json");
+  const { version } = manifest;
+  run(["run", "build"], sourceRoot);
+  const packs = JSON.parse(run(["pack", "--json", "--ignore-scripts", "--pack-destination", temp], sourceRoot)) as
+    { filename: string; name: string; version: string; integrity: string; files: { path: string }[] }[];
+  const [pack] = packs;
+  const filename = `comins-mcp-${version}.tgz`;
+  if (packs.length !== 1 || manifest.name !== "comins-mcp" || pack.name !== manifest.name || pack.version !== version ||
+      path.basename(filename) !== filename || pack.filename !== filename || readdirSync(temp).join() !== filename) {
+    throw new Error("package output check failed");
+  }
+  const tarball = path.join(temp, filename);
+  const digest = () => `sha512-${createHash("sha512").update(readFileSync(tarball)).digest("base64")}`;
+  if (digest() !== pack.integrity) throw new Error("package integrity check failed");
+  const files = pack.files.map(file => file.path);
+  const entries = execFileSync("tar", ["-tzf", tarball], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+  verifyPackageEntries(files, entries.trimEnd().split("\n"), manifest);
+  const extraction = path.join(temp, "extracted");
+  mkdirSync(extraction);
+  execFileSync("tar", ["-xzf", tarball, "-C", extraction], { stdio: "pipe" });
+  const root = path.join(extraction, "package");
+  if (JSON.stringify(fileList(extraction)) !== JSON.stringify(files.map(file => `package/${file}`).sort()) ||
+      !readFileSync(path.join(root, "package.json")).equals(readFileSync("package.json"))) {
+    throw new Error("extracted package check failed");
+  }
+  check = "package sensitive data";
+  scanPackage(root, path.join(temp, "scanner-report.json"));
+  if (files.some(file => /\/(Users|home)\/[\w.-]+\/|[A-Z]:\\Users\\/.test(readFileSync(path.join(root, file), "utf8")))) {
+    throw new Error("package contains local paths");
+  }
+  check = "package license";
+  verifyArtifactLicenses(root, manifest);
 
-  const missing = ["README.md", "docs/ko/README.md", "CHANGELOG.md", "LICENSE", "dist/server.js", ...SOURCES.map(s => `bundles/${s.package}/${s.version}/docs/LICENSE`)].filter((name) => !files.includes(name));
-  if (missing.length > 0) throw new Error(`배포 파일에 없습니다: ${missing.join(", ")}`);
-
+  check = "consumer installation";
   writeFileSync(path.join(temp, "package.json"), '{ "private": true }');
   run(["install", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund", tarball], temp);
 
-  const installed = path.join(temp, "node_modules/comins-mcp");
-  const personal = files.filter((name) => /\/(Users|home)\/[\w.-]+\/|[A-Z]:\\Users\\/.test(readFileSync(path.join(installed, name), "utf8")));
-  if (personal.length > 0) throw new Error(`개인 경로가 들어 있습니다: ${personal.join(", ")}`);
+  check = "consumer license";
+  verifyConsumerLicenses(temp, sourceRoot);
 
+  check = "consumer smoke";
   // MCP 클라이언트는 JSON이 아닌 출력을 조용히 건너뛰므로 표준 출력을 직접 확인한다.
   const hello = { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "check-package", version: "0.0.0" } } };
   const server = [npm, "exec", "--offline", "--", "comins-mcp"];
@@ -39,9 +70,8 @@ try {
   const lines = output.trim().split("\n");
   if (lines.some((line) => !line.startsWith('{') || JSON.parse(line).jsonrpc !== "2.0")) throw new Error(`표준 출력에 다른 내용이 섞였습니다: ${output.slice(0, 200)}`);
 
-  const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
   const client = new Client({ name: "check-package", version: "0.0.0" });
-  await client.connect(new StdioClientTransport({ command: process.execPath, args: server, cwd: temp }));
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: server, cwd: temp, stderr: "pipe" }));
   try {
     const call = async (name: string, args: Record<string, unknown>) => {
       const { structuredContent, isError } = await client.callTool({ name, arguments: args });
@@ -70,10 +100,17 @@ try {
   }
   const outDir = process.argv[2];
   if (outDir) {
+    check = "artifact output";
     mkdirSync(outDir, { recursive: true });
-    copyFileSync(tarball, path.join(outDir, path.basename(tarball)));
+    if (readdirSync(outDir).length !== 0 || digest() !== pack.integrity) throw new Error("artifact output check failed");
+    copyFileSync(tarball, path.join(outDir, filename), constants.COPYFILE_EXCL);
   }
+  console.log("package-sensitive-data-check: passed");
+  console.log("package-license-check: passed");
   console.log(`배포 파일 확인 완료: 파일 ${files.length}개, 버전 ${version}`);
+} catch {
+  console.error(`package-check: failed (${check})`);
+  process.exitCode = 1;
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
