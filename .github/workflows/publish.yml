@@ -113,7 +113,7 @@ jobs:
           [[ ${#downloaded[@]} -eq 1 && "${downloaded[0]}" == "$artifact" && -f "$artifact" && ! -L "$artifact" ]]
           [[ "$EXPECTED_SHA256" =~ ^[a-f0-9]{64}$ ]]
           printf '%s  %s\n' "$EXPECTED_SHA256" "$artifact" | sha256sum --check --status
-          echo "RELEASE_ARTIFACT=$artifact" >> "$GITHUB_ENV"
+          echo "RELEASE_ARTIFACT=./$artifact" >> "$GITHUB_ENV"
       # 게시하지 않고 npm의 OIDC 토큰 교환 결과만 확인한다. npm은 실패 이유를 verbose 로그에만 남긴다.
       # 이미 공개된 버전이면 인증 뒤에 npm이 오류로 끝나므로 종료 코드 대신 로그로 판정한다.
       - name: Diagnose npm OIDC token exchange
