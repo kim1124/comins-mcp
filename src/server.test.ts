@@ -56,7 +56,16 @@ describe.each(launches)("stdio 서버: %s", (_name, command, args) => {
     ["comins-grid-layout", "0.3.1", "vue", "DashboardGrid", "comins-grid-layout/vue"],
     ["comins-grid-layout", "0.3.1", "react", "DashboardGrid", "comins-grid-layout/react"],
     ["comins-grid-layout", "0.3.1", "core", "createDashboardLayoutState", "comins-grid-layout/core"],
-    ...["react", "vue", "vanilla", "svelte"].map(f => ["comins-capture", "0.0.2", f, "capture", "comins-capture"]),
+    ["comins-sortable", "0.1.10", "react", "SortableRoot", "comins-sortable/react"],
+    ["comins-sortable", "0.1.10", "vue", "SortableRoot", "comins-sortable/vue"],
+    ["comins-sortable", "0.1.10", "vanilla", "createSortable", "comins-sortable"],
+    ["comins-sortable", "0.1.10", "svelte", "createSortableScope", "comins-sortable/svelte"],
+    ["comins-sortable", "0.1.10", "core", "createSortableTree", "comins-sortable/core"],
+    ["comins-grid-layout", "0.3.2", "vue", "DashboardGrid", "comins-grid-layout/vue"],
+    ["comins-grid-layout", "0.3.2", "react", "DashboardGrid", "comins-grid-layout/react"],
+    ["comins-grid-layout", "0.3.2", "core", "createDashboardLayoutState", "comins-grid-layout/core"],
+    ["comins-table", "0.2.7", "react", "CominsTable", "comins-table"],
+    ...["0.0.2", "0.0.3"].flatMap(version => ["react", "vue", "vanilla", "svelte"].map(f => ["comins-capture", version, f, "capture", "comins-capture"])),
   ])("%s@%s/%s에서 %s의 실제 진입점을 찾는다", async (pkg, version, framework, id, entry) => {
     const { data } = await call("comins_resolve", { package: pkg, version, framework });
     const contextId = `${pkg}@${version}/${framework}`;

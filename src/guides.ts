@@ -5,14 +5,14 @@ import type { Framework } from "./sources.ts";
 const REPOSITORY_ONLY: Record<string, RegExp> = {
   "comins-grid-layout": /^14-playground#|^15-core-and-vue#실행-예제$/,
   "comins-capture":
-    /^(?:07-playground|10-site-integration)#|^01-quick-start#(?:저장소에서-실행|샘플-출력)$|^03-frameworks#재현$|^06-lifecycle-errors#로컬-실행과-재현-자료$|^08-browser-support#(?!현재-공개-버전|제공-범위)/,
+    /^(?:07-playground|10-site-integration)#|^01-quick-start#(?:저장소에서-실행|샘플-출력)$|^03-frameworks#재현$|^06-lifecycle-errors#로컬-실행과-재현-자료$/,
 };
 const REACT_CODE = /^```(?:tsx|jsx)\n[\s\S]*?^```$/gm;
 const note = (text: string) => `> [comins-mcp 안내] ${text}`;
 
 // 한 절에 여러 제품 진입점이 함께 나올 때도 원문과 줄 번호를 바꾸지 않는다.
 // 특정 어댑터 전용 예제는 검색과 직접 읽기 양쪽에서 같은 기준으로 제외한다.
-function visibleSection(pkg: string, framework: Framework, section: Section): boolean {
+function visibleSection(pkg: string, version: string, framework: Framework, section: Section): boolean {
   const { id, heading, body } = section;
   if (REPOSITORY_ONLY[pkg]?.test(id)) return false;
   if (pkg === "comins-sortable") {
@@ -43,6 +43,11 @@ function visibleSection(pkg: string, framework: Framework, section: Section): bo
       if (heading.startsWith("엔진 옵션과 창 너비")) return false;
       return vue && /^(?:06|07|09|10|11|12|13|14)-/.test(id);
     }
+  }
+  // 지원 범위 문서에는 지난 버전과 후보의 검증 기록이 함께 있다. 그 버전의 절과 공통 범위만 싣는다.
+  if (pkg === "comins-capture" && id.startsWith("08-browser-support#")) {
+    const slug = version.replaceAll(".", "-");
+    return [`#${slug}`, `#현재-공개-버전-${slug}`].some(end => id.endsWith(end)) || id.startsWith("08-browser-support#제공-범위");
   }
   if (pkg === "comins-capture" && id.startsWith("03-frameworks#")) {
     const adapter = /^(vanilla|react|vue|svelte)\b/i.exec(heading)?.[1];
@@ -91,8 +96,6 @@ function coreText(text: string): string {
     .replace(/ 승인 결과의 양쪽 상태를 [^.]*\./g, "")
     .replace(/ `resetLayout\(snapshot\)`은 [^.]*\./g, "")
     .replace(/^- `resetLayout\(\)`: .*$/m, "- 초기화: Core에는 초기화 함수가 없습니다. 최초 snapshot을 보관했다가 `createDashboardLayoutState(snapshot)`으로 상태를 다시 만듭니다.\n- `setDashboardColumns`와 위 배치 함수 세 개는 현재 state를 첫 인자로 받아 다음 state를 반환합니다. 받은 state는 바뀌지 않으므로 반환값을 저장합니다. `setDashboardColumns`는 보정한 컬럼 수가 지금과 같을 때, `fitDashboardWidgetToColumns`는 대상이 없거나 빈 공간이 없을 때 받은 state를 그대로 반환합니다.")
-    // 전체 맞춤과 달리 이 함수는 maxW를 지킨다. 지금 너비가 maxW보다 크면 줄어든다.
-    .replace("해당 위젯의 너비에 더합니다.", "해당 위젯의 너비에 더합니다. 빈 공간이 없으면 그대로 두고, 있으면 `maxW`를 넘지 않게 맞추므로 지금 너비가 `maxW`보다 크면 오히려 줄어듭니다.")
     .replace(/\n- 반응형 설정에서는 `onColumnsChange`를 [^\n]*/g, "")
     .split(/\n{2,}/)
     .filter((part) => !/^엔진에는 |^`DashboardWidget\.lazyLoad`|^Vue도 |^예제: /.test(part))
@@ -169,8 +172,8 @@ function treeWithoutAdapter(body: string): string {
   return `${body.slice(0, start)}${note(guide)}\n\n${body.slice(end)}`;
 }
 
-export function guideSections(pkg: string, framework: Framework, sections: Section[]): Section[] {
-  return sections.filter(section => visibleSection(pkg, framework, section)).map(section => {
+export function guideSections(pkg: string, version: string, framework: Framework, sections: Section[]): Section[] {
+  return sections.filter(section => visibleSection(pkg, version, framework, section)).map(section => {
     if (framework === "react" && pkg !== "comins-sortable") return section;
     let { heading, body } = section;
     if (pkg === "comins-sortable" && section.id.startsWith("01-quick-start#")) body = sortableQuickStart(body, framework);

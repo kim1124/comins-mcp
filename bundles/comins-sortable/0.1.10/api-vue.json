@@ -1,0 +1,704 @@
+[
+ {
+  "symbol": "AfterDragReason",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type AfterDragReason = 'drop' | 'outside' | 'pointer-cancel' | 'escape' | 'blur' | 'disabled' | 'not-accepted' | 'nested-cycle' | 'unmounted' | 'state-not-committed' | 'destroyed' | 'error';",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 113
+  }
+ },
+ {
+  "symbol": "AfterDragResult",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface AfterDragResult {\n    status: 'dropped' | 'cancelled' | 'rejected';\n    reason: AfterDragReason;\n    change?: SortableChange;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 114
+  }
+ },
+ {
+  "symbol": "CopyItem",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type CopyItem<T> = (item: T, context: CopyItemContext) => T;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 102
+  }
+ },
+ {
+  "symbol": "CopyItemContext",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface CopyItemContext extends DragContext {\n    destination: SortableLocation;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 99
+  }
+ },
+ {
+  "symbol": "DragContext",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface DragContext {\n    itemId: SortableId;\n    source: SortableLocation;\n    destination: SortableLocation | null;\n    pointer: PointerSnapshot;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 93
+  }
+ },
+ {
+  "symbol": "FrameworkSortableChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type FrameworkSortableChange<T> = SortableChange & {\n    updates: readonly SortableAreaUpdate<T>[];\n};",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 79
+  }
+ },
+ {
+  "symbol": "InsertDragAreaEvent",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface InsertDragAreaEvent extends DragContext {\n    previousDestination: SortableLocation | null;\n    destination: SortableLocation;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 109
+  }
+ },
+ {
+  "symbol": "ItemKey",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type ItemKey<T> = keyof T | ((item: T) => SortableId);",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "PointerSnapshot",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface PointerSnapshot {\n    type: 'mouse' | 'touch' | 'pen';\n    clientX: number;\n    clientY: number;\n    deltaX: number;\n    deltaY: number;\n    altKey: boolean;\n    ctrlKey: boolean;\n    metaKey: boolean;\n    shiftKey: boolean;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 82
+  }
+ },
+ {
+  "symbol": "SortableAnimation",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableAnimation = false | number | SortableAnimationOptions;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 17
+  }
+ },
+ {
+  "symbol": "SortableAnimationOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableAnimationOptions {\n    duration: number;\n    easing?: string;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 13
+  }
+ },
+ {
+  "symbol": "SortableArea",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare const SortableArea: VueSortableAreaComponent;",
+  "source": {
+   "path": "dist/vue/SortableArea.d.ts",
+   "line": 156
+  }
+ },
+ {
+  "symbol": "SortableAreaComponent",
+  "entries": [],
+  "typeOnly": false,
+  "declaration": "declare const SortableAreaComponent: import(\"vue\").DefineComponent<import(\"vue\").ExtractPropTypes<{\n    modelValue: {\n        type: PropType<readonly unknown[]>;\n        required: true;\n    };\n    areaId: {\n        type: StringConstructor;\n        required: true;\n    };\n    group: PropType<SortableGroup>;\n    itemKey: {\n        type: PropType<ItemKey<unknown>>;\n        required: true;\n    };\n    direction: PropType<SortableDirection>;\n    disabled: BooleanConstructor;\n    handle: StringConstructor;\n    ignore: StringConstructor;\n    activationDistance: NumberConstructor;\n    emptyInsertThreshold: NumberConstructor;\n    swapThreshold: NumberConstructor;\n    invertSwap: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    swap: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    multiDrag: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    selectedClass: StringConstructor;\n    autoScroll: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    accept: PropType<(context: DragContext) => boolean>;\n    copyItem: PropType<(item: unknown, context: CopyItemContext) => unknown>;\n    animation: PropType<SortableAnimation>;\n    placeholder: PropType<SortablePlaceholderOptions>;\n    dragOverlay: PropType<SortableDragOverlayOptions>;\n    parent: PropType<SortableParentLocation>;\n    tag: {\n        type: PropType<string | Component>;\n        default: string;\n    };\n    componentProps: PropType<Readonly<Record<string, unknown>>>;\n}>, () => import(\"vue\").VNode<import(\"vue\").RendererNode, import(\"vue\").RendererElement, {\n    [key: string]: any;\n}>, {}, {}, {}, import(\"vue\").ComponentOptionsMixin, import(\"vue\").ComponentOptionsMixin, \"update:modelValue\"[], \"update:modelValue\", import(\"vue\").PublicProps, Readonly<import(\"vue\").ExtractPropTypes<{\n    modelValue: {\n        type: PropType<readonly unknown[]>;\n        required: true;\n    };\n    areaId: {\n        type: StringConstructor;\n        required: true;\n    };\n    group: PropType<SortableGroup>;\n    itemKey: {\n        type: PropType<ItemKey<unknown>>;\n        required: true;\n    };\n    direction: PropType<SortableDirection>;\n    disabled: BooleanConstructor;\n    handle: StringConstructor;\n    ignore: StringConstructor;\n    activationDistance: NumberConstructor;\n    emptyInsertThreshold: NumberConstructor;\n    swapThreshold: NumberConstructor;\n    invertSwap: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    swap: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    multiDrag: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    selectedClass: StringConstructor;\n    autoScroll: {\n        type: BooleanConstructor;\n        default: undefined;\n    };\n    accept: PropType<(context: DragContext) => boolean>;\n    copyItem: PropType<(item: unknown, context: CopyItemContext) => unknown>;\n    animation: PropType<SortableAnimation>;\n    placeholder: PropType<SortablePlaceholderOptions>;\n    dragOverlay: PropType<SortableDragOverlayOptions>;\n    parent: PropType<SortableParentLocation>;\n    tag: {\n        type: PropType<string | Component>;\n        default: string;\n    };\n    componentProps: PropType<Readonly<Record<string, unknown>>>;\n}>> & Readonly<{\n    \"onUpdate:modelValue\"?: ((...args: any[]) => any) | undefined;\n}>, {\n    disabled: boolean;\n    invertSwap: boolean;\n    swap: boolean;\n    multiDrag: boolean;\n    autoScroll: boolean;\n    tag: string | Component;\n}, {}, {}, {}, string, import(\"vue\").ComponentProvideOptions, true, {}, any>;",
+  "source": {
+   "path": "dist/vue/SortableArea.d.ts",
+   "line": 37
+  }
+ },
+ {
+  "symbol": "SortableAreaOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableAreaOptions {\n    areaId: string;\n    group?: SortableGroup;\n    item: string;\n    getItemId?: (element: Element) => SortableId;\n    direction?: SortableDirection;\n    disabled?: boolean;\n    handle?: string;\n    ignore?: string;\n    activationDistance?: number;\n    emptyInsertThreshold?: number;\n    /** Fraction of a hovered item that activates insertion, from 0 through 1. */\n    swapThreshold?: number;\n    /** Move threshold activation from the item center toward its edges. */\n    invertSwap?: boolean;\n    /** Exchange the dragged and hovered items instead of insertion sorting. */\n    swap?: boolean;\n    /** Enable modifier selection and moving selected items as one ordered group. */\n    multiDrag?: boolean;\n    /** Class applied to selected items. */\n    selectedClass?: string;\n    autoScroll?: boolean;\n    animation?: SortableAnimation;\n    placeholder?: SortablePlaceholderOptions;\n    dragOverlay?: SortableDragOverlayOptions;\n    parent?: SortableParentLocation;\n    accept?: (context: DragContext) => boolean;\n    prepareCopy?: (context: CopyItemContext) => SortableId;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 119
+  }
+ },
+ {
+  "symbol": "SortableAreaPatch",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableAreaPatch = Partial<Omit<SortableAreaOptions, 'areaId'>>;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 148
+  }
+ },
+ {
+  "symbol": "SortableAreaUpdate",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableAreaUpdate<T> {\n    areaId: string;\n    items: readonly T[];\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 75
+  }
+ },
+ {
+  "symbol": "SortableChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableChange = SortableMoveChange | SortableCopyChange | SortableSwapChange;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 74
+  }
+ },
+ {
+  "symbol": "SortableChangeBase",
+  "entries": [],
+  "typeOnly": true,
+  "declaration": "interface SortableChangeBase {\n    itemId: SortableId;\n    /** All items moved by a multi-drag, in their original visual order. */\n    itemIds?: readonly SortableId[];\n    source: SortableLocation;\n    destination: SortableLocation;\n    orders: readonly SortableOrder[];\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 51
+  }
+ },
+ {
+  "symbol": "SortableCopyChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableCopyChange extends SortableChangeBase {\n    operation: 'copy';\n    sourceItemId: SortableId;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 66
+  }
+ },
+ {
+  "symbol": "SortableDirection",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableDirection = 'vertical' | 'horizontal' | 'grid' | 'auto';",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "SortableDragOverlayOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableDragOverlayOptions {\n    render: SortableFeedbackRenderer;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 37
+  }
+ },
+ {
+  "symbol": "SortableError",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare class SortableError extends Error {\n    readonly code: SortableErrorCode;\n    constructor(code: SortableErrorCode);\n}",
+  "source": {
+   "path": "dist/core/errors.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "SortableErrorCode",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableErrorCode = 'INVALID_ELEMENT' | 'DUPLICATE_AREA_ID' | 'DUPLICATE_ITEM_ID' | 'MISSING_ITEM_ID' | 'INVALID_OPTION';",
+  "source": {
+   "path": "dist/core/errors.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "SortableFeedbackContext",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "/** Immutable drag metadata; render only inside the Core-owned container. */\nexport interface SortableFeedbackContext {\n    readonly container: HTMLElement;\n    readonly itemId: SortableId;\n    readonly itemIds: readonly SortableId[];\n    readonly source: Readonly<SortableLocation>;\n    readonly mode: SortableTransferMode;\n    readonly destination: Readonly<SortableLocation> | null;\n    readonly rejection: SortableFeedbackRejection | null;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 20
+  }
+ },
+ {
+  "symbol": "SortableFeedbackHandle",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableFeedbackHandle {\n    /** Called only when destination or rejection changes, never for pointer movement alone. */\n    update?(context: SortableFeedbackContext): void;\n    destroy(): void;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 30
+  }
+ },
+ {
+  "symbol": "SortableFeedbackRejection",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableFeedbackRejection = 'disabled' | 'not-accepted' | 'nested-cycle';",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "SortableFeedbackRenderer",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "/** Synchronous only. Core owns placement, dimensions, visibility and cleanup. */\nexport type SortableFeedbackRenderer = (context: SortableFeedbackContext) => SortableFeedbackHandle | void;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 35
+  }
+ },
+ {
+  "symbol": "SortableGroup",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableGroup = string | SortableGroupOptions;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 108
+  }
+ },
+ {
+  "symbol": "SortableGroupOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableGroupOptions {\n    name: string;\n    pull?: false | SortableTransferMode | ((context: DragContext) => false | SortableTransferMode);\n    put?: boolean | readonly string[] | ((context: DragContext) => boolean);\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 103
+  }
+ },
+ {
+  "symbol": "SortableId",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableId = string | number;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 1
+  }
+ },
+ {
+  "symbol": "SortableLocation",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableLocation {\n    areaId: string;\n    index: number;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "SortableMoveChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableMoveChange = SortableReorderChange | SortableTransferChange;",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 65
+  }
+ },
+ {
+  "symbol": "SortableOrder",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableOrder {\n    areaId: string;\n    itemIds: readonly SortableId[];\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 47
+  }
+ },
+ {
+  "symbol": "SortableParentLocation",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableParentLocation {\n    areaId: string;\n    itemId: SortableId;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "SortablePlaceholderOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortablePlaceholderOptions {\n    /** Consumer classes added alongside the stable Comins placeholder class. */\n    className?: string;\n    /** Optional visual preset. Skeleton is drag feedback, not a loading state. */\n    preset?: SortablePlaceholderPreset;\n    render?: SortableFeedbackRenderer;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 40
+  }
+ },
+ {
+  "symbol": "SortablePlaceholderPreset",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortablePlaceholderPreset = 'default' | 'skeleton';",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 18
+  }
+ },
+ {
+  "symbol": "SortableReorderChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableReorderChange extends SortableChangeBase {\n    operation: 'reorder';\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 59
+  }
+ },
+ {
+  "symbol": "SortableRoot",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare const SortableRoot: VueSortableRootComponent;",
+  "source": {
+   "path": "dist/vue/SortableRoot.d.ts",
+   "line": 35
+  }
+ },
+ {
+  "symbol": "SortableRootComponent",
+  "entries": [],
+  "typeOnly": false,
+  "declaration": "declare const SortableRootComponent: import(\"vue\").DefineComponent<import(\"vue\").ExtractPropTypes<{\n    onBeforeDragStart: PropType<(context: DragContext) => boolean | void>;\n    onDragStart: PropType<(context: DragContext) => void>;\n    onDrag: PropType<(context: DragContext) => void>;\n    onInsertDragArea: PropType<(event: InsertDragAreaEvent) => void>;\n    onAfterDrag: PropType<SortableScopeOptions['onAfterDrag']>;\n    onError: PropType<(error: unknown) => void>;\n}>, () => import(\"vue\").VNode<import(\"vue\").RendererNode, import(\"vue\").RendererElement, {\n    [key: string]: any;\n}>[] | undefined, {}, {}, {}, import(\"vue\").ComponentOptionsMixin, import(\"vue\").ComponentOptionsMixin, \"change\"[], \"change\", import(\"vue\").PublicProps, Readonly<import(\"vue\").ExtractPropTypes<{\n    onBeforeDragStart: PropType<(context: DragContext) => boolean | void>;\n    onDragStart: PropType<(context: DragContext) => void>;\n    onDrag: PropType<(context: DragContext) => void>;\n    onInsertDragArea: PropType<(event: InsertDragAreaEvent) => void>;\n    onAfterDrag: PropType<SortableScopeOptions['onAfterDrag']>;\n    onError: PropType<(error: unknown) => void>;\n}>> & Readonly<{\n    onChange?: ((...args: any[]) => any) | undefined;\n}>, {}, {}, {}, {}, string, import(\"vue\").ComponentProvideOptions, true, {}, any>;",
+  "source": {
+   "path": "dist/vue/SortableRoot.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "SortableScope",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableScope {\n    registerArea(element: Element, options: SortableAreaOptions): () => void;\n    updateArea(areaId: string, patch: SortableAreaPatch): void;\n    refreshArea?(areaId: string): void;\n    cancel(): void;\n    destroy(): void;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 158
+  }
+ },
+ {
+  "symbol": "SortableScopeOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableScopeOptions {\n    onBeforeDragStart?: (context: DragContext) => boolean | void;\n    onDragStart?: (context: DragContext) => void;\n    onDrag?: (context: DragContext) => void;\n    onInsertDragArea?: (event: InsertDragAreaEvent) => void;\n    onChange?: (change: SortableChange) => void;\n    onAfterDrag?: (result: AfterDragResult) => void;\n    onError?: (error: unknown) => void;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 149
+  }
+ },
+ {
+  "symbol": "SortableSwapChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableSwapChange extends SortableChangeBase {\n    operation: 'swap';\n    swapItemId: SortableId;\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 70
+  }
+ },
+ {
+  "symbol": "SortableTransferChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableTransferChange extends SortableChangeBase {\n    operation: 'transfer';\n}",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 62
+  }
+ },
+ {
+  "symbol": "SortableTransferMode",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export type SortableTransferMode = 'move' | 'copy';",
+  "source": {
+   "path": "dist/core/model.d.ts",
+   "line": 4
+  }
+ },
+ {
+  "symbol": "SortableTree",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableTree<T> {\n    getAreas(nodes: readonly T[]): readonly SortableTreeArea<T>[];\n    updateArea(nodes: readonly T[], areaId: string, items: readonly T[]): readonly T[];\n    applyChange(nodes: readonly T[], change: FrameworkSortableChange<T>): readonly T[];\n}",
+  "source": {
+   "path": "dist/core/tree.d.ts",
+   "line": 14
+  }
+ },
+ {
+  "symbol": "SortableTreeArea",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableTreeArea<T> {\n    areaId: string;\n    items: readonly T[];\n    parent?: SortableParentLocation;\n}",
+  "source": {
+   "path": "dist/core/tree.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "SortableTreeOptions",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface SortableTreeOptions<T> {\n    rootAreaId: string;\n    getNodeId(node: T): SortableId;\n    getChildren(node: T): readonly T[];\n    withChildren(node: T, children: readonly T[]): T;\n    getChildrenAreaId(node: T): string;\n}",
+  "source": {
+   "path": "dist/core/tree.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "VueSortableAreaComponent",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export type VueSortableAreaComponent = Omit<typeof SortableAreaComponent, never> & {\n    new <T>(props: VueSortableAreaProps<T> & VNodeProps & AllowedComponentProps & ComponentCustomProps): Omit<InstanceType<typeof SortableAreaComponent>, '$props' | '$slots' | '$emit'> & {\n        $props: VueSortableAreaProps<T> & VNodeProps & AllowedComponentProps & ComponentCustomProps & {\n            'onUpdate:modelValue'?: (items: T[]) => void;\n        };\n        $slots: VueSortableAreaSlots<T>;\n        $emit(event: 'update:modelValue', items: T[]): void;\n    };\n};",
+  "source": {
+   "path": "dist/vue/SortableArea.d.ts",
+   "line": 147
+  }
+ },
+ {
+  "symbol": "VueSortableAreaProps",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface VueSortableAreaProps<T> {\n    modelValue: readonly T[];\n    areaId: string;\n    group?: SortableGroup;\n    itemKey: ItemKey<T>;\n    direction?: SortableDirection;\n    disabled?: boolean;\n    handle?: string;\n    ignore?: string;\n    activationDistance?: number;\n    emptyInsertThreshold?: number;\n    swapThreshold?: number;\n    invertSwap?: boolean;\n    swap?: boolean;\n    multiDrag?: boolean;\n    selectedClass?: string;\n    autoScroll?: boolean;\n    accept?: (context: DragContext) => boolean;\n    copyItem?: CopyItem<T>;\n    animation?: SortableAnimation;\n    placeholder?: SortablePlaceholderOptions;\n    dragOverlay?: SortableDragOverlayOptions;\n    parent?: SortableParentLocation;\n    tag?: string | Component;\n    componentProps?: Readonly<Record<string, unknown>>;\n}",
+  "source": {
+   "path": "dist/vue/SortableArea.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "VueSortableAreaSlots",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface VueSortableAreaSlots<T> {\n    item(props: {\n        item: T;\n        index: number;\n    }): VNodeChild;\n    header?(): VNodeChild;\n    footer?(): VNodeChild;\n}",
+  "source": {
+   "path": "dist/vue/SortableArea.d.ts",
+   "line": 29
+  }
+ },
+ {
+  "symbol": "VueSortableRootComponent",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export type VueSortableRootComponent = typeof SortableRootComponent & {\n    new <T>(): {\n        $props: VueSortableRootProps<T>;\n        $slots: VueSortableRootSlots;\n        $emit(event: 'change', change: FrameworkSortableChange<T>): void;\n    };\n};",
+  "source": {
+   "path": "dist/vue/SortableRoot.d.ts",
+   "line": 28
+  }
+ },
+ {
+  "symbol": "VueSortableRootOptions",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface VueSortableRootOptions<T> extends Omit<SortableScopeOptions, 'onChange'> {\n    onChange?: (change: FrameworkSortableChange<T>) => void;\n}",
+  "source": {
+   "path": "dist/vue/context.d.ts",
+   "line": 5
+  }
+ },
+ {
+  "symbol": "VueSortableRootProps",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface VueSortableRootProps<T> extends Omit<SortableScopeOptions, 'onChange'> {\n    onChange?: (change: FrameworkSortableChange<T>) => void;\n}",
+  "source": {
+   "path": "dist/vue/SortableRoot.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "VueSortableRootSlots",
+  "entries": [
+   "comins-sortable/vue"
+  ],
+  "typeOnly": true,
+  "declaration": "export interface VueSortableRootSlots {\n    default?(): VNodeChild;\n}",
+  "source": {
+   "path": "dist/vue/SortableRoot.d.ts",
+   "line": 6
+  }
+ },
+ {
+  "symbol": "buildCopyChange",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function buildCopyChange(sourceItemIds: readonly SortableId[], destinationItemIds: readonly SortableId[], source: SortableLocation, destination: SortableLocation, itemId: SortableId): SortableChange;",
+  "source": {
+   "path": "dist/core/operations.d.ts",
+   "line": 9
+  }
+ },
+ {
+  "symbol": "createSortableScope",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function createSortableScope(options?: SortableScopeOptions): SortableScope;",
+  "source": {
+   "path": "dist/core/scope.d.ts",
+   "line": 3
+  }
+ },
+ {
+  "symbol": "createSortableTree",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "/**\n * Creates a framework-neutral immutable model that maps nested data to sortable\n * areas and folds controlled adapter updates back into one tree value.\n */\nexport declare function createSortableTree<T>(options: SortableTreeOptions<T>): SortableTree<T>;",
+  "source": {
+   "path": "dist/core/tree.d.ts",
+   "line": 19
+  }
+ },
+ {
+  "symbol": "reorder",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function reorder<T>(items: readonly T[], fromIndex: number, toIndex: number): readonly T[];",
+  "source": {
+   "path": "dist/core/operations.d.ts",
+   "line": 2
+  }
+ },
+ {
+  "symbol": "transfer",
+  "entries": [
+   "comins-sortable/core"
+  ],
+  "typeOnly": false,
+  "declaration": "export declare function transfer<T>(sourceItems: readonly T[], destinationItems: readonly T[], sourceIndex: number, destinationIndex: number): {\n    sourceItems: readonly T[];\n    destinationItems: readonly T[];\n};",
+  "source": {
+   "path": "dist/core/operations.d.ts",
+   "line": 3
+  }
+ }
+]

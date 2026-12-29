@@ -22,6 +22,7 @@ const UNSUPPORTED_LABELS: Record<string, string> = {
   charts: "차트",
   "ai-assistant": "AI 어시스턴트",
   ssr: "서버 렌더링(SSR)",
+  "react-server-components": "React Server Components",
 };
 
 export function verifyIntegrity(data: Uint8Array, integrity: string): void {
